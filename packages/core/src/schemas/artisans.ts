@@ -58,6 +58,8 @@ export const SOURCES_ACQUISITION = [
   'site-internet-artisan',
   'logiciel-devis-facture',
   'pro',
+  /** Landing des projets à chiffrer (D95). */
+  'projets',
 ] as const;
 export type SourceAcquisition = (typeof SOURCES_ACQUISITION)[number];
 const utm = z

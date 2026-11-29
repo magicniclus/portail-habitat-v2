@@ -6,19 +6,21 @@ import { lireSlugs } from '@/server/annuaire';
 import { routes } from '@/lib/routes';
 import { flagActif } from '@/server/flags';
 import { pagesSecteurSitemap } from '@/server/pagesSecteur';
+import { projetsOuvertsSitemap } from '@/server/projets';
 import { tousLesMetiers, toutesLesPrestations } from '@/server/seoLocal';
 
 // Régénéré toutes les heures : les nouvelles fiches en ligne y apparaissent sans redéploiement.
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [slugs, site, devis, dessin, dessinPublic, secteurs] = await Promise.all([
+  const [slugs, site, devis, dessin, dessinPublic, secteurs, projets] = await Promise.all([
     lireSlugs(),
     flagActif('landingSite'),
     flagActif('landingDevis'),
     flagActif('dessin'),
     flagActif('dessinPublic'),
     pagesSecteurSitemap(),
+    projetsOuvertsSitemap(),
   ]);
   const landings = [
     LANDINGS.chantiers.route,
@@ -29,6 +31,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(dessin && dessinPublic
       ? [routes.planMaison as string, ...GUIDES_PLAN.map((g) => routes.planMaisonGuide(g.slug))]
       : []),
+    // Projets à chiffrer (D95) : la landing et chaque projet ouvert, quand le canal est ouvert.
+    ...projets,
   ];
   // Référencement local : index, métiers, pages de secteur indexées du registre (métier × commune
   // avec au moins un artisan, créées à l'arrivée des artisans), travaux × Bordeaux.

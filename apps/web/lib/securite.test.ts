@@ -65,6 +65,9 @@ describe('en-têtes de sécurité (INTEGRATIONS §5)', () => {
     expect(espaceStrict('/pro/trouver-des-chantiers')).toBe(false);
     expect(espaceStrict('/pro/site-internet-artisan')).toBe(false);
     expect(espaceStrict('/pro/logiciel-devis-factures')).toBe(false);
+    expect(espaceStrict('/pro/projets')).toBe(false);
+    expect(espaceStrict('/pro/projets/1750')).toBe(false);
+    expect(espaceStrict('/pro/projets-a-chiffrer/1750')).toBe(true);
     expect(espaceStrict('/artisans/x')).toBe(false);
   });
 });

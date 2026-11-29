@@ -5,6 +5,8 @@ import { ConfigFirebase } from '@/features/firebase/ConfigFirebase';
 import { CadreInscription } from '@/features/inscription/CadreInscription';
 import { ActiviteSecteur } from '@/features/inscription/ActiviteSecteur';
 import { EtapeCompte } from '@/features/inscription/EtapeCompte';
+import { RappelProjet } from '@/features/inscription/RappelProjet';
+import { projetPublie } from '@/server/projets';
 import { brouillonCourant } from '@/server/inscription';
 import { baseDemandesRecentes } from '@/server/statsDemandes';
 
@@ -20,10 +22,29 @@ export default async function PageCompte() {
   if (!b.zone) redirect('/pro/inscription/zone');
   const base = baseDemandesRecentes(b.zone.codePostal ?? b.identite.codePostal, b.metiers);
   const zone = { ...b.zone, nombre: demandesRecentes({ ...base, rayonKm: b.zone.rayonKm }) };
+  const projet = b.projet ? await projetPublie(b.projet) : null;
+  const ouvert = projet?.vue.ouvert ? projet.vue : null;
   return (
-    <CadreInscription etape={3} largeur="max-w-[420px]" aside={<ActiviteSecteur zone={zone} />}>
+    <CadreInscription
+      etape={3}
+      largeur="max-w-[420px]"
+      aside={<ActiviteSecteur zone={zone} />}
+      rappel={
+        ouvert ? (
+          <RappelProjet
+            projet={ouvert}
+            reste="Dernière étape : votre entreprise et votre compte. Ensuite, vous envoyez votre proposition."
+          />
+        ) : undefined
+      }
+    >
       <ConfigFirebase />
-      <EtapeCompte email={b.identite.email} nom={b.identite.nom} zone={zone} />
+      <EtapeCompte
+        email={b.identite.email}
+        nom={b.identite.nom}
+        zone={zone}
+        {...(ouvert ? { projet: ouvert.numero } : {})}
+      />
     </CadreInscription>
   );
 }

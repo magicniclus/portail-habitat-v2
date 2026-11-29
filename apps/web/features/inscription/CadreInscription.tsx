@@ -28,12 +28,15 @@ export function CadreInscription({
   children,
   aside,
   largeur = 'max-w-[560px]',
+  rappel,
 }: {
   etape: 2 | 3;
   children: ReactNode;
   aside: ReactNode;
   /** Largeur du contenu (560 px à l'étape 2, 420 px à l'étape 3). */
   largeur?: string;
+  /** Projet à chiffrer choisi (D95), rappelé au-dessus de l'étape. */
+  rappel?: ReactNode;
 }) {
   return (
     // Ordinateur : la page fait la hauteur de l'écran ; la colonne de gauche défile seule si besoin
@@ -66,6 +69,7 @@ export function CadreInscription({
         <main
           className={`mx-auto my-6 flex w-full flex-1 flex-col justify-center gap-5 ${largeur}`}
         >
+          {rappel}
           {children}
         </main>
       </div>

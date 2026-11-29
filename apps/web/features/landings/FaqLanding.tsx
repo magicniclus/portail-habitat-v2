@@ -8,7 +8,8 @@ export function FaqLanding({
   outil,
   faq,
 }: {
-  outil: OutilLanding;
+  /** Landing par outil : événement `faq_opened` ; absent sur les autres pages. */
+  outil?: OutilLanding;
   faq: readonly { q: string; r: string }[];
 }) {
   return (
@@ -18,7 +19,7 @@ export function FaqLanding({
           key={f.q}
           open={i === 0}
           onToggle={(e) => {
-            if (e.currentTarget.open)
+            if (outil && e.currentTarget.open)
               pousserEvenement(evenementLanding('faq_opened', outil, { question: f.q }));
           }}
           className="group border-b border-trait py-4"

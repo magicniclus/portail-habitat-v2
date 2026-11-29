@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CHAMPS_PUBLICS_PROJET,
+  LANDING_PROJETS,
   DELAI_SANS_REPONSE_MS,
   commissionCentimes,
   conseilsFicheProjets,
@@ -261,5 +262,16 @@ describe('schémas des projets', () => {
     expect(entreeProposerFichier.safeParse({ numero: 1750, montantHtEuros: 0 }).success).toBe(
       false,
     );
+  });
+});
+
+describe('textes de la landing des projets', () => {
+  it('annoncent la gratuité, les 5 % au premier versement, le rendez-vous, jamais « lead »', () => {
+    const tout = JSON.stringify(LANDING_PROJETS);
+    expect(tout).toMatch(/5 %/);
+    expect(tout).toMatch(/premier versement/);
+    expect(LANDING_PROJETS.rendezVous).toMatch(/pas définitif/);
+    expect(tout.toLowerCase()).not.toMatch(/\blead/);
+    expect(LANDING_PROJETS.etapes).toHaveLength(4);
   });
 });

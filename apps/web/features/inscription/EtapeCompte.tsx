@@ -27,7 +27,10 @@ export function EtapeCompte({
   email,
   nom,
   zone,
+  projet,
 }: {
+  /** Projet à chiffrer choisi (D95) : après l'inscription, l'écran de proposition de ce projet. */
+  projet?: number;
   email: string;
   /** Nom d'un ancien brouillon ; absent depuis le formulaire court (17/11/2026). */
   nom?: string;
@@ -73,7 +76,11 @@ export function EtapeCompte({
         methode === 'google' ? { methode } : { methode, email, motDePasse, nom: nomSaisi.trim() },
         choisie,
       );
-      router.replace('/pro/tableau-de-bord?bienvenue=1' as Parameters<typeof router.replace>[0]);
+      router.replace(
+        (projet
+          ? `/pro/projets-a-chiffrer/${projet}?bienvenue=1`
+          : '/pro/tableau-de-bord?bienvenue=1') as Parameters<typeof router.replace>[0],
+      );
     } catch (e) {
       const code = (e as { code?: string }).code ?? '';
       setErreur(
@@ -101,7 +108,9 @@ export function EtapeCompte({
           Créez votre <span className="accent-editorial">compte</span>
         </h1>
         <p className="m-0 text-[15px] leading-[23px] text-neutre-800">
-          Dernière étape avant de recevoir vos demandes.
+          {projet
+            ? 'Dernière étape avant d’envoyer votre proposition.'
+            : 'Dernière étape avant de recevoir vos demandes.'}
         </p>
       </div>
       <div className="md:hidden">

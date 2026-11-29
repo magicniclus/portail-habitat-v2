@@ -18,6 +18,8 @@ export const entreeInscriptionEtape1 = z
     intentions: z.array(id).max(200),
     /** Landing d'origine (LANDINGS §1), gardée dans le brouillon puis écrite sur le compte. */
     acquisition: entreeAcquisition.optional(),
+    /** Projet à chiffrer choisi sur /pro/projets (D95) : rappelé à chaque étape, puis l'écran de proposition. */
+    projet: z.number().int().min(1750).optional(),
     /** Piège à robots. */
     site: z.string().max(0).optional(),
   })

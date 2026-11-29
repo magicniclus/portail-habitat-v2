@@ -44,6 +44,7 @@ export function FormulaireInscription({
   cta = 'Voir les demandes de ma zone',
   source = 'pro',
   landing,
+  projet,
 }: {
   groupes: GroupeMetiers[];
   chantiers: ChantierMetier[];
@@ -54,6 +55,8 @@ export function FormulaireInscription({
   source?: SourceAcquisition;
   /** Landing par outil : événements `hero_form_*` (LANDINGS §5). */
   landing?: OutilLanding;
+  /** Projet à chiffrer choisi (D95) : rappelé pendant l'inscription, puis l'écran de proposition. */
+  projet?: number;
 }) {
   const router = useRouter();
   const cible = useMetierCible(groupes);
@@ -86,6 +89,7 @@ export function FormulaireInscription({
       intentions: f.getAll('intentions').map(String),
       site: t('site') || undefined,
       acquisition: acquisitionDe(source),
+      ...(projet ? { projet } : {}),
     };
     // Validation chargée à l'envoi : Zod (≈ 50 Ko) hors du premier chargement de la page.
     const { entreeInscriptionEtape1 } = await import('@ph/core/schemas');

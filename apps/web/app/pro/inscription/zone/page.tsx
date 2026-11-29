@@ -2,6 +2,8 @@ import { RAYON_ZONE } from '@ph/core/onboarding';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { EtapeZone } from '@/features/inscription/EtapeZone';
+import { RappelProjet } from '@/features/inscription/RappelProjet';
+import { projetPublie } from '@/server/projets';
 import { brouillonCourant } from '@/server/inscription';
 import { chercherCommunes } from '@/server/lieux';
 import { baseDemandesRecentes } from '@/server/statsDemandes';
@@ -28,5 +30,21 @@ export default async function PageZone() {
         }
       : undefined);
   const base = baseDemandesRecentes(zoneInitiale?.codePostal ?? b.identite.codePostal, b.metiers);
-  return <EtapeZone base={base} {...(zoneInitiale ? { zoneInitiale } : {})} />;
+  const projet = b.projet ? await projetPublie(b.projet) : null;
+  return (
+    <EtapeZone
+      base={base}
+      {...(zoneInitiale ? { zoneInitiale } : {})}
+      {...(projet?.vue.ouvert
+        ? {
+            rappel: (
+              <RappelProjet
+                projet={projet.vue}
+                reste="Plus que 2 étapes avant d’envoyer votre proposition : votre zone, puis votre entreprise."
+              />
+            ),
+          }
+        : {})}
+    />
+  );
 }

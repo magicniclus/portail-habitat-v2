@@ -3,7 +3,7 @@
 import { demandesRecentes, RAYON_ZONE, statutZone } from '@ph/core/onboarding';
 import { Banner, Combobox, type OptionCombobox } from '@ph/ui';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { posterJson } from '@/lib/posterJson';
 import { ActiviteSecteur, DemandesRecentes } from './ActiviteSecteur';
 import { BarreEtape } from './BarreEtape';
@@ -18,7 +18,10 @@ import { useLieux, type Lieu } from './useLieux';
 export function EtapeZone({
   zoneInitiale,
   base,
+  rappel,
 }: {
+  /** Projet à chiffrer choisi (D95), rappelé au-dessus de l'étape. */
+  rappel?: ReactNode;
   /** Demandes du mois à 30 km (métiers de l'artisan) et couverture du modèle, pour le nombre affiché. */
   base: {
     metiers: string[];
@@ -88,7 +91,7 @@ export function EtapeZone({
   };
 
   return (
-    <CadreInscription etape={2} aside={<ActiviteSecteur zone={zoneAffichee} />}>
+    <CadreInscription etape={2} aside={<ActiviteSecteur zone={zoneAffichee} />} rappel={rappel}>
       <form id="form-zone" onSubmit={envoyer} className="grid gap-5">
         <div>
           <h1 className="m-0 mb-2 text-[clamp(26px,3vw,34px)] leading-[1.12]">

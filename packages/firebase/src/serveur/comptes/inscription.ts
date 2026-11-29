@@ -28,6 +28,8 @@ export interface BrouillonInscription {
   acquisition?: NonNullable<z.output<typeof entreeInscriptionEtape1>['acquisition']> & {
     landingAt: number;
   };
+  /** Projet à chiffrer choisi (D95) : le dernier choisi l'emporte. */
+  projet?: number;
 }
 
 const sansVides = <T extends object>(o: T): T =>
@@ -62,6 +64,7 @@ export async function enregistrerEtape1(
     ...(e.acquisition && !existant?.get('donnees.acquisition')
       ? { acquisition: { ...sansVides(e.acquisition), landingAt: maintenant } }
       : {}),
+    ...(e.projet ? { projet: e.projet } : {}),
   };
   const jeton = (s.jeton ?? nouveauJeton)();
   const nouveau = !existant?.exists || existant.get('emailHash') !== empreinteEmail(e.email);
