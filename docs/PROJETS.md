@@ -81,3 +81,5 @@
 - Lectures sans index composé : `where('deposePar', '==', id)` puis une lecture des réponses par projet.
 - Métiers secondaires : 10 au plus par projet. Le filtre « Type de travaux » de la landing propose chaque métier principal **et secondaire** des projets publiés (champ public `metiersIds`).
 - Pages publiques : aucun chiffre sur les propositions reçues (ni « Soyez le premier… », ni « N propositions ») ; la carte indique « Ouvert aux devis » ou « Projet attribué ». La page d'un projet se termine par le bloc des outils gratuits compris à l'inscription (`OutilsGratuits`, sans la pastille « Sans commission »).
+- **Admin** (`/admin/projets`, 30/11/2026) : onglets Brouillons · Ouverts · Clôturés · Tous avec leur nombre (Brouillons par défaut s'il y en a), recherche (n°, titre, ville), une ligne par projet ; la barre d'actions groupées (date, publier, supprimer) n'apparaît qu'avec une sélection. La fiche s'ouvre à côté avec la « prochaine étape » (relire et publier, réponses à étudier, signature à suivre), la description par lots, le client et les réponses (« Présenter », « Retenir », « Écarter »).
+

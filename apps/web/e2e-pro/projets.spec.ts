@@ -214,7 +214,7 @@ test('PRJ-10 : import de lignes collées, date groupée puis publication', async
   // Sélection d'un seul brouillon, date d'hier, puis publication.
   await page.getByLabel('Sélectionner', { exact: false }).first().waitFor();
   await page
-    .locator('label', { hasText: /sélectionné/ })
+    .locator('label', { hasText: /Tout sélectionner/ })
     .locator('input')
     .uncheck();
   await page.getByLabel(`Sélectionner le projet n°${cree.get('numero') as number}`).check();

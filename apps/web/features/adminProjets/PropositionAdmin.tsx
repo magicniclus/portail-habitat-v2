@@ -100,12 +100,12 @@ export function PropositionAdmin({
           ) : null}
           {p.statut !== 'retenue' && !confiePar ? (
             <Button taille="sm" variant="secondaire" onClick={() => decider('retenue')}>
-              Retenue
+              Retenir
             </Button>
           ) : null}
           {p.statut !== 'non_retenue' ? (
             <Button taille="sm" variant="secondaire" onClick={() => decider('non_retenue')}>
-              Non retenue
+              Écarter
             </Button>
           ) : null}
         </div>
