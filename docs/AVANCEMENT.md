@@ -1139,11 +1139,12 @@ Relecture complète de la branche puis « oui corrige tout » du propriétaire ;
   - espace `/pro/projets-a-chiffrer` (proposition par devis du module ou PDF, accueil avec logo facultatif, client pour le seul retenu) ;
   - devis prérempli depuis un projet ;
   - 4 emails rédigés ;
-  - tâche planifiée `projetsSansReponse` (9 h 40).
+  - tâche planifiée `projetsSansReponse` (9 h 40) ;
+  - import en masse (`/admin/projets/importer`, lignes collées d'un tableur → brouillons, champ `datePrevue`), date et publication groupées des brouillons (29/11/2026).
 - **Tests** :
-  - cœur 4 807 ; web 199 ; émulateur `tests/projets.test.ts` (3) ;
+  - cœur 4 807 ; web 199 ; émulateur `tests/projets.test.ts` (4) ; analyse de l'import (5 tests, données fictives) ;
   - règles Firestore : les 18 échecs restants sont ceux des tests du stockage de fichiers, antérieurs (ils échouent aussi sans ce lot) ;
-  - e2e `projets.spec.ts` 7/7.
+  - e2e `projets.spec.ts` 8/8 (PRJ-10 : import, date groupée, publication).
 - **Reste** :
   - essai par le propriétaire ;
   - encaissement réel de la commission (facture de commission émise à la main pour l'instant) ;

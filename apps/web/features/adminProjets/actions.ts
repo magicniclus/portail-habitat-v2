@@ -3,7 +3,16 @@
 import { ErreurMetier } from '@ph/core/erreurs';
 import type { Resultat } from '@ph/core/resultat';
 import {
+  analyserImportProjets,
+  descriptionImport,
+  jourDePublication,
+  pointsClesImport,
+} from '@ph/core/projets';
+import {
+  entreeDateProjets,
   entreeDecisionProposition,
+  entreeImportProjets,
+  entreePublierProjets,
   entreeSaisieProjet,
   entreeSignatureProposition,
   entreeStatutProjet,
@@ -11,6 +20,7 @@ import {
 import type { z } from '@ph/core/zod';
 import {
   changerStatutProjet,
+  daterProjets,
   deciderProposition,
   enregistrerProjet,
   suivreSignature,
@@ -18,7 +28,7 @@ import {
 import { revalidatePath } from 'next/cache';
 import { actionAdmin } from '@/server/actionAdmin';
 import { annoncerNouveauProjet, annoncerDecision } from '@/server/notificationsProjets';
-import { centreCommune, servicesProjets } from '@/server/projets';
+import { centreCommune, communeDe, servicesProjets } from '@/server/projets';
 
 /** Projets à chiffrer (D95), back-office : chaque écriture est auditée dans sa transaction. */
 
@@ -67,6 +77,94 @@ const signature = actionAdmin(
   },
 );
 
+const dateValide = (jour: string, maintenant: number) => {
+  const ms = jourDePublication(jour, maintenant);
+  if (ms === null)
+    throw new ErreurMetier(
+      'ENTREE_INVALIDE',
+      'Choisissez aujourd’hui ou une date passée (un an au plus).',
+    );
+  return ms;
+};
+
+/**
+ * Import de lignes collées : un brouillon par ligne valide, dans l'ordre (numéros qui se suivent).
+ * Le texte est analysé à nouveau ici : l'aperçu du navigateur n'est qu'indicatif.
+ */
+const importer = actionAdmin(
+  { schema: entreeImportProjets, nom: 'adminImporterProjets', permission: 'projets.gerer' },
+  async (e, ctx) => {
+    const svc = servicesProjets();
+    const datePrevueMs = dateValide(e.date, svc.horloge());
+    const lignes = analyserImportProjets(e.texte).filter((l) => !l.erreurs.length);
+    if (!lignes.length) throw new ErreurMetier('ENTREE_INVALIDE', 'Aucune ligne importable.');
+    const communes = await Promise.all(lignes.map((l) => communeDe(l.codePostal)));
+    const crees: number[] = [];
+    const ignorees: number[] = [];
+    for (const [i, l] of lignes.entries()) {
+      const c = communes[i];
+      if (!c) {
+        ignorees.push(l.ligne);
+        continue;
+      }
+      const r = await enregistrerProjet(svc, {
+        acteurUid: ctx.uid!,
+        centre: c.centre,
+        datePrevueMs,
+        saisie: {
+          origine: e.origine,
+          titre: l.titre,
+          description: descriptionImport(l, c.ville),
+          metier: l.metier,
+          metiersSecondaires: l.metiersSecondaires,
+          pointsCles: pointsClesImport(l),
+          ville: c.ville,
+          codePostal: l.codePostal,
+          delai: 'a_definir',
+          ...(l.surfaceM2 ? { surfaceM2: l.surfaceM2 } : {}),
+          client: {
+            nom: l.nom,
+            ...(l.email ? { email: l.email } : {}),
+            ...(l.telephone ? { telephone: l.telephone } : {}),
+          },
+        },
+      });
+      crees.push(r.numero);
+    }
+    return { crees, ignorees };
+  },
+);
+
+const dater = actionAdmin(
+  { schema: entreeDateProjets, nom: 'adminDaterProjets', permission: 'projets.gerer' },
+  async (e, ctx) => {
+    const svc = servicesProjets();
+    return daterProjets(svc, {
+      acteurUid: ctx.uid!,
+      projetIds: e.projetIds,
+      dateMs: dateValide(e.date, svc.horloge()),
+    });
+  },
+);
+
+/** Publication groupée : un brouillon à la fois (transaction et annonce aux artisans chacun). */
+const publier = actionAdmin(
+  { schema: entreePublierProjets, nom: 'adminPublierProjets', permission: 'projets.gerer' },
+  async (e, ctx) => {
+    let n = 0;
+    for (const projetId of new Set(e.projetIds)) {
+      const r = await changerStatutProjet(servicesProjets(), {
+        acteurUid: ctx.uid!,
+        projetId,
+        statut: 'ouvert',
+      });
+      if (r.premierePublication) await annoncerNouveauProjet(projetId);
+      n += 1;
+    }
+    return n;
+  },
+);
+
 const fin = <T>(r: Resultat<T>) => {
   revalidatePath('/admin/projets');
   revalidatePath('/pro/projets');
@@ -84,4 +182,13 @@ export async function deciderPropositionAdmin(e: z.input<typeof entreeDecisionPr
 }
 export async function signaturePropositionAdmin(e: z.input<typeof entreeSignatureProposition>) {
   return fin(await signature(e));
+}
+export async function importerProjetsAdmin(e: z.input<typeof entreeImportProjets>) {
+  return fin(await importer(e));
+}
+export async function daterProjetsAdmin(e: z.input<typeof entreeDateProjets>) {
+  return fin(await dater(e));
+}
+export async function publierProjetsAdmin(e: z.input<typeof entreePublierProjets>) {
+  return fin(await publier(e));
 }

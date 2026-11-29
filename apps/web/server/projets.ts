@@ -50,6 +50,12 @@ const sansAccents = (t: string) =>
     .replace(/[^a-z]/g, '');
 
 /** Centre de la commune saisie (code postal, puis nom) : jamais une position venue du navigateur. */
+/** Commune principale d'un code postal (la plus peuplée) : import de lignes sans ville. */
+export async function communeDe(codePostal: string) {
+  const [c] = await chercherCommunes(codePostal);
+  return c ? { ville: c.nom, centre: c.centre } : null;
+}
+
 export async function centreCommune(codePostal: string, ville: string) {
   const communes = await chercherCommunes(codePostal);
   const c = communes.find((x) => sansAccents(x.nom) === sansAccents(ville)) ?? communes[0];

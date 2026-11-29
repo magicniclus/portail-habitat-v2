@@ -162,3 +162,66 @@ test('PRJ-06 : l’équipe crée un projet en brouillon puis le publie', async (
       (await db.doc(`${collections.auditLog}/_`).parent.where('action', '==', action).get()).size,
     ).toBeGreaterThan(0);
 });
+
+test('PRJ-10 : import de lignes collées, date groupée puis publication', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Back-office : vérifié sur ordinateur');
+  // Données fictives uniquement.
+  const id = Date.now();
+  const lignes = [
+    [
+      'Test Import',
+      `import-${id}@test.local`,
+      '612345678',
+      '69003',
+      'maison',
+      '70',
+      'electrique',
+      'Propriétaire',
+      'pac, renovation-ampleur',
+    ],
+    ['Autre Import', '', '', '6700', 'appartement', '42', 'gaz', 'Propriétaire', ''],
+    ['', 'faux', '', 'ABC', '', '', '', '', ''],
+  ].map((c) => c.join('\t'));
+  await connecter(page, 'admin@test.local', '/admin/projets/importer', 'admin');
+  await page.getByLabel('Lignes à importer').fill(lignes.join('\n'));
+  await expect(
+    page.getByRole('heading', { name: /Aperçu : 2 projets sur 3 lignes/ }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Créer 2 projets (brouillons)' }).click();
+  await expect(page).toHaveURL(/f=brouillon&importes=2/, { timeout: 30_000 });
+  const carte = page.getByRole('link', { name: /Rénovation d’ampleur · maison de 70 m²/ }).first();
+  await expect(carte).toContainText('Lyon');
+
+  const { db } = await admin();
+  const brouillons = (
+    await db.doc(chemins.projet('_')).parent.where('statut', '==', 'brouillon').get()
+  ).docs.filter((d) =>
+    (d.get('titre') as string).startsWith('Rénovation d’ampleur · maison de 70'),
+  );
+  const cree = brouillons.find((d) => d.get('codePostal') === '69003')!;
+  expect(cree.get('description')).not.toContain('Test Import');
+  expect((await db.doc(chemins.clientProjet(cree.id)).get()).get('telephone')).toBe('+33612345678');
+
+  // Sélection d'un seul brouillon, date d'hier, puis publication.
+  await page.getByLabel('Sélectionner', { exact: false }).first().waitFor();
+  await page
+    .locator('label', { hasText: /sélectionné/ })
+    .locator('input')
+    .uncheck();
+  await page.getByLabel(`Sélectionner le projet n°${cree.get('numero') as number}`).check();
+  const hier = new Date(Date.now() - 24 * 3600 * 1000).toISOString().slice(0, 10);
+  await page.getByLabel('Date de publication').fill(hier);
+  await page.getByRole('button', { name: 'Appliquer la date' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Date appliquée' })).toContainText(
+    'Date appliquée à 1 projet',
+  );
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Publier la sélection' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'publié(s)' })).toBeVisible();
+  const publie = (await db.doc(chemins.projet(cree.id)).get()).data()!;
+  expect(publie.statut).toBe('ouvert');
+  expect(publie.publieLe.toDate().toISOString().slice(0, 10)).toBe(hier);
+});

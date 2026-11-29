@@ -29,7 +29,7 @@ const versE164 = (t: string | undefined) =>
  */
 export async function enregistrerProjet(
   s: Services,
-  e: { acteurUid: string; saisie: EntreeSaisieProjet; centre: Point },
+  e: { acteurUid: string; saisie: EntreeSaisieProjet; centre: Point; datePrevueMs?: number },
 ): Promise<{ id: string; numero: number }> {
   const { saisie: x } = e;
   const t0 = Timestamp.fromMillis(s.horloge());
@@ -90,6 +90,7 @@ export async function enregistrerProjet(
       statut: 'brouillon',
       nbPropositions: 0,
       creePar: e.acteurUid,
+      ...(e.datePrevueMs ? { datePrevue: Timestamp.fromMillis(e.datePrevueMs) } : {}),
       ...champs,
     });
     t.create(s.db.doc(chemins.clientProjet(ref.id)), client);
@@ -115,10 +116,13 @@ export async function changerStatutProjet(
     if (!d.exists) throw new ErreurMetier('INTROUVABLE');
     const avant = versProjet(d);
     const premierePublication = e.statut === 'ouvert' && !d.get('publieLe');
+    // Date choisie sur le brouillon (import, modification groupée), jamais dans le futur.
+    const prevue = d.get('datePrevue') as Timestamp | undefined;
+    const publieLe = prevue && prevue.toMillis() < t0.toMillis() ? prevue : t0;
     t.update(ref, {
       statut: e.statut,
       updatedAt: t0,
-      ...(premierePublication ? { publieLe: t0 } : {}),
+      ...(premierePublication ? { publieLe, datePrevue: FieldValue.delete() } : {}),
       ...(e.statut === 'cloture' ? { clotureLe: t0 } : { clotureLe: FieldValue.delete() }),
     });
     auditerAdmin(
@@ -134,6 +138,45 @@ export async function changerStatutProjet(
       t,
     );
     return { avant, premierePublication };
+  });
+}
+
+/**
+ * Date de publication de plusieurs brouillons d'un coup (avant leur publication). Les projets déjà
+ * publiés gardent la leur : refus de toute la sélection si elle en contient.
+ */
+export async function daterProjets(
+  s: Services,
+  e: { acteurUid: string; projetIds: string[]; dateMs: number },
+): Promise<number> {
+  const refs = [...new Set(e.projetIds)].map((id) => s.db.doc(chemins.projet(id)));
+  const t0 = Timestamp.fromMillis(s.horloge());
+  const datePrevue = Timestamp.fromMillis(e.dateMs);
+  return s.db.runTransaction(async (t) => {
+    const docs = await t.getAll(...refs);
+    for (const d of docs) {
+      if (!d.exists) throw new ErreurMetier('INTROUVABLE');
+      if (d.get('statut') !== 'brouillon')
+        throw new ErreurMetier(
+          'PRECONDITION',
+          `Le projet n°${d.get('numero') as number} est déjà publié : sa date ne change plus.`,
+        );
+    }
+    for (const d of docs) {
+      t.update(d.ref, { datePrevue, updatedAt: t0 });
+      auditerAdmin(
+        s.db,
+        {
+          acteurUid: e.acteurUid,
+          action: 'adminDaterProjet',
+          cible: d.ref.path,
+          apres: { datePrevue: e.dateMs },
+        },
+        s.horloge(),
+        t,
+      );
+    }
+    return docs.length;
   });
 }
 

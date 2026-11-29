@@ -11,6 +11,8 @@ export interface ProjetDoc extends ProjetLu {
   id: string;
   demandeId?: string;
   clotureLe?: Date;
+  /** Brouillon : date de publication choisie. */
+  datePrevue?: Date;
   createdAt: Date;
 }
 
@@ -40,6 +42,7 @@ export function versProjet(d: DocumentSnapshot): ProjetDoc {
     nbPropositions: optionnel<number>('nbPropositions') ?? 0,
     ...(d.get('demandeId') ? { demandeId: g<string>('demandeId') } : {}),
     ...(date(d.get('clotureLe')) ? { clotureLe: date(d.get('clotureLe'))! } : {}),
+    ...(date(d.get('datePrevue')) ? { datePrevue: date(d.get('datePrevue'))! } : {}),
     createdAt: date(d.get('createdAt')) ?? new Date(0),
   };
 }

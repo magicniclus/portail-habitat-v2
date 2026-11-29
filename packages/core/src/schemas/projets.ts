@@ -54,6 +54,8 @@ export const projet = z
     budgetMaxCentimes: centimesPositifs.optional(),
     delai: z.enum(DELAIS_PROJET),
     surfaceM2: z.number().int().positive().max(100_000).optional(),
+    /** Brouillon : date de publication choisie par l'équipe (reprise dans `publieLe`). */
+    datePrevue: horodatage.optional(),
     publieLe: horodatage.optional(),
     clotureLe: horodatage.optional(),
     nbPropositions: z.number().int().nonnegative().default(0),

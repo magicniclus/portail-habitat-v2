@@ -48,6 +48,24 @@ export const entreeStatutProjet = z.strictObject({
   statut: z.enum(['ouvert', 'cloture']),
 });
 
+/** Jour « AAAA-MM-JJ » (champ date natif), aujourd'hui ou dans le passé (contrôlé au serveur). */
+const jour = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide');
+
+/** Import de lignes collées depuis un tableur : brouillons créés le jour choisi. */
+export const entreeImportProjets = z.strictObject({
+  texte: z.string().min(1, 'Collez au moins une ligne').max(100_000),
+  origine: z.enum(ORIGINES_PROJET),
+  date: jour,
+});
+
+const selection = z.array(id).min(1, 'Sélectionnez au moins un projet').max(100);
+
+/** Date de publication de plusieurs brouillons d'un coup. */
+export const entreeDateProjets = z.strictObject({ projetIds: selection, date: jour });
+
+/** Publication de plusieurs brouillons d'un coup. */
+export const entreePublierProjets = z.strictObject({ projetIds: selection });
+
 /** Proposition d'un artisan : un devis de son espace ; le fichier PDF passe par une route dédiée. */
 export const entreeProposerDevis = z.strictObject({
   numero: z.number().int().min(1750),

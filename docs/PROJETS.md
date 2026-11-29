@@ -12,7 +12,7 @@
 ## 2. Données (DATABASE §5 bis)
 | Chemin | Contenu | Lecture | Écriture |
 |---|---|---|---|
-| `projets/{id}` | numéro (≥ 1750), statut `brouillon · ouvert · cloture`, origine `plan · partenaire · equipe`, titre, description, métier (+ secondaires), points clés, ville, code postal, centre de la commune, geohash, budget min/max (centimes), délai, surface, `nbPropositions`, `publieLe`, `clotureLe` | équipe (`prj`) ; page publique par le serveur, liste blanche `vuePubliqueProjet` | serveur |
+| `projets/{id}` | numéro (≥ 1750), statut `brouillon · ouvert · cloture`, origine `plan · partenaire · equipe`, titre, description, métier (+ secondaires), points clés, ville, code postal, centre de la commune, geohash, budget min/max (centimes), délai, surface, `nbPropositions`, `datePrevue` (brouillon : date de publication choisie, reprise dans `publieLe` à la publication si elle est passée), `publieLe`, `clotureLe` | équipe (`prj`) ; page publique par le serveur, liste blanche `vuePubliqueProjet` | serveur |
 | `projets/{id}/prive/client` | nom, email, téléphone (E.164), adresse, notes | équipe seulement | serveur |
 | `projets/{id}/propositions/{artisanId}` | mode `devis · fichier`, `devisId`, PDF stocké, montant HT (centimes), message, statut `envoyee · transmise · retenue · non_retenue · retiree`, correspondance 0–100, signature et commission (`a_venir · due · versee`) | l'entreprise (`isOperationnel`) et l'équipe | serveur |
 | `compteurs/projets` | dernier numéro attribué | personne | serveur (transaction) |
@@ -37,6 +37,8 @@
    - Phrase obligatoire : « Un rendez-vous est toujours pris avec le client : votre devis n'est pas définitif tant que le chantier n'a pas été vu. »
 5. **Admin `/admin/projets`**.
    - Créer et modifier un projet (coordonnées du client à part), publier, clôturer.
+   - **Importer** (`/admin/projets/importer`) : lignes collées depuis un tableur, séparées par des tabulations (nom · email · téléphone · code postal · maison/appartement · surface · chauffage · statut · travaux parmi `pac, renovation-ampleur, isolation, chauffage, ventilation, solaire`). Un brouillon par ligne valide, avec un aperçu et les erreurs ligne par ligne. Le titre, la description et les métiers sont déduits des travaux (`analyserImportProjets`, `packages/core/src/projets/import.ts`). La commune est celle du code postal, la plus peuplée. Le délai est « à définir ». Nom, email et téléphone vont seulement dans `prive/client`.
+   - **Brouillons** (filtre « Brouillons ») : cases à cocher, « Appliquer la date » pour toute la sélection (aujourd'hui ou passé, un an au plus), puis « Publier la sélection ». Chaque projet est audité (`adminDaterProjet`, `adminPublierProjet`) et les artisans sont prévenus à la première publication.
    - Propositions triées par correspondance ; télécharger le PDF ; « Présenter au client », « Retenue », « Non retenue ».
    - Signature (montant HT signé, commission de 5 %), premier versement (commission due), commission versée.
 
@@ -66,4 +68,5 @@
 | PRJ-06 | Admin : créer (numéro 1750 pour le premier), publier, clôturer ; propositions triées par correspondance ; décisions auditées |
 | PRJ-07 | Sans réponse 7 jours après l'envoi : « Non retenue » dans l'espace avec les conseils de fiche ; email envoyé une fois |
 | PRJ-08 | Retenue : les coordonnées du client deviennent visibles pour cet artisan seulement |
+| PRJ-10 | Import : lignes collées → brouillons (données du client privées), date groupée puis publication groupée ; `publieLe` = date choisie |
 | PRJ-09 | Signature : commission = 5 % du HT signé (centimes entiers), « due » au premier versement, puis « versée » |

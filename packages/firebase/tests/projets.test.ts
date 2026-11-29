@@ -6,6 +6,7 @@ import { appAdmin, PROJET_EMULATEUR } from '../src/admin';
 import { chemins, collections } from '../src/chemins';
 import {
   changerStatutProjet,
+  daterProjets,
   deciderProposition,
   enregistrerProjet,
   enregistrerProposition,
@@ -204,5 +205,37 @@ describe('projets à chiffrer (D95)', () => {
       modele: 'projet-sans-reponse',
       destinataire: { uid: 'u-a1' },
     });
+  });
+});
+
+describe('import : date de publication choisie sur les brouillons', () => {
+  it('date groupée reprise à la publication ; refusée sur un projet publié', async () => {
+    const a = await enregistrerProjet(s(), {
+      acteurUid: 'adm',
+      saisie: saisie('Isolation des combles perdus'),
+      centre: LYON,
+      datePrevueMs: t,
+    });
+    const b = await enregistrerProjet(s(), { acteurUid: 'adm', saisie: saisie(), centre: LYON });
+    const hier = t - 24 * 3600 * 1000;
+    expect(
+      await daterProjets(s(), { acteurUid: 'adm', projetIds: [a.id, b.id], dateMs: hier }),
+    ).toBe(2);
+    await changerStatutProjet(s(), { acteurUid: 'adm', projetId: a.id, statut: 'ouvert' });
+    const pa = (await db.doc(chemins.projet(a.id)).get()).data()!;
+    expect(pa.publieLe.toMillis()).toBe(hier);
+    expect(pa.datePrevue).toBeUndefined();
+    await expect(
+      daterProjets(s(), { acteurUid: 'adm', projetIds: [a.id, b.id], dateMs: t }),
+    ).rejects.toThrow(/déjà publié/);
+    // Date prévue plus tard que la publication : publié maintenant.
+    await daterProjets(s(), { acteurUid: 'adm', projetIds: [b.id], dateMs: t + 3600_000 });
+    await changerStatutProjet(s(), { acteurUid: 'adm', projetId: b.id, statut: 'ouvert' });
+    expect((await db.doc(chemins.projet(b.id)).get()).get('publieLe').toMillis()).toBe(t);
+    const audits = await db
+      .collection(collections.auditLog)
+      .where('action', '==', 'adminDaterProjet')
+      .get();
+    expect(audits.size).toBe(3);
   });
 });
