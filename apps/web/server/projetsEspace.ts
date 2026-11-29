@@ -52,7 +52,10 @@ export async function lireEspaceProjets(artisanId: string, maintenant: number) {
     projetsPublies(),
   ]);
   const dejaProposes = new Set(propositions.map((p) => p.numero));
-  const ouverts = docs.filter((p) => p.statut === 'ouvert' && !dejaProposes.has(p.numero));
+  // Ses propres projets confiés n'y figurent pas : il ne peut pas y répondre.
+  const ouverts = docs.filter(
+    (p) => p.statut === 'ouvert' && !dejaProposes.has(p.numero) && p.deposePar !== artisanId,
+  );
   const dansSecteur = (p: (typeof docs)[number]) =>
     (fiche.metiers.includes(p.metier) ||
       p.metiersSecondaires.some((m) => fiche.metiers.includes(m))) &&

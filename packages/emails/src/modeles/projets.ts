@@ -26,6 +26,14 @@ interface PropositionRetenue {
   lien: string;
 }
 
+interface ConfieReponse {
+  numero: number;
+  titre: string;
+  entreprise: string;
+  montant: string;
+  lien: string;
+}
+
 interface SansReponse {
   numero: number;
   titre: string;
@@ -108,6 +116,32 @@ export const modelesProjets = {
       numero: 1750,
       titre: 'Rénovation complète d’une salle de bains de 8 m²',
       lien: 'https://portailtravaux.fr/pro/projets-a-chiffrer',
+    },
+  }),
+
+  'projet-confie-reponse': modele<ConfieReponse>({
+    sujet: (d) => `Projet n°${d.numero} : une entreprise vous est proposée`,
+    preheader: (d) => `${d.entreprise} · ${d.montant} HT`,
+    blocs: (d) => [
+      titre('Une entreprise partenaire vous est proposée'),
+      para(
+        `Pour le projet « ${d.titre} » que vous nous avez confié, nous avons sélectionné la réponse de ${d.entreprise}. Comparez-la dans votre espace : c’est vous qui choisissez votre partenaire.`,
+      ),
+      recap([
+        ['Entreprise', d.entreprise],
+        ['Montant HT', d.montant],
+      ]),
+      note(
+        'Ce service est gratuit pour vous : seule l’entreprise que vous choisissez verse 5 % du montant HT signé.',
+      ),
+      bouton('Voir la proposition', d.lien),
+    ],
+    exemple: {
+      numero: 1750,
+      titre: 'Installation électrique d’une extension de 30 m²',
+      entreprise: 'Élec Rhône',
+      montant: '6 400 €',
+      lien: 'https://portailtravaux.fr/pro/projets-a-chiffrer/confies',
     },
   }),
 

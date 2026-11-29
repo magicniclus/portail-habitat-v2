@@ -29,6 +29,7 @@ import { revalidatePath } from 'next/cache';
 import { actionAdmin } from '@/server/actionAdmin';
 import { annoncerNouveauProjet, annoncerDecision } from '@/server/notificationsProjets';
 import { centreCommune, communeDe, servicesProjets } from '@/server/projets';
+import { annoncerReponseConfiee } from '@/server/projetsConfies';
 
 /** Projets à chiffrer (D95), back-office : chaque écriture est auditée dans sa transaction. */
 
@@ -61,6 +62,9 @@ const decider = actionAdmin(
   async (e, ctx) => {
     const r = await deciderProposition(servicesProjets(), { acteurUid: ctx.uid!, ...e });
     if (r.statutAvant !== e.decision) await annoncerDecision(e.projetId, e.artisanId, e.decision);
+    // Projet confié par une entreprise : elle voit la réponse présentée et en est prévenue.
+    if (e.decision === 'transmise' && r.statutAvant === 'envoyee')
+      await annoncerReponseConfiee(e.projetId, e.artisanId);
     return null;
   },
 );

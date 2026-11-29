@@ -69,4 +69,14 @@
 | PRJ-07 | Sans réponse 7 jours après l'envoi : « Non retenue » dans l'espace avec les conseils de fiche ; email envoyé une fois |
 | PRJ-08 | Retenue : les coordonnées du client deviennent visibles pour cet artisan seulement |
 | PRJ-10 | Import : lignes collées → brouillons (données du client privées), date groupée puis publication groupée ; `publieLe` = date choisie |
+| PRJ-11 | Projet confié par une entreprise : brouillon relu par l'équipe ; elle ne voit que les réponses présentées par l'équipe et choisit son partenaire (retenu, autres non retenues, projet clôturé) ; elle ne peut pas répondre à son propre projet |
 | PRJ-09 | Signature : commission = 5 % du HT signé (centimes entiers), « due » au premier versement, puis « versée » |
+
+## 7. Projets confiés par une entreprise (29/11/2026, demande du propriétaire)
+- **Principe** : une entreprise inscrite confie, depuis son espace, un projet de son client hors de son métier, pour qu'on lui propose un partenaire. **Gratuit pour elle** ; seul le partenaire retenu verse 5 % du HT signé, comme tout projet du canal.
+- **Dépôt** (`/pro/projets-a-chiffrer/confier`) : titre, description publiée, métier, code postal, ville, budget, surface, délai et coordonnées du client (privées). Le projet est créé en **brouillon**, origine `partenaire`, avec `deposePar` (entreprise) et `nomDeposant`. Audit `proConfierProjet`.
+- **Équipe** (`/admin/projets`) : badge « Confié ». Relecture, modification et publication comme les autres projets (page publique indexée). Les réponses arrivent comme d'habitude. L'équipe filtre : « Présenter à [entreprise] » (statut `transmise`, email `projet-confie-reponse`) ou « Non retenue ». Le bouton « Retenue » n'est pas proposé : **c'est l'entreprise qui décide**.
+- **Entreprise** (`/pro/projets-a-chiffrer/confies`) : état de ses projets ; seules les réponses **présentées par l'équipe** sont visibles (nom, montant HT, message, PDF par `/api/pro/projets/confies/{id}/{aid}/pdf`). « Choisir ce partenaire » : la réponse est retenue (coordonnées du client données au partenaire, email `projet-proposition-retenue`), les autres non retenues, le projet clôturé. Audit `proChoisirPartenaire`. Un seul choix par projet.
+- Elle ne voit pas ses propres projets dans « Projets à chiffrer » et ne peut pas y répondre.
+- Lectures sans index composé : `where('deposePar', '==', id)` puis une lecture des réponses par projet.
+

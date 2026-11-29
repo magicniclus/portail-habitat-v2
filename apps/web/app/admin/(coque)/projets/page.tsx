@@ -112,6 +112,7 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
                     <Badge tone={x.statut === 'ouvert' ? 'succes' : 'neutre'}>
                       {LIBELLES[x.statut]}
                     </Badge>
+                    {x.deposePar ? <Badge tone="attention">Confié</Badge> : null}
                   </span>
                   <span className="text-[13px] text-neutre-700">
                     {vuePublique(x, maintenant).lieu} ·{' '}
@@ -136,6 +137,9 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
           peutGerer={peutGerer}
           voitClient={s.pii}
           maintenant={maintenant}
+          confiePar={
+            fiche.projet.deposePar ? fiche.projet.nomDeposant || 'l’entreprise' : undefined
+          }
         />
       ) : null}
     </main>

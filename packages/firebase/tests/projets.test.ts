@@ -6,6 +6,9 @@ import { appAdmin, PROJET_EMULATEUR } from '../src/admin';
 import { chemins, collections } from '../src/chemins';
 import {
   changerStatutProjet,
+  choisirPartenaire,
+  fichierPourDeposant,
+  lireProjetsConfies,
   daterProjets,
   deciderProposition,
   enregistrerProjet,
@@ -237,5 +240,75 @@ describe('import : date de publication choisie sur les brouillons', () => {
       .where('action', '==', 'adminDaterProjet')
       .get();
     expect(audits.size).toBe(3);
+  });
+});
+
+describe('projet confié par une entreprise (PRJ-11)', () => {
+  it('relu par l’équipe, réponses filtrées, partenaire choisi par l’entreprise', async () => {
+    await Promise.all(['depo', 'a1', 'a2', 'a3'].map((id) => entreprise(id)));
+    const { id, numero } = await enregistrerProjet(s(), {
+      acteurUid: 'u-depo',
+      saisie: { ...saisie(), origine: 'partenaire' },
+      centre: LYON,
+      deposant: { artisanId: 'depo', nom: 'Entreprise depo' },
+    });
+    const brut = (await db.doc(chemins.projet(id)).get()).data()!;
+    expect(brut).toMatchObject({ statut: 'brouillon', origine: 'partenaire', deposePar: 'depo' });
+    await changerStatutProjet(s(), { acteurUid: 'adm', projetId: id, statut: 'ouvert' });
+    // L'entreprise qui a confié le projet n'y répond pas elle-même.
+    await expect(proposer('depo', numero)).rejects.toThrow(/confié ce projet/);
+    await proposer('a1', numero);
+    await proposer('a2', numero);
+    await proposer('a3', numero);
+    // Rien n'est visible avant que l'équipe présente une réponse.
+    expect((await lireProjetsConfies(db, 'depo'))[0]!.reponses).toEqual([]);
+    for (const a of ['a1', 'a2'])
+      await deciderProposition(s(), {
+        acteurUid: 'adm',
+        projetId: id,
+        artisanId: a,
+        decision: 'transmise',
+      });
+    const [vu] = await lireProjetsConfies(db, 'depo');
+    expect(vu!.reponses.map((r) => r.artisanId)).toEqual(['a1', 'a2']);
+    expect(
+      await fichierPourDeposant(db, { projetId: id, artisanId: 'a3', deposantId: 'depo' }),
+    ).toBeNull();
+    expect(
+      await fichierPourDeposant(db, { projetId: id, artisanId: 'a1', deposantId: 'autre' }),
+    ).toBeNull();
+    expect(
+      await fichierPourDeposant(db, { projetId: id, artisanId: 'a1', deposantId: 'depo' }),
+    ).toMatchObject({ nom: 'devis.pdf' });
+    // Réponse non présentée, ou autre entreprise : refusé.
+    await expect(
+      choisirPartenaire(s(), {
+        acteurUid: 'u-depo',
+        deposantId: 'depo',
+        projetId: id,
+        artisanId: 'a3',
+      }),
+    ).rejects.toThrow(/ne peut pas être choisie/);
+    await expect(
+      choisirPartenaire(s(), { acteurUid: 'u-x', deposantId: 'a1', projetId: id, artisanId: 'a2' }),
+    ).rejects.toThrow();
+    const r = await choisirPartenaire(s(), {
+      acteurUid: 'u-depo',
+      deposantId: 'depo',
+      projetId: id,
+      artisanId: 'a2',
+    });
+    expect(r.nonRetenues.sort()).toEqual(['a1', 'a3']);
+    expect((await db.doc(chemins.projet(id)).get()).get('statut')).toBe('cloture');
+    expect(await lireClientPourArtisanRetenu(db, id, 'a2')).toMatchObject({ nom: 'Mme Durand' });
+    expect(await lireClientPourArtisanRetenu(db, id, 'a1')).toBeNull();
+    await expect(
+      choisirPartenaire(s(), {
+        acteurUid: 'u-depo',
+        deposantId: 'depo',
+        projetId: id,
+        artisanId: 'a1',
+      }),
+    ).rejects.toThrow(/déjà choisi/);
   });
 });

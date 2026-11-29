@@ -20,6 +20,7 @@ export function FicheProjetAdmin({
   peutGerer,
   voitClient,
   maintenant,
+  confiePar,
 }: {
   id: string;
   statut: 'brouillon' | 'ouvert' | 'cloture';
@@ -30,6 +31,7 @@ export function FicheProjetAdmin({
   peutGerer: boolean;
   voitClient: boolean;
   maintenant: number;
+  confiePar?: string | undefined;
 }) {
   const ligne = (l: string, v: string | null | undefined) =>
     v ? (
@@ -59,7 +61,7 @@ export function FicheProjetAdmin({
         {ligne('Budget', vue.budget)}
         {ligne('Délai', vue.delai)}
         {ligne('Surface', vue.surface)}
-        {ligne('Origine', vue.origine)}
+        {ligne('Origine', confiePar ? `Confié par ${confiePar}` : vue.origine)}
       </dl>
       <p className="m-0 whitespace-pre-line">{vue.description}</p>
       <section className="grid gap-2 rounded-[14px] border border-trait bg-neutre-50 p-4">
@@ -78,6 +80,12 @@ export function FicheProjetAdmin({
           <p className="m-0 text-sm text-neutre-700">Coordonnées masquées pour votre rôle.</p>
         )}
       </section>
+      {confiePar ? (
+        <p className="m-0 rounded-[12px] border border-trait bg-accent-100 p-3 text-sm">
+          Projet confié par <strong>{confiePar}</strong> : présentez-lui les réponses qui
+          conviennent, c’est elle qui choisit son partenaire (5 % pour le partenaire retenu).
+        </p>
+      ) : null}
       <section className="grid gap-3">
         <h3 className="m-0 text-lg">
           Propositions ({propositions.length}) · triées par correspondance avec le projet
@@ -91,6 +99,7 @@ export function FicheProjetAdmin({
                 key={p.artisanId}
                 projetId={id}
                 peutGerer={peutGerer}
+                confiePar={confiePar}
                 p={{
                   artisanId: p.artisanId,
                   nomEntreprise: p.nomEntreprise,

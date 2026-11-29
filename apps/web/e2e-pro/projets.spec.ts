@@ -223,3 +223,56 @@ test('PRJ-10 : import de lignes collées, date groupée puis publication', async
   expect(publie.statut).toBe('ouvert');
   expect(publie.publieLe.toDate().toISOString().slice(0, 10)).toBe(hier);
 });
+
+test('PRJ-11 : une entreprise confie un projet, l’équipe filtre, elle choisit son partenaire', async ({
+  page,
+}) => {
+  await connecter(page, COMPTES.proprio, '/pro/projets-a-chiffrer/confier');
+  const titre = `Tableau électrique à refaire ${Date.now()}`;
+  await page.getByLabel('Titre du projet').fill(titre);
+  await page
+    .getByLabel('Description des travaux')
+    .fill('Remplacement du tableau et mise aux normes, maison de 90 m² habitée.');
+  await page.getByLabel('Métier recherché').selectOption('electricien');
+  await page.getByLabel('Code postal du chantier').fill('69003');
+  await page.getByLabel('Ville').fill('Lyon');
+  await page.getByLabel('Nom du client').fill('Client Confié Martin');
+  await page.getByRole('button', { name: 'Confier ce projet' }).click();
+  await expect(page).toHaveURL(/confies\?confie=\d+/, { timeout: 20_000 });
+  const carte = page.locator('li', { hasText: titre });
+  await expect(carte).toContainText('En relecture par notre équipe');
+
+  // L'équipe publie, deux entreprises répondent, une seule est présentée.
+  const { db, Timestamp } = await admin();
+  const deposant = await entrepriseDe(COMPTES.proprio);
+  const doc = (
+    await db.doc(chemins.projet('_')).parent.where('deposePar', '==', deposant).get()
+  ).docs.find((d) => d.get('titre') === titre)!;
+  expect(doc.get('origine')).toBe('partenaire');
+  const maintenant = Timestamp.now();
+  await doc.ref.update({ statut: 'ouvert', publieLe: maintenant });
+  const reponse = (id: string, nom: string, presentee: boolean) =>
+    db.doc(chemins.proposition(doc.id, id)).set({
+      schemaVersion: 1,
+      artisanId: id,
+      nomEntreprise: nom,
+      mode: 'fichier',
+      fichier: { storagePath: `x/${id}.pdf`, nom: 'devis.pdf', taille: 10 },
+      montantHtCentimes: 640_000,
+      message: 'Disponible le mois prochain.',
+      statut: presentee ? 'transmise' : 'envoyee',
+      correspondance: 80,
+      envoyeeLe: maintenant,
+      ...(presentee ? { transmiseLe: maintenant } : {}),
+    });
+  await reponse(`e2e-elec-${Date.now()}`, 'Élec Présentée', true);
+  await reponse(`e2e-cache-${Date.now()}`, 'Élec Cachée', false);
+  await page.goto('/pro/projets-a-chiffrer/confies');
+  await expect(carte).toContainText('Élec Présentée');
+  await expect(carte).not.toContainText('Élec Cachée');
+  page.once('dialog', (d) => void d.accept());
+  await carte.getByRole('button', { name: 'Choisir ce partenaire' }).click();
+  await expect(carte).toContainText('Votre partenaire', { timeout: 15_000 });
+  await expect(carte).toContainText('Partenaire choisi');
+  expect((await doc.ref.get()).get('statut')).toBe('cloture');
+});

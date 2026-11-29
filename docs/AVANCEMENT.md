@@ -1140,11 +1140,12 @@ Relecture complète de la branche puis « oui corrige tout » du propriétaire ;
   - devis prérempli depuis un projet ;
   - 4 emails rédigés ;
   - tâche planifiée `projetsSansReponse` (9 h 40) ;
-  - import en masse (`/admin/projets/importer`, lignes collées d'un tableur → brouillons, champ `datePrevue`), date et publication groupées des brouillons (29/11/2026).
+  - import en masse (`/admin/projets/importer`, lignes collées d'un tableur → brouillons, champ `datePrevue`), date et publication groupées des brouillons (29/11/2026) ;
+  - projets confiés par une entreprise (PROJETS §7) : dépôt depuis l'espace, réponses filtrées par l'équipe, choix du partenaire par l'entreprise, email `projet-confie-reponse`.
 - **Tests** :
-  - cœur 4 807 ; web 199 ; émulateur `tests/projets.test.ts` (4) ; analyse de l'import (5 tests, données fictives) ;
+  - cœur 4 807 ; web 199 ; émulateur `tests/projets.test.ts` (5) ; analyse de l'import (5 tests, données fictives) ;
   - règles Firestore : les 18 échecs restants sont ceux des tests du stockage de fichiers, antérieurs (ils échouent aussi sans ce lot) ;
-  - e2e `projets.spec.ts` 8/8 (PRJ-10 : import, date groupée, publication).
+  - e2e `projets.spec.ts` 10/10 (PRJ-10 : import ; PRJ-11 : projet confié, sur iPhone 13 et ordinateur).
 - **Reste** :
   - essai par le propriétaire ;
   - encaissement réel de la commission (facture de commission émise à la main pour l'instant) ;

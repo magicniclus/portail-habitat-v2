@@ -130,6 +130,12 @@ export const MODELES = {
     inapp: true,
     complet: true,
   },
+  'projet-confie-reponse': {
+    categorie: 'transactionnel',
+    charte: 'pro',
+    inapp: true,
+    complet: true,
+  },
   'projet-sans-reponse': { categorie: 'activite', charte: 'pro', inapp: true, complet: true },
   'lead-debloque': { categorie: 'transactionnel', charte: 'pro' },
   'credits-faibles': { categorie: 'activite', charte: 'pro' },

@@ -54,6 +54,9 @@ export const projet = z
     budgetMaxCentimes: centimesPositifs.optional(),
     delai: z.enum(DELAIS_PROJET),
     surfaceM2: z.number().int().positive().max(100_000).optional(),
+    /** Projet confié par une entreprise (origine `partenaire`) : elle choisit le partenaire. */
+    deposePar: id.optional(),
+    nomDeposant: z.string().max(120).optional(),
     /** Brouillon : date de publication choisie par l'équipe (reprise dans `publieLe`). */
     datePrevue: horodatage.optional(),
     publieLe: horodatage.optional(),

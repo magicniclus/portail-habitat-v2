@@ -1,6 +1,7 @@
 import { peut } from '@ph/core/equipe';
 import { Banner } from '@ph/ui';
-import type { Metadata } from 'next';
+import type { Metadata, Route } from 'next';
+import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { CarteProjet } from '@/features/projetsPublics/CarteProjet';
 import { ConseilsFiche, SuiviProposition } from '@/features/projetsPro/SuiviProposition';
@@ -47,6 +48,26 @@ export default async function PageProjetsPro({ searchParams }: { searchParams: P
           Des projets publiés par notre équipe : proposer votre devis est gratuit. 5 % du montant HT
           seulement si le client signe, au premier versement.
         </p>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-trait bg-accent-100 p-4">
+        <p className="m-0 max-w-[60ch] text-[15px]">
+          <strong>Un client vous demande des travaux hors de votre métier ?</strong> Confiez-nous le
+          projet : nous vous proposons des partenaires, vous choisissez. Gratuit pour vous.
+        </p>
+        <span className="flex flex-wrap gap-2">
+          <Link
+            href={`${routes.proProjets}/confies` as Route}
+            className="inline-flex min-h-11 items-center rounded-control border border-neutre-400 bg-blanc px-4 font-semibold text-texte no-underline"
+          >
+            Mes projets confiés
+          </Link>
+          <Link
+            href={`${routes.proProjets}/confier` as Route}
+            className="inline-flex min-h-11 items-center rounded-control bg-accent-action px-4 font-semibold text-blanc no-underline"
+          >
+            Confier un projet
+          </Link>
+        </span>
       </div>
       {envoye ? (
         <Banner tone="succes">

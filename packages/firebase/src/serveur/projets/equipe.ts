@@ -29,7 +29,14 @@ const versE164 = (t: string | undefined) =>
  */
 export async function enregistrerProjet(
   s: Services,
-  e: { acteurUid: string; saisie: EntreeSaisieProjet; centre: Point; datePrevueMs?: number },
+  e: {
+    acteurUid: string;
+    saisie: EntreeSaisieProjet;
+    centre: Point;
+    datePrevueMs?: number;
+    /** Projet confié par une entreprise depuis son espace (et non saisi par l'équipe). */
+    deposant?: { artisanId: string; nom: string };
+  },
 ): Promise<{ id: string; numero: number }> {
   const { saisie: x } = e;
   const t0 = Timestamp.fromMillis(s.horloge());
@@ -92,11 +99,19 @@ export async function enregistrerProjet(
       creePar: e.acteurUid,
       ...(e.datePrevueMs ? { datePrevue: Timestamp.fromMillis(e.datePrevueMs) } : {}),
       ...champs,
+      ...(e.deposant
+        ? { origine: 'partenaire', deposePar: e.deposant.artisanId, nomDeposant: e.deposant.nom }
+        : {}),
     });
     t.create(s.db.doc(chemins.clientProjet(ref.id)), client);
     auditerAdmin(
       s.db,
-      { acteurUid: e.acteurUid, action: 'adminCreerProjet', cible: ref.path, apres: { numero } },
+      {
+        acteurUid: e.acteurUid,
+        action: e.deposant ? 'proConfierProjet' : 'adminCreerProjet',
+        cible: ref.path,
+        apres: { numero, ...(e.deposant ? { deposePar: e.deposant.artisanId } : {}) },
+      },
       s.horloge(),
       t,
     );

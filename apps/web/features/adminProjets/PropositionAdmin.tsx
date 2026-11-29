@@ -42,10 +42,13 @@ export function PropositionAdmin({
   projetId,
   p,
   peutGerer,
+  confiePar,
 }: {
   projetId: string;
   p: PropositionVue;
   peutGerer: boolean;
+  /** Projet confié par une entreprise : c'est elle qui choisit, l'équipe filtre seulement. */
+  confiePar?: string | undefined;
 }) {
   const [erreur, setErreur] = useState<string | null>(null);
   const [montant, setMontant] = useState(String(Math.round(p.montantHtCentimes / 100)));
@@ -74,7 +77,11 @@ export function PropositionAdmin({
         </a>
         <span className="flex flex-wrap gap-2">
           <Badge tone={ton(p.correspondance)}>Correspondance {p.correspondance} %</Badge>
-          <Badge tone="neutre">{STATUTS[p.statut] ?? p.statut}</Badge>
+          <Badge tone="neutre">
+            {confiePar && p.statut === 'transmise'
+              ? `Présentée à ${confiePar}`
+              : (STATUTS[p.statut] ?? p.statut)}
+          </Badge>
         </span>
       </div>
       <p className="m-0 text-sm text-neutre-800">
@@ -88,10 +95,10 @@ export function PropositionAdmin({
         <div className="flex flex-wrap gap-2">
           {p.statut === 'envoyee' ? (
             <Button taille="sm" onClick={() => decider('transmise')}>
-              Présenter au client
+              {confiePar ? `Présenter à ${confiePar}` : 'Présenter au client'}
             </Button>
           ) : null}
-          {p.statut !== 'retenue' ? (
+          {p.statut !== 'retenue' && !confiePar ? (
             <Button taille="sm" variant="secondaire" onClick={() => decider('retenue')}>
               Retenue
             </Button>

@@ -48,6 +48,11 @@ export async function enregistrerProposition(
         'Ce projet est clôturé : il ne reçoit plus de proposition.',
       );
     if (!a.exists) throw new ErreurMetier('INTROUVABLE');
+    if (projet.deposePar === e.artisanId)
+      throw new ErreurMetier(
+        'PRECONDITION',
+        'Vous avez confié ce projet : vous ne pouvez pas y répondre vous-même.',
+      );
     if (avant.exists && avant.get('statut') !== 'envoyee')
       throw new ErreurMetier(
         'PRECONDITION',

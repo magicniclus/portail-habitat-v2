@@ -122,3 +122,25 @@ describe('jour de publication', () => {
     expect(jourDePublication('abc', maintenant)).toBeNull();
   });
 });
+
+describe('import : cas restants', () => {
+  it('téléphone +33, chauffage vide ou inconnu, statut par défaut, surface absente', () => {
+    const [a, b] = analyserImportProjets(
+      [
+        ['Léa', '', '+33 6 12 34 56 78', '75011', 'Maison', '', '', '', 'solaire'].join('\t'),
+        ['Paul', '', '', '75011', 'maison', '', 'granulés', 'Locataire', 'chauffage'].join('\t'),
+      ].join('\r\n'),
+    );
+    expect(a).toMatchObject({ erreurs: [], telephone: '06 12 34 56 78', statut: 'Propriétaire' });
+    expect(a!.surfaceM2).toBeUndefined();
+    expect(descriptionImport(a!, 'Paris')).toBe(
+      'Maison à Paris. Travaux souhaités : panneaux solaires. Une visite sur place est prévue pour affiner le chiffrage.',
+    );
+    expect(pointsClesImport(a!)).toEqual(['Client propriétaire']);
+    expect(b).toMatchObject({
+      chauffage: 'granulés',
+      titre: 'Chauffage · maison',
+      metier: 'chauffagiste',
+    });
+  });
+});

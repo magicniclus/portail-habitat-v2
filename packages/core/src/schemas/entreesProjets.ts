@@ -48,6 +48,44 @@ export const entreeStatutProjet = z.strictObject({
   statut: z.enum(['ouvert', 'cloture']),
 });
 
+/**
+ * Projet confié par une entreprise depuis son espace, pour qu'on lui trouve un partenaire
+ * (gratuit pour elle ; 5 % pour le partenaire retenu). Relu et publié par l'équipe.
+ */
+export const entreeDeposerProjet = z
+  .strictObject({
+    titre: z.string().trim().min(5, 'Un titre d’au moins 5 caractères').max(120),
+    description: z
+      .string()
+      .trim()
+      .min(20, 'Décrivez les travaux (20 caractères au moins)')
+      .max(2000),
+    metier: id,
+    ville: z.string().trim().min(1, 'La ville est obligatoire').max(80),
+    codePostal,
+    budgetMinEuros: euros.optional(),
+    budgetMaxEuros: euros.optional(),
+    delai: z.enum(DELAIS_PROJET),
+    surfaceM2: z.number().int().positive().max(100_000).optional(),
+    client: z.strictObject({
+      nom: z.string().trim().min(1, 'Le nom du client est obligatoire').max(120),
+      email: email.optional(),
+      telephone: telephoneFr.optional(),
+      adresse: z.string().trim().max(200).optional(),
+      notes: z.string().trim().max(2000).optional(),
+    }),
+  })
+  .refine(
+    (p) =>
+      p.budgetMinEuros === undefined ||
+      p.budgetMaxEuros === undefined ||
+      p.budgetMinEuros <= p.budgetMaxEuros,
+    { message: 'Le budget minimum dépasse le maximum', path: ['budgetMaxEuros'] },
+  );
+
+/** Choix du partenaire par l'entreprise qui a confié le projet, parmi ceux présentés par l'équipe. */
+export const entreeChoixPartenaire = z.strictObject({ projetId: id, artisanId: id });
+
 /** Jour « AAAA-MM-JJ » (champ date natif), aujourd'hui ou dans le passé (contrôlé au serveur). */
 const jour = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide');
 

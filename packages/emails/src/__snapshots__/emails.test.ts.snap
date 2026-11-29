@@ -1210,6 +1210,34 @@ Mes préférences https://portailtravaux.fr/preferences?t=exemple · Se désabon
 Portail Travaux · Raison sociale · Adresse postale"
 `;
 
+exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > projet-confie-reponse : version texte 1`] = `
+"Projet n°1750 : une entreprise vous est proposée
+Élec Rhône · 6 400 € HT
+
+PORTAIL TRAVAUX PRO
+
+
+UNE ENTREPRISE PARTENAIRE VOUS EST PROPOSÉE
+
+Pour le projet « Installation électrique d’une extension de 30 m² » que vous nous avez confié, nous avons sélectionné la réponse de Élec Rhône. Comparez-la dans votre espace : c’est vous qui choisissez votre partenaire.
+
+Entreprise : Élec Rhône
+
+Montant HT : 6 400 €
+
+Ce service est gratuit pour vous : seule l’entreprise que vous choisissez verse 5 % du montant HT signé.
+
+Voir la proposition https://portailtravaux.fr/pro/projets-a-chiffrer/confies
+
+L’équipe Portail Travaux Pro
+
+Vous recevez cet email suite à une action sur Portail Travaux.
+
+Mes préférences https://portailtravaux.fr/preferences?t=exemple · Aide https://portailtravaux.fr/aide
+
+Portail Travaux · Raison sociale · Adresse postale"
+`;
+
 exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > projet-nouveau-secteur : version texte 1`] = `
 "Projet n°1750 à chiffrer : Plombier
 Lyon (69) · 8 000 – 12 000 € · gratuit
