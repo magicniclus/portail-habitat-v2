@@ -196,25 +196,35 @@ export async function daterProjets(
 }
 
 /**
- * Suppression de brouillons (import à refaire, doublons) avec leurs coordonnées client. Un projet
- * déjà publié ne se supprime pas : il se clôture. Toute la sélection est refusée sinon.
+ * Suppression de projets (brouillons, ouverts ou clôturés) avec leurs coordonnées client et les
+ * réponses des artisans. Refusée pour un projet dont une signature est suivie (commission de 5 %) :
+ * toute la sélection est alors refusée. Renvoie les fichiers PDF à effacer du stockage.
  */
 export async function supprimerProjets(
   s: Services,
   e: { acteurUid: string; projetIds: string[] },
-): Promise<number> {
+): Promise<{ supprimes: number; fichiers: string[] }> {
   const refs = [...new Set(e.projetIds)].map((id) => s.db.doc(chemins.projet(id)));
   return s.db.runTransaction(async (t) => {
     const docs = await t.getAll(...refs);
-    for (const d of docs) {
-      if (!d.exists) throw new ErreurMetier('INTROUVABLE');
-      if (d.get('statut') !== 'brouillon' || d.get('publieLe'))
+    if (docs.some((d) => !d.exists)) throw new ErreurMetier('INTROUVABLE');
+    const reponses = await Promise.all(
+      docs.map((d) => t.get(s.db.collection(chemins.propositions(d.id)))),
+    );
+    docs.forEach((d, i) => {
+      if (reponses[i]!.docs.some((r) => r.get('signature')))
         throw new ErreurMetier(
           'PRECONDITION',
-          `Le projet n°${d.get('numero') as number} est publié : clôturez-le au lieu de le supprimer.`,
+          `Le projet n°${d.get('numero') as number} a une signature suivie (commission) : clôturez-le au lieu de le supprimer.`,
         );
-    }
-    for (const d of docs) {
+    });
+    const fichiers: string[] = [];
+    docs.forEach((d, i) => {
+      for (const r of reponses[i]!.docs) {
+        const f = r.get('fichier') as { storagePath?: string } | undefined;
+        if (f?.storagePath) fichiers.push(f.storagePath);
+        t.delete(r.ref);
+      }
       t.delete(s.db.doc(chemins.clientProjet(d.id)));
       t.delete(d.ref);
       auditerAdmin(
@@ -223,13 +233,18 @@ export async function supprimerProjets(
           acteurUid: e.acteurUid,
           action: 'adminSupprimerProjet',
           cible: d.ref.path,
-          avant: { numero: d.get('numero') as number, titre: d.get('titre') as string },
+          avant: {
+            numero: d.get('numero') as number,
+            titre: d.get('titre') as string,
+            statut: d.get('statut') as string,
+            reponses: reponses[i]!.size,
+          },
         },
         s.horloge(),
         t,
       );
-    }
-    return docs.length;
+    });
+    return { supprimes: docs.length, fichiers };
   });
 }
 

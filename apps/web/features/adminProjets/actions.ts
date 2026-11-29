@@ -30,7 +30,7 @@ import {
 import { revalidatePath } from 'next/cache';
 import { actionAdmin } from '@/server/actionAdmin';
 import { annoncerNouveauProjet, annoncerDecision } from '@/server/notificationsProjets';
-import { centreCommune, communeDe, servicesProjets } from '@/server/projets';
+import { bucketProjets, centreCommune, communeDe, servicesProjets } from '@/server/projets';
 import { annoncerReponseConfiee } from '@/server/projetsConfies';
 
 /** Projets à chiffrer (D95), back-office : chaque écriture est auditée dans sa transaction. */
@@ -173,7 +173,14 @@ const publier = actionAdmin(
 
 const supprimer = actionAdmin(
   { schema: entreeSupprimerProjets, nom: 'adminSupprimerProjets', permission: 'projets.gerer' },
-  async (e, ctx) => supprimerProjets(servicesProjets(), { acteurUid: ctx.uid!, ...e }),
+  async (e, ctx) => {
+    const r = await supprimerProjets(servicesProjets(), { acteurUid: ctx.uid!, ...e });
+    // PDF des réponses : effacés après la transaction ; un échec ne bloque pas la suppression.
+    await Promise.allSettled(
+      r.fichiers.map((f) => bucketProjets().file(f).delete({ ignoreNotFound: true })),
+    );
+    return r.supprimes;
+  },
 );
 
 const fin = <T>(r: Resultat<T>) => {

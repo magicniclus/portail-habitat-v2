@@ -80,7 +80,6 @@ describe('vue publique d’un projet', () => {
       delai: 'Dans 1 à 3 mois',
       surface: '8 m²',
       ouvert: true,
-      propositions: '2 propositions reçues',
     });
     expect(esp(v.budget)).toBe('8 000 – 12 000 €');
     expect(v.origine).toMatch(/plans/);
@@ -100,7 +99,8 @@ describe('vue publique d’un projet', () => {
       { nomMetier: () => undefined, maintenant: Date.now() },
     );
     expect(v.budget).toBe('Budget à définir avec le client');
-    expect(v.propositions).toBe('Soyez le premier à proposer un devis');
+    // Aucun chiffre de propositions dans la vue publique.
+    expect(v).not.toHaveProperty('propositions');
     expect(v.ouvert).toBe(false);
     expect(v.surface).toBeNull();
     expect(v.metier).toBe('plombier');
@@ -110,7 +110,7 @@ describe('vue publique d’un projet', () => {
         { ...base, budgetMinCentimes: undefined, budgetMaxCentimes: 500_000, nbPropositions: 1 },
         { nomMetier: () => 'Plombier', maintenant: Date.now() },
       ),
-    ).toMatchObject({ propositions: '1 proposition reçue' });
+    ).toMatchObject({ budget: expect.stringMatching(/^Jusqu/) });
     expect(
       esp(
         vuePubliqueProjet(

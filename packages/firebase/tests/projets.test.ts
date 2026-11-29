@@ -314,21 +314,34 @@ describe('projet confié par une entreprise (PRJ-11)', () => {
   });
 });
 
-describe('suppression groupée de brouillons', () => {
-  it('supprime brouillons et coordonnées ; refuse si un projet est publié', async () => {
+describe('suppression groupée de projets', () => {
+  it('brouillons et projets ouverts avec leurs réponses ; refusée si une signature est suivie', async () => {
+    await entreprise('a1');
     const a = await enregistrerProjet(s(), { acteurUid: 'adm', saisie: saisie(), centre: LYON });
     const b = await enregistrerProjet(s(), { acteurUid: 'adm', saisie: saisie(), centre: LYON });
     const c = await enregistrerProjet(s(), { acteurUid: 'adm', saisie: saisie(), centre: LYON });
-    await changerStatutProjet(s(), { acteurUid: 'adm', projetId: c.id, statut: 'ouvert' });
+    for (const p of [b, c])
+      await changerStatutProjet(s(), { acteurUid: 'adm', projetId: p.id, statut: 'ouvert' });
+    await proposer('a1', b.numero);
+    await proposer('a1', c.numero);
+    await suivreSignature(s(), {
+      acteurUid: 'adm',
+      projetId: c.id,
+      artisanId: 'a1',
+      etape: 'signee',
+    });
     await expect(
       supprimerProjets(s(), { acteurUid: 'adm', projetIds: [a.id, c.id] }),
-    ).rejects.toThrow(/clôturez-le/);
+    ).rejects.toThrow(/signature suivie/);
     expect((await db.doc(chemins.projet(a.id)).get()).exists).toBe(true);
-    expect(await supprimerProjets(s(), { acteurUid: 'adm', projetIds: [a.id, b.id] })).toBe(2);
+    const r = await supprimerProjets(s(), { acteurUid: 'adm', projetIds: [a.id, b.id] });
+    expect(r.supprimes).toBe(2);
+    expect(r.fichiers).toEqual(['projets/x/propositions/a1/devis.pdf']);
     for (const id of [a.id, b.id]) {
       expect((await db.doc(chemins.projet(id)).get()).exists).toBe(false);
       expect((await db.doc(chemins.clientProjet(id)).get()).exists).toBe(false);
     }
+    expect((await db.collection(chemins.propositions(b.id)).get()).size).toBe(0);
     const audits = await db
       .collection(collections.auditLog)
       .where('action', '==', 'adminSupprimerProjet')

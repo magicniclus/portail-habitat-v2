@@ -24,9 +24,12 @@ const BADGES = ['Sans abonnement', 'Sans carte bancaire', 'Sans commission'];
 export function OutilsGratuits({
   outil,
   eco,
+  badges = BADGES,
 }: {
   outil: OutilLanding;
   eco: ContenuLanding['eco'];
+  /** Pastilles sous le texte (les pages projets n'affichent pas « Sans commission » : 5 %, D95). */
+  badges?: readonly string[];
 }) {
   const outils = [...OUTILS_INCLUS].sort((a, b) => Number(b.id === outil) - Number(a.id === outil));
   const [ouvert, setOuvert] = useState<number | null>(null);
@@ -56,7 +59,7 @@ export function OutilsGratuits({
             {eco.texte}
           </p>
           <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-            {BADGES.map((b) => (
+            {badges.map((b) => (
               <li
                 key={b}
                 className="inline-flex items-center gap-2 rounded-pill border border-accent-300 bg-blanc px-3.5 py-2 text-[14.5px] font-semibold"

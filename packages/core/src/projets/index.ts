@@ -79,7 +79,6 @@ export const CHAMPS_PUBLICS_PROJET = [
   'origine',
   'publie',
   'ouvert',
-  'propositions',
 ] as const;
 
 export interface VuePubliqueProjet {
@@ -101,7 +100,6 @@ export interface VuePubliqueProjet {
   origine: string;
   publie: string | null;
   ouvert: boolean;
-  propositions: string;
 }
 
 function texteBudget(min?: number, max?: number): string {
@@ -109,11 +107,6 @@ function texteBudget(min?: number, max?: number): string {
   if (max !== undefined) return `Jusqu’à ${formatEuros(max, { decimales: 'jamais' })}`;
   if (min !== undefined) return `À partir de ${formatEuros(min, { decimales: 'jamais' })}`;
   return 'Budget à définir avec le client';
-}
-
-function textePropositions(n: number): string {
-  if (n === 0) return 'Soyez le premier à proposer un devis';
-  return `${n} proposition${n > 1 ? 's' : ''} reçue${n > 1 ? 's' : ''}`;
 }
 
 /** Vue publique d'un projet (landing, page projet, emails) : liste blanche de champs. */
@@ -141,7 +134,6 @@ export function vuePubliqueProjet(
     origine: LIBELLES_ORIGINE[p.origine],
     publie: p.publieLe ? formatRelatif(p.publieLe, ctx.maintenant) : null,
     ouvert: p.statut === 'ouvert',
-    propositions: textePropositions(p.nbPropositions),
   };
 }
 

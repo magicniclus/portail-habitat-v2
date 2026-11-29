@@ -3,6 +3,7 @@ import { Badge, cn } from '@ph/ui';
 import { HandshakeIcon } from '@phosphor-icons/react/ssr';
 import type { Metadata, Route } from 'next';
 import Link from 'next/link';
+import { OutilsGratuits } from '@/features/landings/OutilsGratuits';
 import { notFound } from 'next/navigation';
 import { BarreMobile } from '@/features/landings/BarreMobile';
 import { EnTeteLanding } from '@/features/landings/Sections';
@@ -85,7 +86,6 @@ export default async function PageProjet({ params }: { params: Params }) {
               {ligne('Délai', v.delai)}
               {ligne('Surface', v.surface)}
               {ligne('Autres travaux', v.metiersSecondaires.join(', ') || null)}
-              {ligne('Propositions', v.ouvert ? v.propositions : 'Projet attribué')}
             </dl>
             <section className="grid gap-2">
               <h2 className="m-0 text-xl">Le projet</h2>
@@ -150,6 +150,15 @@ export default async function PageProjet({ params }: { params: Params }) {
         </section>
         <EtapesProjets />
         <CommissionProjets />
+        <OutilsGratuits
+          outil="devis"
+          eco={{
+            titre: 'L’inscription est gratuite. Les outils aussi.',
+            texte:
+              'En vous inscrivant pour proposer votre devis, vous accédez gratuitement à tous ces outils. Touchez un outil pour le voir en vidéo.',
+          }}
+          badges={['Sans abonnement', 'Sans carte bancaire', 'Sans engagement']}
+        />
         <div className={bande} />
       </main>
       <PiedPublic {...piedPro} variantLogo="pro" clair />

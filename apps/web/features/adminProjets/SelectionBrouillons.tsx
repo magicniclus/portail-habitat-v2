@@ -47,7 +47,7 @@ export function SelectionBrouillons({
   const CONFIRMATIONS = {
     dater: null,
     publier: `Publier ${projetIds.length} projet(s) ? Les artisans du métier et du secteur seront prévenus par email.`,
-    supprimer: `Supprimer définitivement ${projetIds.length} brouillon(s) et les coordonnées de leurs clients ?`,
+    supprimer: `Supprimer définitivement ${projetIds.length} projet(s), les coordonnées de leurs clients et les devis reçus ? Les projets ouverts disparaissent du site.`,
   };
   const lancer = async (quoi: keyof typeof CONFIRMATIONS) => {
     const question = CONFIRMATIONS[quoi];

@@ -52,7 +52,7 @@ export function CarteProjet({ p, titreNiveau = 3 }: { p: VuePubliqueProjet; titr
         {p.surface ? info(RulerIcon, p.surface) : null}
       </ul>
       <p className="m-0 flex flex-wrap items-center justify-between gap-2 border-t border-trait pt-3 text-sm">
-        <span className="text-neutre-700">{p.ouvert ? p.propositions : 'Projet attribué'}</span>
+        <span className="text-neutre-700">{p.ouvert ? 'Ouvert aux devis' : 'Projet attribué'}</span>
         {p.ouvert ? (
           <span aria-hidden="true" className="font-bold text-accent-700">
             Proposer mon devis →
