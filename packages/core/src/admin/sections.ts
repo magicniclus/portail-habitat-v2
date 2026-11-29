@@ -76,6 +76,13 @@ export const SECTIONS_ADMIN: readonly SectionAdmin[] = [
       'M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 8.5a4 4 0 0 1 0 7M18 6a8 8 0 0 1 0 12',
   },
   {
+    id: 'projets',
+    libelle: 'Projets à chiffrer',
+    chemin: 'projets',
+    lecture: ['projets.lire'],
+    icone: 'M4 5h16v14H4zM4 9h16M9 13h6M9 16h4',
+  },
+  {
     id: 'avis',
     libelle: 'Avis',
     chemin: 'avis',
