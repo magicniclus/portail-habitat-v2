@@ -1,5 +1,6 @@
 import { ErreurMetier } from '@ph/core/erreurs';
 import { completudeFiche, contenuFiche } from '@ph/core/espace-pro';
+import { distanceKm } from '@ph/core/matching';
 import { correspondanceProjet } from '@ph/core/projets';
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { chemins, collections, GROUPE_PROPOSITIONS } from '../../chemins';
@@ -146,4 +147,33 @@ export async function lireClientPourArtisanRetenu(
   if (!c.exists) return null;
   const { nom, email, telephone, adresse } = c.data() as Record<string, unknown>;
   return { nom, email, telephone, adresse };
+}
+
+/**
+ * Entreprises à prévenir d'un nouveau projet : un de ses métiers, dans sa zone d'intervention
+ * (marge de 20 %), compte actif. 500 au plus.
+ */
+export async function entreprisesPourProjet(
+  db: Firestore,
+  projet: Pick<ProjetDoc, 'metier' | 'metiersSecondaires' | 'geo'>,
+): Promise<{ artisanId: string; proprietaireUid: string }[]> {
+  const metiers = [projet.metier, ...projet.metiersSecondaires].slice(0, 10);
+  const r = await db
+    .collection(collections.artisans)
+    .where('metiers', 'array-contains-any', metiers)
+    .limit(1000)
+    .get();
+  return r.docs
+    .filter((a) => {
+      const z = a.get('zoneIntervention') as
+        { centre: { latitude: number; longitude: number }; rayonKm: number } | undefined;
+      return (
+        a.get('statut') === 'actif' &&
+        Boolean(a.get('proprietaireUid')) &&
+        z !== undefined &&
+        distanceKm(z.centre, projet.geo) <= z.rayonKm * 1.2
+      );
+    })
+    .slice(0, 500)
+    .map((a) => ({ artisanId: a.id, proprietaireUid: a.get('proprietaireUid') as string }));
 }

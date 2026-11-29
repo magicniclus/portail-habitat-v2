@@ -1210,6 +1210,134 @@ Mes préférences https://portailtravaux.fr/preferences?t=exemple · Se désabon
 Portail Travaux · Raison sociale · Adresse postale"
 `;
 
+exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > projet-nouveau-secteur : version texte 1`] = `
+"Projet n°1750 à chiffrer : Plombier
+Lyon (69) · 8 000 – 12 000 € · gratuit
+
+PORTAIL TRAVAUX PRO
+
+
+UN NOUVEAU PROJET PRÈS DE CHEZ VOUS
+
+Rénovation complète d’une salle de bains de 8 m². Proposer votre devis est gratuit.
+
+Projet : n°1750
+
+Travaux : Plombier
+
+Secteur : Lyon (69)
+
+Budget : 8 000 – 12 000 €
+
+Délai : Dans 1 à 3 mois
+
+Voir le projet et proposer mon devis https://portailtravaux.fr/pro/projets/1750
+
+Les premiers devis sont souvent les plus regardés par le client.
+
+L’équipe Portail Travaux Pro
+
+Vous recevez cet email car les notifications d’activité sont activées.
+
+Mes préférences https://portailtravaux.fr/preferences?t=exemple · Se désabonner de ces emails https://portailtravaux.fr/api/desabonnement?t=exemple · Aide https://portailtravaux.fr/aide
+
+Portail Travaux · Raison sociale · Adresse postale"
+`;
+
+exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > projet-proposition-recue : version texte 1`] = `
+"Proposition envoyée pour le projet n°1750
+9 800 € HT · étudiée par notre équipe
+
+PORTAIL TRAVAUX PRO
+
+
+VOTRE PROPOSITION EST BIEN ENVOYÉE
+
+Votre proposition de 9 800 € HT pour « Rénovation complète d’une salle de bains de 8 m² » est arrivée. Notre équipe l’étudie puis la présente au client.
+
+✓
+
+Proposition envoyée
+
+2
+
+Présentée au client par notre équipe
+
+3
+
+Rendez-vous sur place avec le client
+
+Un rendez-vous est toujours pris avec le client : votre devis n’est pas définitif tant que le chantier n’a pas été vu.
+
+Suivre ma proposition https://portailtravaux.fr/pro/projets-a-chiffrer
+
+L’équipe Portail Travaux Pro
+
+Vous recevez cet email suite à une action sur Portail Travaux.
+
+Mes préférences https://portailtravaux.fr/preferences?t=exemple · Aide https://portailtravaux.fr/aide
+
+Portail Travaux · Raison sociale · Adresse postale"
+`;
+
+exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > projet-proposition-retenue : version texte 1`] = `
+"Projet n°1750 : votre proposition est retenue
+Les coordonnées du client sont dans votre espace
+
+PORTAIL TRAVAUX PRO
+
+
+LE CLIENT A RETENU VOTRE PROPOSITION
+
+Pour « Rénovation complète d’une salle de bains de 8 m² », le client a choisi votre proposition. Ses coordonnées sont dans votre espace : appelez-le pour fixer le rendez-vous sur place.
+
+Un rendez-vous est toujours pris avec le client : votre devis n’est pas définitif tant que le chantier n’a pas été vu.
+
+À la signature, 5 % du montant HT signé sont dus à la plateforme, à verser au premier paiement du client.
+
+Voir les coordonnées du client https://portailtravaux.fr/pro/projets-a-chiffrer
+
+L’équipe Portail Travaux Pro
+
+Vous recevez cet email suite à une action sur Portail Travaux.
+
+Mes préférences https://portailtravaux.fr/preferences?t=exemple · Aide https://portailtravaux.fr/aide
+
+Portail Travaux · Raison sociale · Adresse postale"
+`;
+
+exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > projet-sans-reponse : version texte 1`] = `
+"Projet n°1750 : candidature non retenue
+D’autres projets vous attendent
+
+PORTAIL TRAVAUX PRO
+
+
+VOTRE CANDIDATURE N’A PAS ÉTÉ RETENUE
+
+Pour « Rénovation complète d’une salle de bains de 8 m² », le client n’a pas retenu votre proposition. D’autres projets de votre secteur attendent un devis : vous pouvez y répondre dès maintenant.
+
+Pour obtenir plus de réponses, complétez votre fiche : c’est elle que nous regardons en premier.
+
+1
+
+Ajoutez votre logo
+
+2
+
+Ajoutez au moins 3 photos de vos chantiers
+
+Compléter ma fiche https://portailtravaux.fr/pro/fiche
+
+L’équipe Portail Travaux Pro
+
+Vous recevez cet email car les notifications d’activité sont activées.
+
+Mes préférences https://portailtravaux.fr/preferences?t=exemple · Se désabonner de ces emails https://portailtravaux.fr/api/desabonnement?t=exemple · Aide https://portailtravaux.fr/aide
+
+Portail Travaux · Raison sociale · Adresse postale"
+`;
+
 exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > prospect-demande-zone : version texte 1`] = `
 "Hier à Lormont : 2 400 – 3 200 € TTC
 Cette demande est partie chez un autre électricien. Recevez les suivantes.

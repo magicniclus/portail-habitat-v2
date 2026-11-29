@@ -13,6 +13,7 @@ import { modelesFacturation } from './modeles/facturation';
 import { modelesOnboarding } from './modeles/onboarding';
 import { modelesParticuliers } from './modeles/particuliers';
 import { modelesSecurite } from './modeles/securite';
+import { modelesProjets } from './modeles/projets';
 import { modelesSites } from './modeles/sites';
 import { nomsSquelettes, squelette } from './modeles/squelettes';
 import { Email, type PiedEmail } from './rendu/Email';
@@ -28,6 +29,7 @@ const REDIGES: Record<string, Modele<never>> = {
   ...modelesSites,
   ...modelesBlog,
   ...modelesDevis,
+  ...modelesProjets,
 } as unknown as Record<string, Modele<never>>;
 
 /** Tous les modèles du catalogue : rédigés, ou squelettes en attendant leur lot. */

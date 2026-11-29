@@ -121,6 +121,16 @@ export const MODELES = {
   'devis-refuse': { categorie: 'activite', charte: 'pro', inapp: true },
   'nouvel-appel-offres': { categorie: 'activite', charte: 'pro', inapp: true },
   'resume-appels-offres': { categorie: 'activite', charte: 'pro' },
+  // Projets à chiffrer (D95, PROJETS §5).
+  'projet-nouveau-secteur': { categorie: 'activite', charte: 'pro', inapp: true, complet: true },
+  'projet-proposition-recue': { categorie: 'transactionnel', charte: 'pro', complet: true },
+  'projet-proposition-retenue': {
+    categorie: 'transactionnel',
+    charte: 'pro',
+    inapp: true,
+    complet: true,
+  },
+  'projet-sans-reponse': { categorie: 'activite', charte: 'pro', inapp: true, complet: true },
   'lead-debloque': { categorie: 'transactionnel', charte: 'pro' },
   'credits-faibles': { categorie: 'activite', charte: 'pro' },
   'credits-expirent': { categorie: 'activite', charte: 'pro', differe: true },

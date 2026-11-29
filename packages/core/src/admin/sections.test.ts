@@ -20,5 +20,6 @@ describe('menu de l’admin (maquette, ADMIN §1)', () => {
     expect(sectionDuChemin('/admin')?.id).toBe('tableau');
     expect(sectionDuChemin('/admin/finances/export?mois=9')?.id).toBe('finances');
     expect(sectionDuChemin('/admin/inconnue')).toBeNull();
+    expect(sectionDuChemin('/admin/projets/nouveau')?.id).toBe('projets');
   });
 });

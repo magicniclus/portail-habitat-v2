@@ -7,9 +7,10 @@ describe('catalogue (EMAILS §4)', () => {
     const complets = Object.entries(MODELES)
       .filter(([, d]) => 'complet' in d)
       .map(([n]) => n);
-    expect(complets).toHaveLength(82);
+    expect(complets).toHaveLength(86);
     expect(complets).toContain('reprise-simulateur');
     expect(complets).toContain('recu');
+    expect(complets).toContain('projet-sans-reponse');
   });
   it('les modèles différés et groupés sont marqués', () => {
     expect(definition('relance-onboarding-2').differe).toBe(true);
