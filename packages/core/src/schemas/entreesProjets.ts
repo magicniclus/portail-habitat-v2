@@ -17,7 +17,7 @@ export const entreeSaisieProjet = z
     titre: z.string().trim().min(5, 'Un titre d’au moins 5 caractères').max(120),
     description: z.string().trim().min(20, 'Une description d’au moins 20 caractères').max(2000),
     metier: id,
-    metiersSecondaires: z.array(id).max(5).default([]),
+    metiersSecondaires: z.array(id).max(10).default([]),
     pointsCles: z.array(z.string().trim().min(1).max(120)).max(8).default([]),
     ville: z.string().trim().min(1, 'La ville est obligatoire').max(80),
     codePostal,

@@ -193,7 +193,9 @@ test('PRJ-10 : import de lignes collées, date groupée puis publication', async
   await page.getByRole('button', { name: 'Créer 2 projets (brouillons)' }).click();
   await expect(page).toHaveURL(/f=brouillon&importes=2/, { timeout: 30_000 });
   const carte = page
-    .getByRole('link', { name: /Électricité, placo, peinture et sols · maison de 70 m²/ })
+    .getByRole('link', {
+      name: /Électricité, placo, peinture, sols, couverture, charpente et maçonnerie · maison de 70 m²/,
+    })
     .first();
   await expect(carte).toContainText('Lyon');
 
@@ -201,7 +203,9 @@ test('PRJ-10 : import de lignes collées, date groupée puis publication', async
   const brouillons = (
     await db.doc(chemins.projet('_')).parent.where('statut', '==', 'brouillon').get()
   ).docs.filter((d) =>
-    (d.get('titre') as string).startsWith('Électricité, placo, peinture et sols · maison de 70'),
+    (d.get('titre') as string).startsWith(
+      'Électricité, placo, peinture, sols, couverture, charpente et maçonnerie · maison de 70',
+    ),
   );
   const cree = brouillons.find((d) => d.get('codePostal') === '69003')!;
   expect(cree.get('description')).not.toContain('Test Import');

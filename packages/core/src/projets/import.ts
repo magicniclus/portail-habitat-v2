@@ -8,9 +8,9 @@
 
 export const TRAVAUX_IMPORT = {
   'renovation-ampleur': {
-    libelle: 'électricité, placo, peinture, sols',
-    titre: 'Électricité, placo, peinture et sols',
-    metiers: ['electricien', 'plaquiste', 'peintre', 'solier'],
+    libelle: 'électricité, placo, peinture, sols, couverture, charpente, maçonnerie',
+    titre: 'Électricité, placo, peinture, sols, couverture, charpente et maçonnerie',
+    metiers: ['electricien', 'plaquiste', 'peintre', 'solier', 'couvreur', 'charpentier', 'macon'],
   },
   pac: {
     libelle: 'pompe à chaleur',
@@ -50,6 +50,7 @@ const CHAUFFAGES: Record<string, string> = {
 };
 
 export const LIGNES_IMPORT_MAX = 100;
+const TOITURE = ['couvreur', 'charpentier'];
 
 export interface LigneImport {
   ligne: number;
@@ -130,7 +131,11 @@ export function analyserImportProjets(texte: string): LigneImport[] {
     const connus = PRIORITE.filter((p) => tags.includes(p));
     const ignores = tags.filter((x) => !(x in TRAVAUX_IMPORT));
     const principal = connus[0];
-    const metiers = [...new Set(connus.flatMap((x) => [...TRAVAUX_IMPORT[x].metiers] as string[]))];
+    // Un appartement n'a ni couverture ni charpente à refaire.
+    const sansToit = (m: string) => type !== 'appartement' || !TOITURE.includes(m);
+    const metiers = [
+      ...new Set(connus.flatMap((x) => [...TRAVAUX_IMPORT[x].metiers] as string[])),
+    ].filter(sansToit);
     const metier = metiers[0] ?? 'renovation';
     const bien = `${type === 'appartement' ? 'appartement' : 'maison'}${surfaceM2 ? ` de ${surfaceM2} m²` : ''}`;
     return {
@@ -147,8 +152,14 @@ export function analyserImportProjets(texte: string): LigneImport[] {
       travaux: connus,
       ignores,
       metier,
-      metiersSecondaires: metiers.slice(1, 6),
-      titre: `${principal ? TRAVAUX_IMPORT[principal].titre : 'Travaux de rénovation'} · ${bien}`,
+      metiersSecondaires: metiers.slice(1, 10),
+      titre: `${
+        principal === 'renovation-ampleur' && type === 'appartement'
+          ? 'Électricité, placo, peinture, sols et maçonnerie'
+          : principal
+            ? TRAVAUX_IMPORT[principal].titre
+            : 'Travaux de rénovation'
+      } · ${bien}`,
     };
   });
 }
@@ -225,6 +236,29 @@ const POSTES: Record<string, { lot: string; postes: (c: Ctx) => string[] }> = {
       'Raccordement et démarches de mise en service',
     ],
   },
+  couverture: {
+    lot: 'Couverture',
+    postes: (c) => [
+      `Révision ou réfection de la couverture (environ ${m2(c.s * 1.3)} de toiture)`,
+      'Remplacement des tuiles cassées, faîtage et solins',
+      'Gouttières et descentes d’eaux pluviales',
+    ],
+  },
+  charpente: {
+    lot: 'Charpente',
+    postes: (c) => [
+      'Diagnostic de la charpente et traitement des bois',
+      `Remplacement des pièces abîmées (chevrons, liteaux) sur environ ${m2(c.s * 1.3)}`,
+    ],
+  },
+  maconnerie: {
+    lot: 'Maçonnerie',
+    postes: (c) => [
+      'Reprise des fissures et des enduits de façade',
+      `Ouverture ou modification de murs selon les plans (environ ${m2(c.s * 0.1)} de mur)`,
+      'Petits travaux de maçonnerie (seuils, appuis, réservations)',
+    ],
+  },
   ventilation: {
     lot: 'Ventilation',
     postes: () => [
@@ -234,7 +268,15 @@ const POSTES: Record<string, { lot: string; postes: (c: Ctx) => string[] }> = {
   },
 };
 const LOTS: Record<Travaux, string[]> = {
-  'renovation-ampleur': ['electricite', 'placo', 'peinture', 'sols'],
+  'renovation-ampleur': [
+    'electricite',
+    'placo',
+    'peinture',
+    'sols',
+    'couverture',
+    'charpente',
+    'maconnerie',
+  ],
   pac: ['pac'],
   chauffage: ['chauffage'],
   isolation: ['isolation'],
@@ -257,7 +299,9 @@ export function descriptionImport(l: LigneImport, ville: string): string {
     maison,
     chauffage: l.chauffage,
   };
-  const lots = [...new Set(l.travaux.flatMap((t) => LOTS[t]))].map((k) => POSTES[k]!);
+  const lots = [...new Set(l.travaux.flatMap((t) => LOTS[t]))]
+    .filter((k) => maison || (k !== 'couverture' && k !== 'charpente'))
+    .map((k) => POSTES[k]!);
   const detail = lots.length
     ? lots
         .map(

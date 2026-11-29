@@ -43,7 +43,7 @@ export const projet = z
     titre: z.string().trim().min(5).max(120),
     description: z.string().trim().min(20).max(2000),
     metier: id,
-    metiersSecondaires: z.array(id).max(5).default([]),
+    metiersSecondaires: z.array(id).max(10).default([]),
     /** Points à connaître pour chiffrer (« Accès par escalier », « Logement occupé »…). */
     pointsCles: z.array(z.string().trim().min(1).max(120)).max(8).default([]),
     ville: z.string().trim().min(1).max(80),

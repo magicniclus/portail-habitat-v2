@@ -35,8 +35,17 @@ describe('import de projets collés depuis un tableur', () => {
       chauffage: 'électrique',
       travaux: ['renovation-ampleur', 'pac'],
       metier: 'electricien',
-      metiersSecondaires: ['plaquiste', 'peintre', 'solier', 'chauffagiste'],
-      titre: 'Électricité, placo, peinture et sols · maison de 70 m²',
+      metiersSecondaires: [
+        'plaquiste',
+        'peintre',
+        'solier',
+        'couvreur',
+        'charpentier',
+        'macon',
+        'chauffagiste',
+      ],
+      titre:
+        'Électricité, placo, peinture, sols, couverture, charpente et maçonnerie · maison de 70 m²',
     });
     const d = descriptionImport(l!, 'Mer');
     expect(d).toBe(
@@ -60,6 +69,20 @@ describe('import de projets collés depuis un tableur', () => {
         'Sols :',
         '- Dépose des anciens revêtements',
         '- Pose d’un revêtement neuf, parquet ou carrelage (environ 65 m²)',
+        '',
+        'Couverture :',
+        '- Révision ou réfection de la couverture (environ 90 m² de toiture)',
+        '- Remplacement des tuiles cassées, faîtage et solins',
+        '- Gouttières et descentes d’eaux pluviales',
+        '',
+        'Charpente :',
+        '- Diagnostic de la charpente et traitement des bois',
+        '- Remplacement des pièces abîmées (chevrons, liteaux) sur environ 90 m²',
+        '',
+        'Maçonnerie :',
+        '- Reprise des fissures et des enduits de façade',
+        '- Ouverture ou modification de murs selon les plans (environ 5 m² de mur)',
+        '- Petits travaux de maçonnerie (seuils, appuis, réservations)',
         '',
         'Pompe à chaleur :',
         '- Installation d’une pompe à chaleur air/eau dimensionnée pour environ 70 m²',
@@ -191,5 +214,45 @@ describe('import : postes par lot', () => {
     const dm = descriptionImport(m!, 'Paris');
     expect(dm).toContain('Isolation des combles (environ 120 m²)');
     expect(dm).toContain('- Remplacement du système de chauffage\n');
+  });
+});
+
+describe('import : rénovation d’un appartement', () => {
+  it('ni couverture ni charpente ; description sous 2 000 caractères même avec tous les travaux', () => {
+    const [l] = analyserImportProjets(
+      [
+        'Zoé',
+        '',
+        '',
+        '75011',
+        'appartement',
+        '55',
+        'gaz',
+        '',
+        'renovation-ampleur, pac, chauffage, isolation, solaire, ventilation',
+      ].join('\t'),
+    );
+    expect(l!.titre).toBe(
+      'Électricité, placo, peinture, sols et maçonnerie · appartement de 55 m²',
+    );
+    expect(l!.metiersSecondaires).not.toContain('couvreur');
+    const d = descriptionImport(l!, 'Paris');
+    expect(d).not.toMatch(/Couverture|Charpente/);
+    expect(d).toContain('Maçonnerie :');
+    const [m] = analyserImportProjets(
+      [
+        'Zoé',
+        '',
+        '',
+        '75011',
+        'maison',
+        '300',
+        'gaz',
+        '',
+        'renovation-ampleur, pac, chauffage, isolation, solaire, ventilation',
+      ].join('\t'),
+    );
+    expect(descriptionImport(m!, 'Saint-Laurent-du-Var').length).toBeLessThanOrEqual(2000);
+    expect(m!.metiersSecondaires.length).toBeLessThanOrEqual(10);
   });
 });

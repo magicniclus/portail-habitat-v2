@@ -14,9 +14,16 @@ export function ListeProjets({ projets }: { projets: VuePubliqueProjet[] }) {
   const [departement, setDepartement] = useState('');
   const metiers = useMemo(
     () =>
-      [...new Map(projets.map((p) => [p.metierId, p.metier])).entries()].sort((a, b) =>
-        a[1].localeCompare(b[1], 'fr'),
-      ),
+      // Métier principal et métiers secondaires : un projet « électricité, placo, peinture… »
+      // apparaît sous chacun de ses métiers.
+      [
+        ...new Map(
+          projets.flatMap((p) => [
+            [p.metierId, p.metier] as const,
+            ...p.metiersSecondaires.map((nom, i) => [p.metiersIds[i + 1]!, nom] as const),
+          ]),
+        ).entries(),
+      ].sort((a, b) => a[1].localeCompare(b[1], 'fr')),
     [projets],
   );
   const departements = useMemo(
@@ -24,7 +31,8 @@ export function ListeProjets({ projets }: { projets: VuePubliqueProjet[] }) {
     [projets],
   );
   const visibles = projets.filter(
-    (p) => (!metier || p.metierId === metier) && (!departement || p.departement === departement),
+    (p) =>
+      (!metier || p.metiersIds.includes(metier)) && (!departement || p.departement === departement),
   );
   const ouverts = visibles.filter((p) => p.ouvert);
   const clotures = visibles.filter((p) => !p.ouvert);

@@ -69,6 +69,7 @@ export const CHAMPS_PUBLICS_PROJET = [
   'metier',
   'metierId',
   'metiersSecondaires',
+  'metiersIds',
   'pointsCles',
   'lieu',
   'departement',
@@ -89,6 +90,8 @@ export interface VuePubliqueProjet {
   metier: string;
   metierId: string;
   metiersSecondaires: string[];
+  /** Tous les métiers du projet (principal puis secondaires) : filtre de la landing. */
+  metiersIds: string[];
   pointsCles: string[];
   lieu: string;
   departement: string;
@@ -128,6 +131,7 @@ export function vuePubliqueProjet(
     metier: nom(p.metier),
     metierId: p.metier,
     metiersSecondaires: p.metiersSecondaires.map(nom),
+    metiersIds: [p.metier, ...p.metiersSecondaires],
     pointsCles: [...p.pointsCles],
     lieu: `${p.ville} (${departement})`,
     departement,
