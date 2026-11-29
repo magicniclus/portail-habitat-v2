@@ -44,15 +44,16 @@ export function versProjet(d: DocumentSnapshot): ProjetDoc {
   };
 }
 
-/** Projets publiés (ouverts puis clôturés), du plus récent au plus ancien. */
+/**
+ * Projets publiés (ouverts puis clôturés), du plus récent au plus ancien. Tri sur le seul numéro
+ * (index automatique) puis filtre en mémoire : aucun index composé à déployer.
+ */
 export async function lireProjetsPublies(db: Firestore, limite = 120): Promise<ProjetDoc[]> {
-  const r = await db
-    .collection(collections.projets)
-    .where('statut', 'in', ['ouvert', 'cloture'])
-    .orderBy('numero', 'desc')
-    .limit(limite)
-    .get();
-  return r.docs.map(versProjet);
+  const r = await db.collection(collections.projets).orderBy('numero', 'desc').limit(300).get();
+  return r.docs
+    .map(versProjet)
+    .filter((p) => p.statut !== 'brouillon')
+    .slice(0, limite);
 }
 
 /** Projet publié par son numéro (page publique) ; `null` s'il n'existe pas ou n'est pas publié. */

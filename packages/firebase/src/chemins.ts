@@ -227,9 +227,6 @@ export const GROUPE_PLANS = 'plans';
 /** Collection group des attributions (demandes et diagnostics) : filtrer par `artisanId`. */
 export const GROUPE_ATTRIBUTIONS = 'attributions';
 
-/** Collection group des propositions sur les projets à chiffrer : filtrer par `artisanId`. */
-export const GROUPE_PROPOSITIONS = 'propositions';
-
 /** Chemins Storage (storage.rules) : fichiers de l'entreprise. */
 export const fichiers = {
   document: (aid: string, docId: string, nom: string) =>

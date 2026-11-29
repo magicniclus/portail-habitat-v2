@@ -1500,33 +1500,9 @@
         { "fieldPath": "metier", "order": "ASCENDING" },
         { "fieldPath": "indexable", "order": "ASCENDING" }
       ]
-    },
-    {
-      "collectionGroup": "projets",
-      "queryScope": "COLLECTION",
-      "fields": [
-        { "fieldPath": "statut", "order": "ASCENDING" },
-        { "fieldPath": "numero", "order": "DESCENDING" }
-      ]
-    },
-    {
-      "collectionGroup": "propositions",
-      "queryScope": "COLLECTION_GROUP",
-      "fields": [
-        { "fieldPath": "statut", "order": "ASCENDING" },
-        { "fieldPath": "envoyeeLe", "order": "ASCENDING" }
-      ]
     }
   ],
   "fieldOverrides": [
-    {
-      "collectionGroup": "propositions",
-      "fieldPath": "artisanId",
-      "indexes": [
-        { "order": "ASCENDING", "queryScope": "COLLECTION" },
-        { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }
-      ]
-    },
     {
       "collectionGroup": "plans",
       "fieldPath": "supprimeLe",

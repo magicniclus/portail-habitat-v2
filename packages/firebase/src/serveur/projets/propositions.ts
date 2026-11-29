@@ -3,8 +3,8 @@ import { completudeFiche, contenuFiche } from '@ph/core/espace-pro';
 import { distanceKm } from '@ph/core/matching';
 import { correspondanceProjet } from '@ph/core/projets';
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
-import { chemins, collections, GROUPE_PROPOSITIONS } from '../../chemins';
-import { versProjet, type ProjetDoc } from './lecture';
+import { chemins, collections } from '../../chemins';
+import { lireProjetsPublies, versProjet, type ProjetDoc } from './lecture';
 
 /**
  * Propositions des artisans sur les projets à chiffrer (D95) : une par entreprise et par projet.
@@ -105,32 +105,36 @@ export interface PropositionArtisan {
   projetOuvert: boolean;
 }
 
-/** Propositions d'une entreprise, avec le projet concerné, de la plus récente à la plus ancienne. */
+/**
+ * Propositions d'une entreprise, avec le projet concerné, de la plus récente à la plus ancienne.
+ * Lecture directe de sa proposition sur chaque projet publié (une seule requête groupée) : aucun
+ * index de groupe de collections à déployer.
+ */
 export async function lirePropositionsArtisan(
   db: Firestore,
   artisanId: string,
 ): Promise<PropositionArtisan[]> {
-  const r = await db
-    .collectionGroup(GROUPE_PROPOSITIONS)
-    .where('artisanId', '==', artisanId)
-    .limit(200)
-    .get();
-  const projets = await Promise.all(r.docs.map((d) => d.ref.parent.parent!.get()));
-  return r.docs
-    .map((d, i) => {
-      const p = versProjet(projets[i]!);
-      return {
-        projetId: p.id,
-        numero: p.numero,
-        titre: p.titre,
-        ville: p.ville,
-        codePostal: p.codePostal,
-        statut: d.get('statut') as PropositionArtisan['statut'],
-        envoyeeLe: (d.get('envoyeeLe') as Timestamp).toDate(),
-        montantHtCentimes: d.get('montantHtCentimes') as number,
-        mode: d.get('mode') as 'devis' | 'fichier',
-        projetOuvert: p.statut === 'ouvert',
-      };
+  const projets = await lireProjetsPublies(db, 300);
+  if (!projets.length) return [];
+  const docs = await db.getAll(...projets.map((p) => db.doc(chemins.proposition(p.id, artisanId))));
+  return docs
+    .flatMap((d, i) => {
+      if (!d.exists) return [];
+      const p = projets[i]!;
+      return [
+        {
+          projetId: p.id,
+          numero: p.numero,
+          titre: p.titre,
+          ville: p.ville,
+          codePostal: p.codePostal,
+          statut: d.get('statut') as PropositionArtisan['statut'],
+          envoyeeLe: (d.get('envoyeeLe') as Timestamp).toDate(),
+          montantHtCentimes: d.get('montantHtCentimes') as number,
+          mode: d.get('mode') as 'devis' | 'fichier',
+          projetOuvert: p.statut === 'ouvert',
+        },
+      ];
     })
     .sort((a, b) => b.envoyeeLe.getTime() - a.envoyeeLe.getTime());
 }

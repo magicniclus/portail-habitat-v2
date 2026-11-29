@@ -1,8 +1,8 @@
 import { conseilsFicheProjets, DELAI_SANS_REPONSE_MS } from '@ph/core/projets';
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
-import { chemins, GROUPE_PROPOSITIONS } from '../../chemins';
+import { chemins } from '../../chemins';
 import type { Notifier } from '../comptes/services';
-import { compterRealisations } from './lecture';
+import { compterRealisations, lireProjetsPublies } from './lecture';
 
 /**
  * Sans réponse de l'équipe 7 jours après l'envoi (D95, PRJ-07) : l'artisan est prévenu une seule
@@ -14,15 +14,23 @@ export async function prevenirPropositionsSansReponse(s: {
   horloge: () => number;
   notifier: Notifier;
 }): Promise<{ prevenues: number }> {
-  const limite = Timestamp.fromMillis(s.horloge() - DELAI_SANS_REPONSE_MS);
-  const r = await s.db
-    .collectionGroup(GROUPE_PROPOSITIONS)
-    .where('statut', 'in', ['envoyee', 'transmise'])
-    .where('envoyeeLe', '<=', limite)
-    .limit(300)
-    .get();
+  const limite = s.horloge() - DELAI_SANS_REPONSE_MS;
+  // Projet par projet (requêtes sur un seul champ, index automatiques) : aucun index à déployer.
+  const projets = await lireProjetsPublies(s.db, 300);
+  const enAttente = (
+    await Promise.all(
+      projets.map((p) =>
+        s.db
+          .collection(chemins.propositions(p.id))
+          .where('statut', 'in', ['envoyee', 'transmise'])
+          .get(),
+      ),
+    )
+  )
+    .flatMap((r) => r.docs)
+    .filter((d) => (d.get('envoyeeLe') as Timestamp).toMillis() <= limite);
   let prevenues = 0;
-  for (const d of r.docs) {
+  for (const d of enAttente) {
     if (d.get('sansReponsePrevenuLe')) continue;
     const projet = await d.ref.parent.parent!.get();
     const artisanId = d.get('artisanId') as string;
