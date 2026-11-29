@@ -437,24 +437,30 @@ describe('toits en L : variantes', () => {
     toiture: schemaToiture.parse({ type, pentes: [350], debord: 300, ...extra }),
   });
 
-  it('toutes les formes sur un L, à l’endroit, en miroir et faîtage tourné', () => {
-    for (const miroir of [false, true])
-      for (const type of [
-        'deux_pans',
-        'quatre_pans',
-        'croupe',
-        'monopente',
-        'plate',
-        'mansarde',
-      ] as const)
-        for (const faitageAngle of [0, 900]) {
-          const t = toit3D(avec(enL(miroir), type, { faitageAngle }))!;
-          expect(t.ailes).toHaveLength(2);
-          // Toit plat : sans débord (acrotères), un peu moins grand.
-          expect(t.surface).toBeGreaterThan(type === 'plate' ? 75e6 : 80e6);
-          expect(t.faitage).toBeGreaterThanOrEqual(t.egout);
-        }
-  });
+  // 24 toits calculés : moins d'une seconde seul, plus de 5 s en CI avec la couverture et les
+  // autres fichiers en parallèle ; limite élargie pour ce seul test.
+  it(
+    'toutes les formes sur un L, à l’endroit, en miroir et faîtage tourné',
+    { timeout: 30_000 },
+    () => {
+      for (const miroir of [false, true])
+        for (const type of [
+          'deux_pans',
+          'quatre_pans',
+          'croupe',
+          'monopente',
+          'plate',
+          'mansarde',
+        ] as const)
+          for (const faitageAngle of [0, 900]) {
+            const t = toit3D(avec(enL(miroir), type, { faitageAngle }))!;
+            expect(t.ailes).toHaveLength(2);
+            // Toit plat : sans débord (acrotères), un peu moins grand.
+            expect(t.surface).toBeGreaterThan(type === 'plate' ? 75e6 : 80e6);
+            expect(t.faitage).toBeGreaterThanOrEqual(t.egout);
+          }
+    },
+  );
 
   it('appentis du côté bas quand l’étage est à droite ; éléments hors du toit ignorés', () => {
     const rdc = avec(niveauMaquette(c), 'deux_pans', {
