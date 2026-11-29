@@ -127,7 +127,9 @@ test('PRJ-05, PRJ-07, PRJ-08 : proposer un PDF, non retenue à J+7, client donn�
   const ref = db.doc(chemins.proposition(p.id, artisanId));
   expect((await ref.get()).get('montantHtCentimes')).toBe(980_000);
   await ref.update({ envoyeeLe: Timestamp.fromMillis(Date.now() - 8 * 24 * 3600 * 1000) });
-  await page.reload();
+  // Rouvert à la même adresse (et non `reload()` : dans le WebKit de Playwright, recharger puis
+  // changer de page fait planter l'onglet sur une assertion interne du moteur).
+  await page.goto(page.url());
   await expect(ligne).toContainText('Non retenue');
   await expect(ligne).toContainText('n’a pas été retenue');
 
