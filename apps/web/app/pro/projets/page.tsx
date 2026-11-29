@@ -9,6 +9,7 @@ import { bande, coche, conteneur, titre2 } from '@/features/landings/styles';
 import { FormulaireInscription } from '@/features/pro/FormulaireInscription';
 import { chantiersParMetier, groupesMetiers } from '@/features/pro/metiers';
 import { piedPro } from '@/features/pro/navigation';
+import { ApercuProjets } from '@/features/projetsPublics/ApercuProjets';
 import { ListeProjets } from '@/features/projetsPublics/ListeProjets';
 import { CommissionProjets, EtapesProjets } from '@/features/projetsPublics/SectionsProjets';
 import { JsonLd } from '@/features/vitrine/JsonLd';
@@ -43,26 +44,32 @@ export default async function LandingProjets() {
         <section
           className={cn(
             conteneur,
-            'grid gap-3 pt-[clamp(16px,4vw,56px)] pb-[clamp(20px,3vw,40px)]',
+            'grid items-center gap-x-[clamp(28px,4vw,60px)] gap-y-3 pt-[clamp(16px,4vw,56px)] pb-[clamp(20px,3vw,40px)] min-[900px]:grid-cols-[minmax(0,1.1fr)_minmax(340px,0.9fr)]',
           )}
         >
-          <p className="m-0 text-[14px] font-bold tracking-wide text-accent-700 uppercase">
-            {L.surtitre}
-          </p>
-          <h1 className="m-0 max-w-[22ch] text-[clamp(28px,4.6vw,56px)] leading-[1.08]">
-            {L.h1a} <span className="accent-editorial">{L.h1b}</span>
-          </h1>
-          <SousTitre texte={L.sousTitre} />
-          <ul className="m-0 flex list-none flex-col gap-x-[22px] gap-y-2.5 p-0 text-base leading-[22px] font-semibold min-[761px]:flex-row">
-            {L.points.map((p) => (
-              <li key={p} className="flex items-center gap-2">
-                <span aria-hidden="true" className={coche}>
-                  ✓
-                </span>
-                {p}
-              </li>
-            ))}
-          </ul>
+          <div className="grid gap-3">
+            <p className="m-0 text-[14px] font-bold tracking-wide text-accent-700 uppercase">
+              {L.surtitre}
+            </p>
+            <h1 className="m-0 max-w-[22ch] text-[clamp(28px,4.6vw,56px)] leading-[1.08]">
+              {L.h1a} <span className="accent-editorial">{L.h1b}</span>
+            </h1>
+            <SousTitre texte={L.sousTitre} />
+            <ul className="m-0 flex list-none flex-col gap-y-2.5 p-0 text-base leading-[22px] font-semibold">
+              {L.points.map((p) => (
+                <li key={p} className="flex items-center gap-2">
+                  <span aria-hidden="true" className={coche}>
+                    ✓
+                  </span>
+                  {p}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <ApercuProjets
+            projets={vues.filter((v) => v.ouvert).slice(0, 2)}
+            total={vues.filter((v) => v.ouvert).length}
+          />
         </section>
         <section id="projets" aria-labelledby="titre-projets" className={cn(bande, 'pt-4')}>
           <div className={conteneur}>

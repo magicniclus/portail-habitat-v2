@@ -78,8 +78,10 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
                   </Badge>
                 </span>
                 <span className="text-[13px] text-neutre-700">
-                  {vuePublique(x, maintenant).lieu} · {x.nbPropositions} proposition
-                  {x.nbPropositions > 1 ? 's' : ''}
+                  {vuePublique(x, maintenant).lieu} ·{' '}
+                  {x.nbPropositions
+                    ? `${x.nbPropositions} proposition${x.nbPropositions > 1 ? 's' : ''}`
+                    : 'aucune proposition'}
                 </span>
               </Link>
             </li>

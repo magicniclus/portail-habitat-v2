@@ -59,18 +59,23 @@ test('PRJ-01, PRJ-02, PRJ-03 : landing et page projet, sans donnée du client', 
     .poll(
       async () => {
         await page.goto('/pro/projets');
-        return page.getByRole('article', { name: `Projet n°${ouvert.numero}` }).count();
+        return page
+          .locator('#projets')
+          .getByRole('article', { name: `Projet n°${ouvert.numero}` })
+          .count();
       },
       { timeout: 30_000 },
     )
     .toBe(1);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('à chiffrer gratuitement');
   await expect(page.getByText(/5 % seulement si le client signe/).first()).toBeVisible();
-  await expect(page.getByRole('article', { name: `Projet n°${ouvert.numero}` })).toBeVisible();
+  await expect(
+    page.locator('#projets').getByRole('article', { name: `Projet n°${ouvert.numero}` }),
+  ).toBeVisible();
   await page.getByText(/Projets clôturés/).click();
-  await expect(page.getByRole('article', { name: `Projet n°${clos.numero}` })).toContainText(
-    'Clôturé',
-  );
+  await expect(
+    page.locator('#projets').getByRole('article', { name: `Projet n°${clos.numero}` }),
+  ).toContainText('Clôturé');
   expect(await page.content()).not.toContain('Client Secret Durand');
   // Alertes du secteur sans projet choisi.
   await expect(

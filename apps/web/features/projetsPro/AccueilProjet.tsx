@@ -45,7 +45,7 @@ export function AccueilProjet({
       aria-label="Votre espace est prêt"
       className="grid gap-4 rounded-[16px] border border-succes bg-succes-fond p-5"
     >
-      <h2 className="m-0 text-xl">Votre espace est prêt : plus qu’une étape</h2>
+      <h2 className="m-0 text-xl">Votre espace est prêt, plus qu’une étape</h2>
       <ol className="m-0 grid list-none gap-3 p-0">
         {etape(true, 'Compte créé')}
         {etape(true, 'Fiche entreprise créée avec vos informations')}
