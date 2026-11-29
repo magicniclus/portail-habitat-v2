@@ -184,7 +184,7 @@ export const autoriseScriptsEditeur = (chemin: string) => chemin.startsWith('/pr
 export function espaceStrict(chemin: string): boolean {
   if (chemin.startsWith('/admin') || chemin.startsWith('/mon-espace')) return true;
   if (!chemin.startsWith('/pro/')) return false;
-  // Projets à chiffrer (D95) : landing et pages des projets en ISR ; l'espace
+  // Projets à chiffrer (D95) : landing et pages des projets publiques ; l'espace
   // `/pro/projets-a-chiffrer` reste strict.
   if (chemin === '/pro/projets' || chemin.startsWith('/pro/projets/')) return false;
   return !PRO_STATIQUES.some((p) => chemin.startsWith(p));

@@ -211,6 +211,8 @@ Définis dans **CONVERSION.md** (séquences, déclencheurs, score, règles de pr
 
 ---
 
+Projets à chiffrer (D95, PROJETS §5) : `projet-nouveau-secteur` (activité, in-app), `projet-proposition-recue` (transactionnel), `projet-proposition-retenue` (transactionnel, in-app), `projet-sans-reponse` (activité, in-app, tâche `projetsSansReponse` à J+7, une fois).
+
 ## 5. Parcours d'inscription : qui reçoit quoi, et quand
 
 ### Particulier

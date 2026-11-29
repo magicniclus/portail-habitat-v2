@@ -1128,6 +1128,28 @@ Relecture complète de la branche puis « oui corrige tout » du propriétaire ;
 - **Fusion (19/11/2026)** : lot 15 fusionné dans la branche de développement (commit `a5524a8d`) : menu pro avec l'entrée « Plans » (flag), carte de demande pro avec les détails du projet, « devis par écrit sans appel » et plan joint ; fiche pro de la branche de développement gardée.
 - **Reste** : tests sur Pixel (non émulé dans la configuration pro) ; papiers peints, stratifié gris, ardoise, carrelage blanc 60 × 60 sans texture libre convenable ; meubles sans modèle libre (cuisine, salle de bains, lits doubles…) ; services IGN à vérifier en préproduction ; `/dessin` en `revalidate = 3600` à l'ouverture.
 
+### Lot 15 bis — Projets à chiffrer (29/11/2026, D95, PROJETS.md)
+- **Fait** :
+  - cœur (schémas, numéros à partir de 1750, commission 5 % en centimes, vue publique en liste blanche, correspondance fiche ↔ projet, état « non retenue » à J+7, conseils de fiche, textes de la landing) ;
+  - Firebase (saisie, publication, clôture, décisions, signature, propositions, entreprises à prévenir, relance J+7) ;
+  - règles Firestore (6 tests) et index ;
+  - admin `/admin/projets` (section « Projets à chiffrer ») et PDF des propositions journalisé ;
+  - landing `/pro/projets` et pages `/pro/projets/{numero}` (rendues à chaque visite, plan du site) ;
+  - inscription guidée (source `projets`, projet gardé dans le brouillon et rappelé aux étapes zone et compte, arrivée sur l'écran de proposition) ;
+  - espace `/pro/projets-a-chiffrer` (proposition par devis du module ou PDF, accueil avec logo facultatif, client pour le seul retenu) ;
+  - devis prérempli depuis un projet ;
+  - 4 emails rédigés ;
+  - tâche planifiée `projetsSansReponse` (9 h 40).
+- **Tests** :
+  - cœur 4 807 ; web 199 ; émulateur `tests/projets.test.ts` (3) ;
+  - règles Firestore : les 18 échecs restants sont ceux des tests du stockage de fichiers, antérieurs (ils échouent aussi sans ce lot) ;
+  - e2e `projets.spec.ts` 7/7.
+- **Reste** :
+  - essai par le propriétaire ;
+  - encaissement réel de la commission (facture de commission émise à la main pour l'instant) ;
+  - maquette dédiée (aucune maquette `.dc.html` pour ces écrans : reprise du gabarit des landings et des cartes d'appels d'offres) ;
+  - ouvrir le flag `projetsGratuits` à la mise en ligne.
+
 ## Décisions prises en cours de route
 (date, décision, document mis à jour ; anciens numéros de décisions, voir l'en-tête de ce fichier. Les décisions depuis le 13/10/2026 sont dans PROGRESSION.md, « Décisions prises en cours de route », et DECISIONS §6 bis et §7.)
 - 27/09/2026 — D40 routes, D41 aiguillage des demandes, D42 emplacement du code et Tailwind 4, D43 suivi et découpage du lot 1 (aujourd'hui D73 à D76) — DECISIONS, PLAN_DEV, README, ACCEPTANCE, INTEGRATIONS, CONVERSION, ADMIN, MATCHING, DATABASE, EMAILS, IA_ADMIN, COMPTES, ARCHITECTURE, PROMPT_CLAUDE_CODE, CLAUDE.md.

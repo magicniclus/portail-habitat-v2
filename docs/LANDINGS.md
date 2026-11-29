@@ -13,6 +13,8 @@ Maquettes : `designs/Landing Outil.dc.html` (gabarit unique, prop `outil` = `cha
 - Le formulaire envoie `?source=` vers `/pro/inscription/zone` ; la valeur est écrite dans `artisans/{id}.acquisition {source, utm_*, landingAt}` à la création du compte et ne change plus.
 - L'onboarding lit `source` pour choisir la première action (§4).
 
+Source `projets` : landing des projets à chiffrer `/pro/projets` (D95, voir PROJETS.md), page à part hors du gabarit `Landing Outil`.
+
 ## 2. Ce qui change d'une page à l'autre
 Seuls varient : surtitre, H1, sous-titre (gras via `**…**`), bénéfices + captures réelles, étapes, vitrine, FAQ, titre du CTA. Contenu dans `contenuLanding` (`@ph/core/landings`) — à migrer dans le CMS (pas encore fait).
 

@@ -212,6 +212,9 @@ Critères LAND-01 à LAND-11 : voir `LANDINGS.md` §8. LAND-09 (démo du site en
 ## Domaines
 Critères DOM-01 à DOM-08 : voir `DOMAINES.md` §8.
 
+## Projets à chiffrer
+Critères PRJ-01 à PRJ-09 : voir `PROJETS.md` §6. PRJ-01 à PRJ-08 dans `e2e-pro/projets.spec.ts` (iPhone 13 et ordinateur ; PRJ-06, admin, sur ordinateur) ; PRJ-09 (commission) dans `packages/firebase/tests/projets.test.ts`.
+
 ## Plans (Dessin)
 Critères DES-01 à DES-48 : voir `DESSIN.md` §6. **DES-45** (« Créer un devis depuis ce plan ») est **retiré** depuis le 18/11/2026 à la demande du propriétaire : pas de test. Tous les autres ont un parcours Playwright (`e2e-pro/dessin-*.spec.ts` ; DES-44 dans `e2e/simulateur.spec.ts`), sur iPhone 13 et ordinateur.
 

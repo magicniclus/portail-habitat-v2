@@ -16,7 +16,9 @@ import { styleSerifTitres } from '@/features/vitrine/serifTitres';
 import { flagActif } from '@/server/flags';
 import { projetPublie } from '@/server/projets';
 
-export const revalidate = 300;
+// Rendue à chaque visite : le flag du canal et les projets publiés (statut, nombre de
+// propositions) sont toujours à jour ; une page en cache garderait un 404 après l'ouverture.
+export const dynamic = 'force-dynamic';
 
 type Params = Promise<{ numero: string }>;
 
