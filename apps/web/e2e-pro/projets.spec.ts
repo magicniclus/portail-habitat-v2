@@ -192,13 +192,17 @@ test('PRJ-10 : import de lignes collées, date groupée puis publication', async
   ).toBeVisible();
   await page.getByRole('button', { name: 'Créer 2 projets (brouillons)' }).click();
   await expect(page).toHaveURL(/f=brouillon&importes=2/, { timeout: 30_000 });
-  const carte = page.getByRole('link', { name: /Rénovation globale · maison de 70 m²/ }).first();
+  const carte = page
+    .getByRole('link', { name: /Électricité, placo, peinture et sols · maison de 70 m²/ })
+    .first();
   await expect(carte).toContainText('Lyon');
 
   const { db } = await admin();
   const brouillons = (
     await db.doc(chemins.projet('_')).parent.where('statut', '==', 'brouillon').get()
-  ).docs.filter((d) => (d.get('titre') as string).startsWith('Rénovation globale · maison de 70'));
+  ).docs.filter((d) =>
+    (d.get('titre') as string).startsWith('Électricité, placo, peinture et sols · maison de 70'),
+  );
   const cree = brouillons.find((d) => d.get('codePostal') === '69003')!;
   expect(cree.get('description')).not.toContain('Test Import');
   expect((await db.doc(chemins.clientProjet(cree.id)).get()).get('telephone')).toBe('+33612345678');

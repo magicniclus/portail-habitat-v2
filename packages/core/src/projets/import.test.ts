@@ -34,13 +34,40 @@ describe('import de projets collés depuis un tableur', () => {
       surfaceM2: 70,
       chauffage: 'électrique',
       travaux: ['renovation-ampleur', 'pac'],
-      metier: 'renovation',
-      metiersSecondaires: ['chauffagiste'],
-      titre: 'Rénovation globale · maison de 70 m²',
+      metier: 'electricien',
+      metiersSecondaires: ['plaquiste', 'peintre', 'solier', 'chauffagiste'],
+      titre: 'Électricité, placo, peinture et sols · maison de 70 m²',
     });
     const d = descriptionImport(l!, 'Mer');
     expect(d).toBe(
-      'Maison de 70 m² à Mer. Chauffage actuel : électrique. Travaux souhaités : rénovation globale, pompe à chaleur. Une visite sur place est prévue pour affiner le chiffrage.',
+      [
+        'Maison de 70 m² à Mer. Chauffage actuel : électrique.',
+        '',
+        'Électricité :',
+        '- Remplacement du tableau électrique',
+        '- Réfection complète de l’installation (environ 70 m² habitables)',
+        '- Mise aux normes NF C 15-100, prises et points lumineux pièce par pièce',
+        '',
+        'Placo :',
+        '- Doublage des murs en plaques de plâtre (environ 85 m²)',
+        '- Faux plafonds (environ 40 m²)',
+        '- Reprise ou création de cloisons',
+        '',
+        'Peinture :',
+        '- Préparation des supports (enduit, ponçage)',
+        '- Peinture des murs et plafonds (environ 175 m²)',
+        '',
+        'Sols :',
+        '- Dépose des anciens revêtements',
+        '- Pose d’un revêtement neuf, parquet ou carrelage (environ 65 m²)',
+        '',
+        'Pompe à chaleur :',
+        '- Installation d’une pompe à chaleur air/eau dimensionnée pour environ 70 m²',
+        '- Dépose du chauffage actuel (électrique)',
+        '- Raccordement aux émetteurs et mise en service',
+        '',
+        'Quantités estimées : une visite sur place est prévue pour affiner le chiffrage.',
+      ].join('\n'),
     );
     expect(d).not.toMatch(/Dupont|exemple|06 12/);
     expect(pointsClesImport(l!)).toEqual(['Client propriétaire', 'Chauffage actuel : électrique']);
@@ -133,14 +160,36 @@ describe('import : cas restants', () => {
     );
     expect(a).toMatchObject({ erreurs: [], telephone: '06 12 34 56 78', statut: 'Propriétaire' });
     expect(a!.surfaceM2).toBeUndefined();
-    expect(descriptionImport(a!, 'Paris')).toBe(
-      'Maison à Paris. Travaux souhaités : panneaux solaires. Une visite sur place est prévue pour affiner le chiffrage.',
-    );
+    const da = descriptionImport(a!, 'Paris');
+    expect(da).toMatch(/^Maison à Paris\.\n\nPanneaux solaires :\n- Pose de panneaux/);
+    // Sans surface ni chauffage : surface type de la maison (100 m²), chauffage non cité.
+    const db = descriptionImport(b!, 'Paris');
+    expect(db).toContain('(actuel : granulés)');
+    expect(db).toContain('Émetteurs à adapter pour environ 100 m²');
     expect(pointsClesImport(a!)).toEqual(['Client propriétaire']);
     expect(b).toMatchObject({
       chauffage: 'granulés',
       titre: 'Chauffage · maison',
       metier: 'chauffagiste',
     });
+  });
+});
+
+describe('import : postes par lot', () => {
+  it('appartement sans surface : 60 m² types ; isolation et ventilation ; chauffage non précisé', () => {
+    const [l] = analyserImportProjets(
+      ['Zoé', '', '', '75011', 'appartement', '', '', '', 'isolation, ventilation, pac'].join('\t'),
+    );
+    const d = descriptionImport(l!, 'Paris');
+    expect(d).toContain('Isolation des murs par l’intérieur (environ 65 m²)');
+    expect(d).not.toContain('combles');
+    expect(d).toContain('Installation d’une VMC simple flux hygroréglable');
+    expect(d).toContain('- Dépose du chauffage actuel\n');
+    const [m] = analyserImportProjets(
+      ['Zoé', '', '', '75011', 'maison', '120', '', '', 'isolation, chauffage'].join('\t'),
+    );
+    const dm = descriptionImport(m!, 'Paris');
+    expect(dm).toContain('Isolation des combles (environ 120 m²)');
+    expect(dm).toContain('- Remplacement du système de chauffage\n');
   });
 });

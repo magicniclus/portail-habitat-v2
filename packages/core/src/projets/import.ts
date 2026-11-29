@@ -8,26 +8,26 @@
 
 export const TRAVAUX_IMPORT = {
   'renovation-ampleur': {
-    libelle: 'rénovation globale',
-    titre: 'Rénovation globale',
-    metier: 'renovation',
+    libelle: 'électricité, placo, peinture, sols',
+    titre: 'Électricité, placo, peinture et sols',
+    metiers: ['electricien', 'plaquiste', 'peintre', 'solier'],
   },
   pac: {
     libelle: 'pompe à chaleur',
     titre: 'Installation d’une pompe à chaleur',
-    metier: 'chauffagiste',
+    metiers: ['chauffagiste'],
   },
   chauffage: {
     libelle: 'chauffage',
     titre: 'Chauffage',
-    metier: 'chauffagiste',
+    metiers: ['chauffagiste'],
   },
-  isolation: { libelle: 'isolation', titre: 'Isolation', metier: 'isolation' },
-  solaire: { libelle: 'panneaux solaires', titre: 'Pose de panneaux solaires', metier: 'enr' },
+  isolation: { libelle: 'isolation', titre: 'Isolation', metiers: ['isolation'] },
+  solaire: { libelle: 'panneaux solaires', titre: 'Pose de panneaux solaires', metiers: ['enr'] },
   ventilation: {
     libelle: 'ventilation (VMC)',
     titre: 'Installation d’une ventilation',
-    metier: 'electricien',
+    metiers: ['electricien'],
   },
 } as const;
 type Travaux = keyof typeof TRAVAUX_IMPORT;
@@ -130,7 +130,7 @@ export function analyserImportProjets(texte: string): LigneImport[] {
     const connus = PRIORITE.filter((p) => tags.includes(p));
     const ignores = tags.filter((x) => !(x in TRAVAUX_IMPORT));
     const principal = connus[0];
-    const metiers = [...new Set(connus.map((x) => TRAVAUX_IMPORT[x].metier as string))];
+    const metiers = [...new Set(connus.flatMap((x) => [...TRAVAUX_IMPORT[x].metiers] as string[]))];
     const metier = metiers[0] ?? 'renovation';
     const bien = `${type === 'appartement' ? 'appartement' : 'maison'}${surfaceM2 ? ` de ${surfaceM2} m²` : ''}`;
     return {
@@ -153,16 +153,123 @@ export function analyserImportProjets(texte: string): LigneImport[] {
   });
 }
 
-/** Description publique (sans aucune donnée du client), une fois la commune connue. */
+/** Surface retenue pour les estimations : celle saisie, sinon une surface type du logement. */
+const SURFACE_TYPE = { maison: 100, appartement: 60 } as const;
+/** Arrondi à 5 m² près (jamais 0). */
+const m2 = (v: number) => `${Math.max(5, Math.round(v / 5) * 5)} m²`;
+
+type Ctx = { s: number; maison: boolean; chauffage: string };
+
+/** Postes détaillés par lot : quantités estimées depuis la surface, à confirmer à la visite. */
+const POSTES: Record<string, { lot: string; postes: (c: Ctx) => string[] }> = {
+  electricite: {
+    lot: 'Électricité',
+    postes: (c) => [
+      'Remplacement du tableau électrique',
+      `Réfection complète de l’installation (environ ${m2(c.s)} habitables)`,
+      'Mise aux normes NF C 15-100, prises et points lumineux pièce par pièce',
+    ],
+  },
+  placo: {
+    lot: 'Placo',
+    postes: (c) => [
+      `Doublage des murs en plaques de plâtre (environ ${m2(c.s * 1.2)})`,
+      `Faux plafonds (environ ${m2(c.s * 0.6)})`,
+      'Reprise ou création de cloisons',
+    ],
+  },
+  peinture: {
+    lot: 'Peinture',
+    postes: (c) => [
+      'Préparation des supports (enduit, ponçage)',
+      `Peinture des murs et plafonds (environ ${m2(c.s * 2.5)})`,
+    ],
+  },
+  sols: {
+    lot: 'Sols',
+    postes: (c) => [
+      'Dépose des anciens revêtements',
+      `Pose d’un revêtement neuf, parquet ou carrelage (environ ${m2(c.s * 0.9)})`,
+    ],
+  },
+  pac: {
+    lot: 'Pompe à chaleur',
+    postes: (c) => [
+      `Installation d’une pompe à chaleur air/eau dimensionnée pour environ ${m2(c.s)}`,
+      `Dépose du chauffage actuel${c.chauffage ? ` (${c.chauffage})` : ''}`,
+      'Raccordement aux émetteurs et mise en service',
+    ],
+  },
+  chauffage: {
+    lot: 'Chauffage',
+    postes: (c) => [
+      `Remplacement du système de chauffage${c.chauffage ? ` (actuel : ${c.chauffage})` : ''}`,
+      `Émetteurs à adapter pour environ ${m2(c.s)}`,
+      'Thermostat programmable',
+    ],
+  },
+  isolation: {
+    lot: 'Isolation',
+    postes: (c) =>
+      c.maison
+        ? [
+            `Isolation des combles (environ ${m2(c.s)})`,
+            `Isolation des murs par l’intérieur (environ ${m2(c.s * 1.1)})`,
+          ]
+        : [`Isolation des murs par l’intérieur (environ ${m2(c.s * 1.1)})`],
+  },
+  solaire: {
+    lot: 'Panneaux solaires',
+    postes: () => [
+      'Pose de panneaux photovoltaïques (environ 3 kWc, 15 à 20 m² de toiture)',
+      'Raccordement et démarches de mise en service',
+    ],
+  },
+  ventilation: {
+    lot: 'Ventilation',
+    postes: () => [
+      'Installation d’une VMC simple flux hygroréglable',
+      'Bouches d’extraction dans les pièces humides',
+    ],
+  },
+};
+const LOTS: Record<Travaux, string[]> = {
+  'renovation-ampleur': ['electricite', 'placo', 'peinture', 'sols'],
+  pac: ['pac'],
+  chauffage: ['chauffage'],
+  isolation: ['isolation'],
+  solaire: ['solaire'],
+  ventilation: ['ventilation'],
+};
+
+/**
+ * Description publique (sans aucune donnée du client), une fois la commune connue : le logement,
+ * puis chaque lot avec ses postes. Sans surface, une surface type du logement sert d'estimation.
+ */
 export function descriptionImport(l: LigneImport, ville: string): string {
+  const maison = l.logement !== 'appartement';
   const bien = capitaliser(
-    `${l.logement === 'appartement' ? 'appartement' : 'maison'}${l.surfaceM2 ? ` de ${l.surfaceM2} m²` : ''}`,
+    `${maison ? 'maison' : 'appartement'}${l.surfaceM2 ? ` de ${l.surfaceM2} m²` : ''}`,
   );
-  const travaux = l.travaux.length
-    ? `Travaux souhaités : ${l.travaux.map((x) => TRAVAUX_IMPORT[x].libelle).join(', ')}.`
-    : 'Travaux à préciser avec le client.';
   const chauffage = l.chauffage ? ` Chauffage actuel : ${l.chauffage}.` : '';
-  return `${bien} à ${ville}.${chauffage} ${travaux} Une visite sur place est prévue pour affiner le chiffrage.`;
+  const c: Ctx = {
+    s: l.surfaceM2 ?? SURFACE_TYPE[maison ? 'maison' : 'appartement'],
+    maison,
+    chauffage: l.chauffage,
+  };
+  const lots = [...new Set(l.travaux.flatMap((t) => LOTS[t]))].map((k) => POSTES[k]!);
+  const detail = lots.length
+    ? lots
+        .map(
+          (x) =>
+            `${x.lot} :\n${x
+              .postes(c)
+              .map((p) => `- ${p}`)
+              .join('\n')}`,
+        )
+        .join('\n\n')
+    : 'Travaux à préciser avec le client.';
+  return `${bien} à ${ville}.${chauffage}\n\n${detail}\n\nQuantités estimées : une visite sur place est prévue pour affiner le chiffrage.`;
 }
 
 /** Points clés affichés : statut du client et chauffage actuel. */
