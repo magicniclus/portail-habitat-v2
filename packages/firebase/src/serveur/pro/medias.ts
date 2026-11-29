@@ -1,4 +1,10 @@
-import { ajouterBanniere, bannieresMax, type CadrageBanniere } from '@ph/core/annuaire';
+import {
+  ajouterBanniere,
+  bannieresMax,
+  peutAjouterRealisation,
+  REALISATIONS_MAX_GRATUIT,
+  type CadrageBanniere,
+} from '@ph/core/annuaire';
 import { ErreurMetier } from '@ph/core/erreurs';
 import { peut, type ActionEquipe, type Membre } from '@ph/core/equipe';
 import type { entreeModifierRealisation, entreeRealisation } from '@ph/core/schemas';
@@ -189,7 +195,8 @@ export async function lireRealisationsPro(
 
 /**
  * Réalisation publiée (droit `realisations.modifier`) : photos vérifiées dans Storage, accord du
- * propriétaire du chantier exigé par le schéma (CGV §9).
+ * propriétaire du chantier exigé par le schéma (CGV §9) ; 5 projets au plus sans les photos
+ * illimitées (Gratuit, Site Pro).
  */
 export async function enregistrerRealisation(
   s: Services,
@@ -213,6 +220,15 @@ export async function enregistrerRealisation(
     const { ref: refArtisan, donnees } = await majCompletude(t, s, ctx, {});
     if ((await t.get(ref)).exists)
       throw new ErreurMetier('CONFLIT', 'Réalisation déjà enregistrée.');
+    // Gratuit : 5 projets au plus (droits relus ici, écrits par le webhook Stripe seulement).
+    const nb = (await t.get(s.db.collection(chemins.realisations(ctx.artisanId)).count())).data()
+      .count;
+    const droits = donnees.droits as { photosIllimitees?: boolean } | undefined;
+    if (!peutAjouterRealisation(nb, { photosIllimitees: droits?.photosIllimitees === true }))
+      throw new ErreurMetier(
+        'PRECONDITION',
+        `${REALISATIONS_MAX_GRATUIT} projets au plus avec le compte gratuit : retirez-en un ou passez à Fiche Pro.`,
+      );
     const maintenant = Timestamp.fromMillis(s.horloge());
     t.create(ref, {
       schemaVersion: 1,

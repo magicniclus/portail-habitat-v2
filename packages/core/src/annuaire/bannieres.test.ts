@@ -4,7 +4,10 @@ import {
   ajouterBanniere,
   bannieresMax,
   BANNIERES_MAX_VISIBILITE,
+  peutAjouterRealisation,
   positionBanniere,
+  REALISATIONS_MAX_GRATUIT,
+  realisationsMax,
 } from './bannieres';
 
 describe('bannières de la fiche', () => {
@@ -41,5 +44,23 @@ describe('positionBanniere', () => {
     expect(positionBanniere('centre')).toBe('center');
     expect(positionBanniere('haut')).toBe('top');
     expect(positionBanniere('bas')).toBe('bottom');
+  });
+});
+
+describe('projets réalisés de la fiche', () => {
+  it('5 projets en Gratuit et en Site Pro, illimités avec la visibilité payante', () => {
+    expect(realisationsMax(droitsDe('gratuit'))).toBe(REALISATIONS_MAX_GRATUIT);
+    expect(REALISATIONS_MAX_GRATUIT).toBe(5);
+    expect(realisationsMax(droitsDe('site_pro'))).toBe(5);
+    expect(realisationsMax(droitsDe('fiche_pro'))).toBe(Infinity);
+    expect(realisationsMax(droitsDe('pack_fiche_site'))).toBe(Infinity);
+    expect(realisationsMax(droitsDe('tout_inclus'))).toBe(Infinity);
+  });
+
+  it('un 6e projet est refusé en Gratuit ; les projets déjà en ligne restent (retour au Gratuit)', () => {
+    expect(peutAjouterRealisation(4, droitsDe('gratuit'))).toBe(true);
+    expect(peutAjouterRealisation(5, droitsDe('gratuit'))).toBe(false);
+    expect(peutAjouterRealisation(12, droitsDe('gratuit'))).toBe(false);
+    expect(peutAjouterRealisation(40, droitsDe('fiche_pro'))).toBe(true);
   });
 });

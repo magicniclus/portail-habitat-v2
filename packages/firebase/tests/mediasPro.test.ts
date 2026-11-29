@@ -198,6 +198,21 @@ describe('réalisations', () => {
     ).toBe(false);
   });
 
+  it('5 projets au plus en Gratuit (6e refusé) ; illimités avec les photos illimitées', async () => {
+    for (let i = 0; i < 5; i++)
+      await db.doc(`${chemins.realisations('a1')}/projet${i}`).set({ titre: `P${i}`, ordre: i });
+    // Un autre identifiant de projet : les fichiers de Storage restent d'un test à l'autre.
+    const autre = { ...realisation(1), rid: 'realisation0000000099' };
+    await image(fichiers.realisation('a1', autre.rid, 'photo0.png'));
+    await expect(enregistrerRealisation(s(), ctx('p1'), autre)).rejects.toMatchObject({
+      code: 'PRECONDITION',
+      message: expect.stringMatching(/5 projets/),
+    });
+    await db.doc(chemins.artisan('a1')).update({ 'droits.photosIllimitees': true });
+    await enregistrerRealisation(s(), ctx('p1'), autre);
+    expect((await db.collection(chemins.realisations('a1')).get()).size).toBe(6);
+  });
+
   it('photo manquante : refusée', async () => {
     await expect(enregistrerRealisation(s(), ctx('p1'), realisation(1))).rejects.toMatchObject({
       code: 'INTROUVABLE',

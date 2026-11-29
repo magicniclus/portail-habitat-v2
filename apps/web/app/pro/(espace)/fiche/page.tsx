@@ -3,6 +3,7 @@ import { casseVille, formatNombre } from '@ph/core/format';
 import { distanceKm } from '@ph/core/matching';
 import { appAdmin } from '@ph/firebase/admin';
 import { assurerFichePublique } from '@ph/firebase/annuaire';
+import { peutAjouterRealisation, REALISATIONS_MAX_GRATUIT } from '@ph/core/annuaire';
 import { droitsDe, encartAffiche, type CleEncart } from '@ph/core/paiements';
 import {
   compterAvisEnAttente,
@@ -87,8 +88,12 @@ export default async function PageMaFiche() {
         })
       : null;
   const offreCoordonnees = encartPour('coordonnees');
-  const offreRealisations =
-    !offreCoordonnees && realisations.length >= 5 ? encartPour('realisations') : null;
+  // Gratuit : 5 projets au plus (vérifié aussi par le serveur) ; à 5, l'ajout laisse place à l'offre.
+  const projetsPleins = !peutAjouterRealisation(
+    realisations.length,
+    droitsDe(active.artisan.formule),
+  );
+  const offreRealisations = !offreCoordonnees && projetsPleins ? encartPour('realisations') : null;
   const note = avis.length
     ? formatNombre(avis.reduce((t, a) => t + a.note, 0) / avis.length, 1)
     : null;
@@ -198,10 +203,10 @@ export default async function PageMaFiche() {
             sousTitre={`Vos dernières réalisations, visibles par les particuliers.${
               droitsDe(active.artisan.formule).photosIllimitees
                 ? ''
-                : ' 5 projets maximum en Gratuit.'
+                : ` ${REALISATIONS_MAX_GRATUIT} projets maximum en Gratuit.`
             }`}
             action={
-              peut(active.membre, 'realisations.modifier') ? (
+              peut(active.membre, 'realisations.modifier') && !projetsPleins ? (
                 <FormulaireProjet artisanId={active.artisanId} />
               ) : null
             }
@@ -214,6 +219,12 @@ export default async function PageMaFiche() {
                 [...new Set(realisations.map((r) => r.metier))].map((m) => [m, nomMetier(m) ?? m]),
               )}
             />
+            {projetsPleins && peut(active.membre, 'realisations.modifier') ? (
+              <p className="m-0 text-sm text-neutre-800">
+                {REALISATIONS_MAX_GRATUIT} projets sur {REALISATIONS_MAX_GRATUIT} : retirez-en un
+                pour en ajouter un autre.
+              </p>
+            ) : null}
             {offreRealisations ? (
               <EncartOffre cle="realisations" offre={offreRealisations} />
             ) : null}

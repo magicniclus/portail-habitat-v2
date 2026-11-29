@@ -4,7 +4,7 @@
       "startServerCommand": "pnpm start",
       "startServerReadyPattern": "Ready",
       "url": ["http://localhost:3000/", "http://localhost:3000/maintenance"],
-      "numberOfRuns": 3,
+      "numberOfRuns": 5,
       "settings": {
         "formFactor": "mobile",
         "screenEmulation": {

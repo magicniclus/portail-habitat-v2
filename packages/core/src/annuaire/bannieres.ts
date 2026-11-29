@@ -7,6 +7,22 @@ export const BANNIERES_MAX_VISIBILITE = 5;
 export const bannieresMax = (d: Pick<DroitsFormule, 'ficheMiseEnAvant'>) =>
   d.ficheMiseEnAvant ? BANNIERES_MAX_VISIBILITE : 1;
 
+/** Projets réalisés permis sans les photos illimitées (Gratuit, Site Pro) : PAIEMENTS §2, 29/11/2026. */
+export const REALISATIONS_MAX_GRATUIT = 5;
+
+/** Nombre de projets réalisés permis : illimité avec `photosIllimitees` (Fiche Pro et au-delà). */
+export const realisationsMax = (d: Pick<DroitsFormule, 'photosIllimitees'>) =>
+  d.photosIllimitees ? Infinity : REALISATIONS_MAX_GRATUIT;
+
+/**
+ * Un projet de plus est-il permis ? Seuls les ajouts sont bloqués : au retour au Gratuit, les
+ * projets déjà en ligne restent (rien n'est retiré de la fiche).
+ */
+export const peutAjouterRealisation = (
+  nbActuels: number,
+  d: Pick<DroitsFormule, 'photosIllimitees'>,
+) => nbActuels < realisationsMax(d);
+
 /**
  * Liste après l'ajout d'une bannière : remplacement s'il n'en est permis qu'une, ajout en fin
  * sinon ; `null` si la liste est pleine.

@@ -20,7 +20,7 @@ Tant que l'artisan n'a pas de compte, **aucun prix, aucune formule payante, aucu
 - L'argumentaire repose sur le contact direct gratuit (01/11/2026) : Fiche Pro affiche le numéro **en plus** du formulaire, qui reste gratuit pour tous.
 - Une seule formule active par entreprise : passer de Fiche Pro à Site Pro **remplace** (proposer alors Fiche + Site, `offreProposee`). Les combinaisons sont des produits distincts, pas des cumuls d'abonnements.
 - Fin des formules Visibilité et Premium et des « demandes exclusives garanties » (D31 modifiée). Abonnés existants : migration (Visibilité → Fiche Pro, Premium → Tout inclus, `formuleMigree`, migration `001-formules-droits`), annoncée 30 jours avant. **Pas encore fait** : lancer la migration sur la vraie base et changer les prix Stripe des abonnés existants (AVANCEMENT §24).
-- **Pas encore fait** : aucune limite de réalisations n'est appliquée au compte gratuit (`photosIllimitees` existe dans les droits mais rien ne le vérifie ; plafond « 5 projets » à confirmer par le propriétaire).
+- **Projets réalisés** (confirmé par le propriétaire le 29/11/2026) : **5 au plus** sans `photosIllimitees` (Gratuit, Site Pro), illimités avec Fiche Pro, Fiche + Site, Tout inclus (`realisationsMax`, `@ph/core/annuaire`). Vérifié par le serveur dans la transaction d'ajout (droits relus) ; à 5, Ma fiche retire « Ajouter un projet », l'explique et propose Fiche Pro. Au retour au Gratuit, les projets déjà en ligne restent : seul l'ajout est bloqué.
 
 ## 3. Achats à l'unité
 | Achat | Prix | Mode |
