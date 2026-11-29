@@ -186,6 +186,12 @@ Outils ajoutés : API YouTube Data v3 (clé gratuite), faster-whisper (dans l'im
 
 **18/11/2026 (propriétaire)** : « Créer un devis depuis ce plan » (DES-45) retiré (« j'aime pas cette fonctionnalité ») ; l'artisan garde le lien de partage et le plan joint par le client (AVANCEMENT §31, lot 15i).
 
+
+## 8. Projets à chiffrer (canal « projets », voir `docs/PROJETS.md`)
+| # | Question | Proposition | Statut |
+|---|---|---|---|
+| D95 | Projets publiés par l'équipe, sur lesquels les artisans proposent un devis | **Canal distinct des appels d'offres** : projets créés par l'équipe (outil de plans, artisans partenaires, saisie), **numérotés à partir de 1750**, publiés sur `/pro/projets` (pages indexées par Google, aucune donnée du client), **réponse gratuite** pour l'artisan, **sans limite** de propositions (tri par l'équipe selon la fiche et la correspondance) ; **l'équipe transmet** les propositions au client, toujours ; coordonnées du client données à l'artisan **retenu** seulement ; **5 % du montant HT signé**, que l'artisan verse à la plateforme **au premier versement du client** ; affiché dès la landing des projets (exception à PAIEMENTS §1 limitée à ce canal) ; **le reste du site garde « 0 % de commission »** (D56 inchangée hors de ce canal) ; sans réponse 7 jours après l'envoi, « non retenue » (validé le 29/11/2026) | ✅ |
+
 ---
 
 Quand vous tranchez une question : changez le statut en ✅, corrigez la proposition si besoin, et demandez à Claude Code de mettre à jour les documents concernés.

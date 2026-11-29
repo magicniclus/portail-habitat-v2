@@ -416,6 +416,9 @@ L'admin peut toujours **forcer** un prix (`mode: 'manuel'`), le mettre **gratuit
 
 ---
 
+## 5 bis. Projets à chiffrer (D95, voir PROJETS.md)
+`projets/{id}` (aucune donnée du client), `projets/{id}/prive/client` (équipe seulement), `projets/{id}/propositions/{artisanId}` (écrites par le serveur, lues par l'entreprise et l'équipe), `compteurs/projets` (numéros à partir de 1750). Schémas : `packages/core/src/schemas/projets.ts`. Index : `projets (statut, numero desc)`, groupe `propositions (statut, envoyeeLe)`, `propositions.artisanId` (groupe). Règles : section admin `prj` (`projets.lire`).
+
 ## 6. Diagnostic immobilier
 
 ### `dossiersDiag/{id}`

@@ -1,0 +1,265 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CHAMPS_PUBLICS_PROJET,
+  DELAI_SANS_REPONSE_MS,
+  commissionCentimes,
+  conseilsFicheProjets,
+  correspondanceProjet,
+  etatPropositionArtisan,
+  numeroSuivant,
+  vuePubliqueProjet,
+} from './index';
+import { entreeProposerFichier, entreeSaisieProjet } from '../schemas/entreesProjets';
+import { projet, propositionProjet } from '../schemas/projets';
+
+/** Espaces insécables des montants (Intl) : comparés comme des espaces simples. */
+const esp = (t: string) => t.replace(/[\u00a0\u202f]/g, ' ');
+
+const base = {
+  numero: 1750,
+  statut: 'ouvert' as const,
+  origine: 'plan' as const,
+  titre: 'Rénovation complète d’une salle de bains',
+  description: 'Douche à l’italienne, meuble double vasque, faïence toute hauteur.',
+  metier: 'plombier',
+  metiersSecondaires: ['carreleur'],
+  pointsCles: ['Logement occupé'],
+  ville: 'Lyon',
+  codePostal: '69003',
+  geo: { latitude: 45.76, longitude: 4.85 },
+  budgetMinCentimes: 800_000,
+  budgetMaxCentimes: 1_200_000,
+  delai: 'de_1_a_3_mois' as const,
+  surfaceM2: 8,
+  publieLe: new Date('2026-11-20T10:00:00Z'),
+  nbPropositions: 2,
+};
+
+describe('numéros des projets', () => {
+  it('le premier projet porte le numéro 1750, puis +1', () => {
+    expect(numeroSuivant(undefined)).toBe(1750);
+    expect(numeroSuivant(1750)).toBe(1751);
+    expect(numeroSuivant(1800)).toBe(1801);
+  });
+});
+
+describe('commission de 5 % (canal projets seulement)', () => {
+  it('en centimes entiers, arrondie au centime', () => {
+    expect(commissionCentimes(1_000_000)).toBe(50_000);
+    expect(commissionCentimes(1_234_567)).toBe(61_728);
+    expect(commissionCentimes(0)).toBe(0);
+    expect(Number.isInteger(commissionCentimes(333))).toBe(true);
+  });
+});
+
+describe('vue publique d’un projet', () => {
+  it('ne contient que des champs autorisés, jamais de donnée du client', () => {
+    const v = vuePubliqueProjet(
+      { ...base, nom: 'Mme Dupont', telephone: '+33600000000' } as never,
+      {
+        nomMetier: () => 'Plombier',
+        maintenant: new Date('2026-11-22T10:00:00Z').getTime(),
+      },
+    );
+    const texte = JSON.stringify(v);
+    expect(texte).not.toContain('Dupont');
+    expect(texte).not.toContain('+336');
+    expect(
+      Object.keys(v).every((k) => (CHAMPS_PUBLICS_PROJET as readonly string[]).includes(k)),
+    ).toBe(true);
+    expect(v).toMatchObject({
+      numero: 1750,
+      lien: '/pro/projets/1750',
+      metier: 'Plombier',
+      lieu: 'Lyon (69)',
+      delai: 'Dans 1 à 3 mois',
+      surface: '8 m²',
+      ouvert: true,
+      propositions: '2 propositions reçues',
+    });
+    expect(esp(v.budget)).toBe('8 000 – 12 000 €');
+    expect(v.origine).toMatch(/plans/);
+  });
+
+  it('budget absent ou partiel, aucun devis reçu, clôturé', () => {
+    const v = vuePubliqueProjet(
+      {
+        ...base,
+        budgetMinCentimes: undefined,
+        budgetMaxCentimes: undefined,
+        nbPropositions: 0,
+        statut: 'cloture',
+        origine: 'partenaire',
+        surfaceM2: undefined,
+      },
+      { nomMetier: () => undefined, maintenant: Date.now() },
+    );
+    expect(v.budget).toBe('Budget à définir avec le client');
+    expect(v.propositions).toBe('Soyez le premier à proposer un devis');
+    expect(v.ouvert).toBe(false);
+    expect(v.surface).toBeNull();
+    expect(v.metier).toBe('plombier');
+    expect(v.origine).toMatch(/partenaire/);
+    expect(
+      vuePubliqueProjet(
+        { ...base, budgetMinCentimes: undefined, budgetMaxCentimes: 500_000, nbPropositions: 1 },
+        { nomMetier: () => 'Plombier', maintenant: Date.now() },
+      ),
+    ).toMatchObject({ propositions: '1 proposition reçue' });
+    expect(
+      esp(
+        vuePubliqueProjet(
+          { ...base, budgetMinCentimes: undefined, budgetMaxCentimes: 500_000 },
+          { nomMetier: () => 'Plombier', maintenant: Date.now() },
+        ).budget,
+      ),
+    ).toBe('Jusqu’à 5 000 €');
+    expect(
+      esp(
+        vuePubliqueProjet(
+          { ...base, budgetMaxCentimes: undefined, origine: 'equipe' },
+          { nomMetier: () => 'Plombier', maintenant: Date.now() },
+        ).budget,
+      ),
+    ).toBe('À partir de 8 000 €');
+  });
+});
+
+describe('correspondance fiche ↔ projet (tri des propositions par l’équipe)', () => {
+  const fiche = {
+    metiers: ['plombier', 'chauffagiste'],
+    zone: { centre: { latitude: 45.76, longitude: 4.85 }, rayonKm: 30 },
+    completude: 100,
+    noteMoyenne: 4.8,
+    nbAvis: 12,
+  };
+  it('métier, secteur, fiche complète et avis : proche de 100', () => {
+    expect(correspondanceProjet(base, fiche)).toBeGreaterThanOrEqual(95);
+  });
+  it('baisse sans le bon métier, hors secteur, fiche vide', () => {
+    const faible = correspondanceProjet(base, {
+      metiers: ['couvreur'],
+      zone: { centre: { latitude: 48.85, longitude: 2.35 }, rayonKm: 20 },
+      completude: 0,
+      noteMoyenne: undefined,
+      nbAvis: 0,
+    });
+    expect(faible).toBeLessThan(15);
+    expect(correspondanceProjet(base, { ...fiche, metiers: ['carreleur'] })).toBeLessThan(
+      correspondanceProjet(base, fiche),
+    );
+    expect(correspondanceProjet(base, { ...fiche, zone: undefined })).toBeLessThan(
+      correspondanceProjet(base, fiche),
+    );
+  });
+});
+
+describe('état d’une proposition vu par l’artisan', () => {
+  const envoyeeLe = new Date('2026-11-20T10:00:00Z');
+  const t = envoyeeLe.getTime();
+  it('en attente, puis « non retenue » au bout de 7 jours sans réponse', () => {
+    expect(etatPropositionArtisan({ statut: 'envoyee', envoyeeLe }, t + 1000).etat).toBe(
+      'en_attente',
+    );
+    expect(etatPropositionArtisan({ statut: 'transmise', envoyeeLe }, t + 1000).etat).toBe(
+      'transmise',
+    );
+    const tard = etatPropositionArtisan(
+      { statut: 'transmise', envoyeeLe },
+      t + DELAI_SANS_REPONSE_MS,
+    );
+    expect(tard.etat).toBe('non_retenue');
+    expect(tard.message).toMatch(/pas été retenue/);
+    expect(tard.message).toMatch(/fiche/);
+  });
+  it('retenue, non retenue, retirée', () => {
+    expect(etatPropositionArtisan({ statut: 'retenue', envoyeeLe }, t).etat).toBe('retenue');
+    expect(etatPropositionArtisan({ statut: 'non_retenue', envoyeeLe }, t).etat).toBe(
+      'non_retenue',
+    );
+    expect(etatPropositionArtisan({ statut: 'retiree', envoyeeLe }, t).etat).toBe('retiree');
+  });
+});
+
+describe('conseils pour une fiche qui obtient des réponses', () => {
+  it('liste ce qui manque, rien quand tout est fait', () => {
+    const manque = conseilsFicheProjets({
+      description: '',
+      logo: false,
+      banniere: false,
+      nbPhotos: 0,
+      nbAvis: 0,
+    });
+    expect(manque.map((c) => c.cle)).toEqual(['description', 'logo', 'photos', 'avis', 'banniere']);
+    expect(
+      conseilsFicheProjets({
+        description: 'x'.repeat(300),
+        logo: true,
+        banniere: true,
+        nbPhotos: 6,
+        nbAvis: 3,
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe('schémas des projets', () => {
+  it('projet : budget cohérent, numéro à partir de 1750', () => {
+    const doc = {
+      ...base,
+      schemaVersion: 1,
+      createdAt: new Date(),
+      geohash: 'u05kq',
+      creePar: 'admin',
+    };
+    expect(projet.safeParse(doc).success).toBe(true);
+    expect(projet.safeParse({ ...doc, numero: 1749 }).success).toBe(false);
+    expect(
+      projet.safeParse({ ...doc, budgetMinCentimes: 2_000_000, budgetMaxCentimes: 1_000_000 })
+        .success,
+    ).toBe(false);
+  });
+
+  it('proposition : un devis ou un fichier', () => {
+    const p = {
+      schemaVersion: 1,
+      artisanId: 'a1',
+      nomEntreprise: 'Plomberie Martin',
+      mode: 'devis',
+      montantHtCentimes: 900_000,
+      statut: 'envoyee',
+      correspondance: 80,
+      envoyeeLe: new Date(),
+    };
+    expect(propositionProjet.safeParse(p).success).toBe(false);
+    expect(propositionProjet.safeParse({ ...p, devisId: 'd1' }).success).toBe(true);
+    expect(
+      propositionProjet.safeParse({
+        ...p,
+        mode: 'fichier',
+        fichier: { storagePath: 'x.pdf', nom: 'devis.pdf', taille: 1000 },
+      }).success,
+    ).toBe(true);
+  });
+
+  it('saisie admin : budget minimum ≤ maximum, client obligatoire', () => {
+    const s = {
+      origine: 'equipe',
+      titre: 'Peinture d’un appartement',
+      description: 'Trois pièces, murs et plafonds, logement vide.',
+      metier: 'peintre',
+      ville: 'Lyon',
+      codePostal: '69003',
+      delai: 'sous_1_mois',
+      client: { nom: 'Mme Durand', telephone: '06 12 34 56 78' },
+    };
+    expect(entreeSaisieProjet.safeParse(s).success).toBe(true);
+    expect(
+      entreeSaisieProjet.safeParse({ ...s, budgetMinEuros: 9000, budgetMaxEuros: 3000 }).success,
+    ).toBe(false);
+    expect(entreeSaisieProjet.safeParse({ ...s, client: { nom: '' } }).success).toBe(false);
+    expect(entreeProposerFichier.safeParse({ numero: 1750, montantHtEuros: 0 }).success).toBe(
+      false,
+    );
+  });
+});

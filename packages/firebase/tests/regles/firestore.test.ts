@@ -459,6 +459,37 @@ const CAS: Cas[] = [
     autorises: staffAvec('mat'),
   },
 
+  // ----- projets à chiffrer (D95) -----
+  {
+    nom: 'lire un projet à chiffrer (équipe, la page publique passe par le serveur)',
+    op: { get: 'projets/pj1' },
+    autorises: staffAvec('prj'),
+  },
+  {
+    nom: 'publier un projet depuis le navigateur',
+    op: { creer: 'projets/pj1', donnees: { numero: 1750, statut: 'ouvert' } },
+    autorises: [],
+  },
+  {
+    nom: 'lire les coordonnées du client d’un projet',
+    op: { get: 'projets/pj1/prive/client' },
+    autorises: staffAvec('prj'),
+  },
+  {
+    nom: 'lire sa proposition sur un projet',
+    op: { get: 'projets/pj1/propositions/a1' },
+    autorises: [...membresA1('p', 'g', 'c'), ...staffAvec('prj')],
+  },
+  {
+    nom: 'se marquer « retenue » sur un projet',
+    op: { maj: 'projets/pj1/propositions/a1', donnees: { statut: 'retenue' } },
+    autorises: [],
+  },
+  {
+    nom: 'toucher au compteur des numéros de projets',
+    op: { creer: 'compteurs/projets', donnees: { dernier: 1 } },
+    autorises: [],
+  },
   // ----- appels d'offres et crédits -----
   {
     nom: 'lire un appel d’offres (anonymisé)',

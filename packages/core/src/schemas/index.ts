@@ -38,6 +38,8 @@ export * from './support';
 export * from './entreesComptes';
 export * from './entreesDevis';
 export * from './entreesSites';
+export * from './projets';
+export * from './entreesProjets';
 export * from './entreesNotifications';
 export * from './entreesDemandes';
 export * from './entreesComportement';

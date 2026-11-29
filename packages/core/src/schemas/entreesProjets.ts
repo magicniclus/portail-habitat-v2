@@ -1,0 +1,77 @@
+import { z } from '../zod';
+import { codePostal, email, id, telephoneFr } from './commun';
+import { DELAIS_PROJET, ORIGINES_PROJET } from './projets';
+
+/**
+ * Entrées des actions « Projets à chiffrer » (D95). Les montants arrivent en euros entiers (champs
+ * de saisie) et sont convertis en centimes par le serveur : jamais de flottant (règle 1).
+ */
+const euros = z.number().int().nonnegative().max(10_000_000);
+
+/** Création ou modification d'un projet par l'équipe. */
+export const entreeSaisieProjet = z
+  .strictObject({
+    projetId: id.optional(),
+    origine: z.enum(ORIGINES_PROJET),
+    demandeId: id.optional(),
+    titre: z.string().trim().min(5, 'Un titre d’au moins 5 caractères').max(120),
+    description: z.string().trim().min(20, 'Une description d’au moins 20 caractères').max(2000),
+    metier: id,
+    metiersSecondaires: z.array(id).max(5).default([]),
+    pointsCles: z.array(z.string().trim().min(1).max(120)).max(8).default([]),
+    ville: z.string().trim().min(1, 'La ville est obligatoire').max(80),
+    codePostal,
+    budgetMinEuros: euros.optional(),
+    budgetMaxEuros: euros.optional(),
+    delai: z.enum(DELAIS_PROJET),
+    surfaceM2: z.number().int().positive().max(100_000).optional(),
+    /** Coordonnées du client : jamais publiées, données à l'artisan retenu seulement. */
+    client: z.strictObject({
+      nom: z.string().trim().min(1, 'Le nom du client est obligatoire').max(120),
+      email: email.optional(),
+      telephone: telephoneFr.optional(),
+      adresse: z.string().trim().max(200).optional(),
+      notes: z.string().trim().max(2000).optional(),
+    }),
+  })
+  .refine(
+    (p) =>
+      p.budgetMinEuros === undefined ||
+      p.budgetMaxEuros === undefined ||
+      p.budgetMinEuros <= p.budgetMaxEuros,
+    { message: 'Le budget minimum dépasse le maximum', path: ['budgetMaxEuros'] },
+  );
+export type EntreeSaisieProjet = z.infer<typeof entreeSaisieProjet>;
+
+export const entreeStatutProjet = z.strictObject({
+  projetId: id,
+  statut: z.enum(['ouvert', 'cloture']),
+});
+
+/** Proposition d'un artisan : un devis de son espace ; le fichier PDF passe par une route dédiée. */
+export const entreeProposerDevis = z.strictObject({
+  numero: z.number().int().min(1750),
+  devisId: id,
+  message: z.string().trim().max(2000).default(''),
+});
+
+export const entreeProposerFichier = z.strictObject({
+  numero: z.number().int().min(1750),
+  montantHtEuros: euros.refine((v) => v > 0, 'Indiquez le montant HT de votre devis'),
+  message: z.string().trim().max(2000).default(''),
+});
+
+/** Décision de l'équipe sur une proposition. */
+export const entreeDecisionProposition = z.strictObject({
+  projetId: id,
+  artisanId: id,
+  decision: z.enum(['transmise', 'retenue', 'non_retenue']),
+});
+
+/** Signature puis premier versement du client : la commission devient due, puis versée. */
+export const entreeSignatureProposition = z.strictObject({
+  projetId: id,
+  artisanId: id,
+  etape: z.enum(['signee', 'premier_versement', 'commission_versee']),
+  montantSigneHtEuros: euros.optional(),
+});

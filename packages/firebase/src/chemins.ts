@@ -25,6 +25,7 @@ export const collections = {
   importsDemandes: 'importsDemandes',
   preuvesConsentement: 'preuvesConsentement',
   appelsOffres: 'appelsOffres',
+  projets: 'projets',
   grillesTarifaires: 'grillesTarifaires',
   achatsLeads: 'achatsLeads',
   portefeuilles: 'portefeuilles',
@@ -157,6 +158,11 @@ export const chemins = {
   configMatching: () => 'matchingConfig/actif',
   versionsMatching: () => 'matchingConfig/actif/versions',
   appelOffres: (id: string) => `appelsOffres/${id}`,
+  projet: (id: string) => `projets/${id}`,
+  clientProjet: (id: string) => `projets/${id}/prive/client`,
+  propositions: (id: string) => `projets/${id}/propositions`,
+  proposition: (id: string, artisanId: string) => `projets/${id}/propositions/${artisanId}`,
+  compteurProjets: () => 'compteurs/projets',
   deblocage: (aoId: string, artisanId: string) => `appelsOffres/${aoId}/deblocages/${artisanId}`,
   reponse: (aoId: string, artisanId: string) => `appelsOffres/${aoId}/reponses/${artisanId}`,
   historiquePrix: (aoId: string) => `appelsOffres/${aoId}/historiquePrix`,
@@ -221,6 +227,9 @@ export const GROUPE_PLANS = 'plans';
 /** Collection group des attributions (demandes et diagnostics) : filtrer par `artisanId`. */
 export const GROUPE_ATTRIBUTIONS = 'attributions';
 
+/** Collection group des propositions sur les projets à chiffrer : filtrer par `artisanId`. */
+export const GROUPE_PROPOSITIONS = 'propositions';
+
 /** Chemins Storage (storage.rules) : fichiers de l'entreprise. */
 export const fichiers = {
   document: (aid: string, docId: string, nom: string) =>
@@ -234,6 +243,9 @@ export const fichiers = {
   mediaSite: (aid: string, nom: string) => `sites/${aid}/medias/${nom}`,
   realisation: (aid: string, rid: string, nom: string) =>
     `artisans/${aid}/realisations/${rid}/${nom}`,
+  /** Devis PDF déposé sur un projet à chiffrer : privé, écrit et lu par le serveur seulement. */
+  propositionProjet: (projetId: string, aid: string) =>
+    `projets/${projetId}/propositions/${aid}/devis.pdf`,
   /** Dessin : tout le dossier d'un propriétaire (suppression de compte). */
   dossierDessin: (p: ProprietairePlan) => `dessin/${p.type}/${p.id}/`,
   /** Dessin : dossier d'un plan (scène courante, versions, vignette). Serveur uniquement. */

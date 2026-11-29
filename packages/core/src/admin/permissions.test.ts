@@ -38,7 +38,8 @@ describe('permissions admin (ADMIN.md §1)', () => {
       'avi',
       'fin',
     ]);
-    expect(sectionsLecture(permissionsEffectives({ role: 'superadmin' }))).toHaveLength(15);
+    expect(sectionsLecture(['projets.lire'])).toEqual(['prj']);
+    expect(sectionsLecture(permissionsEffectives({ role: 'superadmin' }))).toHaveLength(16);
   });
   it('6 rôles système', () => {
     expect(ROLES_ADMIN_SYSTEME).toHaveLength(6);

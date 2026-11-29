@@ -168,6 +168,16 @@ service cloud.firestore {
       match /deblocages/{aid}     { allow read: if isOperationnel(aid) || lit('ao'); allow write: if false; }
       match /historiquePrix/{h}   { allow read: if lit('ao'); allow write: if false; }
     }
+    // Projets à chiffrer (D95) : publiés par l'équipe ; la page publique les lit par le serveur
+    // (liste blanche de champs). Coordonnées du client : équipe seulement. Propositions : écrites
+    // par le serveur, lues par l'entreprise qui les a envoyées.
+    match /projets/{id} {
+      allow read: if lit('prj');
+      allow write: if false;
+      match /prive/{doc}            { allow read: if lit('prj'); allow write: if false; }
+      match /propositions/{aid}     { allow read: if isOperationnel(aid) || lit('prj'); allow write: if false; }
+    }
+    match /compteurs/{id}           { allow read, write: if false; }
     match /achatsLeads/{id}         { allow read: if isMembre(resource.data.artisanId) || lit('ao') || isFinance(); allow write: if false; }
     match /portefeuilles/{aid}      { allow read: if isMembre(aid) || lit('ao') || isFinance(); allow write: if false;
       match /mouvements/{m}         { allow read: if isMembre(aid) || lit('ao') || isFinance(); allow write: if false; } }

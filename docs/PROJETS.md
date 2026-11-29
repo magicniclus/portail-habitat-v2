@@ -1,0 +1,69 @@
+# Projets à chiffrer (canal « projets », décision D95)
+
+> Fait foi pour ce canal. Décision D95 (DECISIONS §8), exception à PAIEMENTS §1 limitée à ce canal. Derrière le flag `projetsGratuits` (coupé par défaut).
+
+## 1. Principe
+- L'équipe publie des **projets de travaux** venus de l'outil de plans, d'artisans partenaires ou de sa propre saisie.
+- Les artisans y **proposent un devis gratuitement**. **L'équipe transmet** les propositions au client, toujours.
+- À la signature, l'artisan doit **5 % du montant HT signé**, qu'il verse à la plateforme **au premier versement du client**.
+- Ce canal seul : le reste du site garde « 0 % de commission ».
+- L'objectif de la page, pour la plateforme : que l'artisan **s'inscrive et remplisse sa fiche**.
+
+## 2. Données (DATABASE §5 bis)
+| Chemin | Contenu | Lecture | Écriture |
+|---|---|---|---|
+| `projets/{id}` | numéro (≥ 1750), statut `brouillon · ouvert · cloture`, origine `plan · partenaire · equipe`, titre, description, métier (+ secondaires), points clés, ville, code postal, centre de la commune, geohash, budget min/max (centimes), délai, surface, `nbPropositions`, `publieLe`, `clotureLe` | équipe (`prj`) ; page publique par le serveur, liste blanche `vuePubliqueProjet` | serveur |
+| `projets/{id}/prive/client` | nom, email, téléphone (E.164), adresse, notes | équipe seulement | serveur |
+| `projets/{id}/propositions/{artisanId}` | mode `devis · fichier`, `devisId`, PDF stocké, montant HT (centimes), message, statut `envoyee · transmise · retenue · non_retenue · retiree`, correspondance 0–100, signature et commission (`a_venir · due · versee`) | l'entreprise (`isOperationnel`) et l'équipe | serveur |
+| `compteurs/projets` | dernier numéro attribué | personne | serveur (transaction) |
+| Storage `projets/{id}/propositions/{artisanId}/devis.pdf` | PDF de la proposition | serveur (téléchargé par l'équipe) | serveur |
+
+**Numéros.** Le premier projet porte le n° 1750, puis +1, dans une transaction sur `compteurs/projets` (`numeroSuivant`).
+
+**Aucune donnée du client** dans `projets/{id}`. La vue publique est une liste blanche (`CHAMPS_PUBLICS_PROJET`).
+
+## 3. Écrans
+1. **Landing `/pro/projets`** (indexée).
+   - Accroche : projets gratuits, à chiffrer près de chez vous ; d'où viennent les projets ; « 5 % à la signature, au premier versement du client ».
+   - Liste des projets ouverts puis clôturés, filtres métier et département.
+   - Boutons : « Proposer un devis » ; « Recevoir les nouveaux projets de mon secteur » (inscription sans projet).
+2. **Page projet `/pro/projets/{numero}`** (indexée tant qu'il est ouvert) : fiche complète du projet, sans donnée du client, avec le bouton « Proposer mon devis ».
+3. **Inscription guidée** (`/pro/inscription/zone?projet={numero}`, source `projets`).
+   - Le projet est rappelé à chaque étape, avec la progression « Plus que N étapes avant d'envoyer votre proposition ».
+   - Étapes : métier, code postal, email → zone → compte et entreprise (SIREN) → fiche préremplie, logo facultatif → écran de proposition.
+4. **Espace pro « Projets à chiffrer »** (`/pro/projets-a-chiffrer`).
+   - Projets ouverts de son secteur d'abord, et ses propositions avec leur état.
+   - Proposer : un devis du module devis (rattaché au projet) ou un PDF déposé, avec un message.
+   - Phrase obligatoire : « Un rendez-vous est toujours pris avec le client : votre devis n'est pas définitif tant que le chantier n'a pas été vu. »
+5. **Admin `/admin/projets`**.
+   - Créer et modifier un projet (coordonnées du client à part), publier, clôturer.
+   - Propositions triées par correspondance ; télécharger le PDF ; « Présenter au client », « Retenue », « Non retenue ».
+   - Signature (montant HT signé, commission de 5 %), premier versement (commission due), commission versée.
+
+## 4. Règles
+- **Correspondance fiche ↔ projet** (`correspondanceProjet`, 0–100) : métier 40 (secondaire 20), secteur 30, fiche complète 20, avis 10. Elle sert au tri de l'équipe, jamais à refuser une proposition.
+- **Sans réponse de l'équipe 7 jours après l'envoi** (`DELAI_SANS_REPONSE_MS`) :
+  - la proposition est affichée « Non retenue », avec le conseil de compléter sa fiche et de répondre aux autres projets ;
+  - un email part une fois (tâche planifiée).
+- **Une proposition par entreprise et par projet** : elle peut être remplacée tant qu'elle n'a pas été présentée au client.
+- **Projet clôturé** : il reste affiché comme référence et ne reçoit plus de proposition.
+- **Coordonnées du client** : données à l'artisan **retenu** seulement.
+
+## 5. Emails (`notifier`)
+- `projet-nouveau-secteur` : nouveau projet de son métier dans sa zone, à la publication. Préférence « Nouveaux projets à chiffrer », désactivable.
+- `projet-proposition-recue` : accusé d'envoi à l'artisan.
+- `projet-proposition-retenue` : l'artisan est retenu, coordonnées du client dans l'espace.
+- `projet-sans-reponse` : à J+7, une seule fois.
+
+## 6. Critères (préfixe PRJ-)
+| # | Critère |
+|---|---|
+| PRJ-01 | La landing `/pro/projets` liste les projets publiés (ouverts d'abord, clôturés marqués « Clôturé »), sans aucune donnée du client, et annonce « 5 % à la signature » |
+| PRJ-02 | La page d'un projet `/pro/projets/{numero}` montre numéro, type de travaux, secteur, budget, délai et le bouton « Proposer mon devis » ; un projet en brouillon ou inexistant répond 404 |
+| PRJ-03 | « Recevoir les nouveaux projets de mon secteur » mène à l'inscription sans projet, avec le message des alertes par email |
+| PRJ-04 | Inscription avec un projet : le projet est rappelé à chaque étape ; à la fin, l'artisan arrive sur l'écran de proposition de ce projet |
+| PRJ-05 | Proposer avec un devis du module ou un PDF ; la phrase du rendez-vous obligatoire est visible ; un projet clôturé refuse la proposition |
+| PRJ-06 | Admin : créer (numéro 1750 pour le premier), publier, clôturer ; propositions triées par correspondance ; décisions auditées |
+| PRJ-07 | Sans réponse 7 jours après l'envoi : « Non retenue » dans l'espace avec les conseils de fiche ; email envoyé une fois |
+| PRJ-08 | Retenue : les coordonnées du client deviennent visibles pour cet artisan seulement |
+| PRJ-09 | Signature : commission = 5 % du HT signé (centimes entiers), « due » au premier versement, puis « versée » |

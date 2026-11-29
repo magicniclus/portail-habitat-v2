@@ -59,6 +59,12 @@ export const FLAGS = {
       'Dessin, éditeur de plans : Mes plans (particuliers) et Dessin (espace pro), lot 15',
     retraitPrevu: '2027-12',
   },
+  projetsGratuits: {
+    defaut: false,
+    description:
+      'Projets à chiffrer (D95) : landing /pro/projets, inscription guidée, propositions et admin',
+    retraitPrevu: '2027-12',
+  },
   dessinPublic: {
     defaut: false,
     description: 'Dessin : landing /dessin et essai sans compte (lot 15j)',

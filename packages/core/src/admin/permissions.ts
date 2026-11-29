@@ -48,6 +48,8 @@ export const PERMISSIONS_ADMIN = [
   'ia.utiliser',
   'ia.configurer',
   'studio.utiliser',
+  'projets.lire',
+  'projets.gerer',
 ] as const;
 export type PermissionAdmin = (typeof PERMISSIONS_ADMIN)[number];
 
@@ -88,6 +90,8 @@ const PAR_ROLE: Record<RoleAdminSysteme, readonly PermissionAdmin[]> = {
     'leads.prix',
     'conversion.lire',
     'conversion.piloter',
+    'projets.lire',
+    'projets.gerer',
   ],
   finance: ['finances.lire', 'finances.exporter', 'leads.lire', 'artisans.lire'],
   lecture: tout.filter((p) => p.endsWith('.lire')),
@@ -110,6 +114,7 @@ const SECTION: Partial<Record<PermissionAdmin, string>> = {
   'audit.lire': 'aud',
   'rgpd.traiter': 'rgpd',
   'contacts.traiter': 'file',
+  'projets.lire': 'prj',
 };
 
 export interface ProfilAdmin {

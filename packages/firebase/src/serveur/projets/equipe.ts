@@ -1,0 +1,301 @@
+import { ErreurMetier } from '@ph/core/erreurs';
+import { encoderGeohash } from '@ph/core/geo';
+import { commissionCentimes, numeroSuivant } from '@ph/core/projets';
+import type { EntreeSaisieProjet } from '@ph/core/schemas';
+import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { chemins, collections } from '../../chemins';
+import { auditerAdmin } from '../admin/audit';
+import { versProjet, type ProjetDoc } from './lecture';
+
+/**
+ * Projets à chiffrer côté équipe (D95) : saisie, publication, clôture, décisions sur les
+ * propositions et suivi de la commission. Chaque écriture est auditée dans sa transaction.
+ */
+
+type Services = { db: Firestore; horloge: () => number };
+type Point = { latitude: number; longitude: number };
+
+const enCentimes = (euros: number | undefined) => (euros === undefined ? undefined : euros * 100);
+const sansIndefini = <T extends Record<string, unknown>>(o: T) =>
+  Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+
+/** Téléphone saisi (« 06 12 34 56 78 ») → E.164 (« +33612345678 »). */
+const versE164 = (t: string | undefined) =>
+  t ? `+33${t.replace(/\s/g, '').replace(/^(\+33|0)/, '')}` : undefined;
+
+/**
+ * Crée (numéro suivant du compteur, à partir de 1750) ou modifie un projet. Le centre de la
+ * commune vient du serveur (`centre`) : jamais du navigateur.
+ */
+export async function enregistrerProjet(
+  s: Services,
+  e: { acteurUid: string; saisie: EntreeSaisieProjet; centre: Point },
+): Promise<{ id: string; numero: number }> {
+  const { saisie: x } = e;
+  const t0 = Timestamp.fromMillis(s.horloge());
+  const champs = sansIndefini({
+    origine: x.origine,
+    demandeId: x.demandeId,
+    titre: x.titre,
+    description: x.description,
+    metier: x.metier,
+    metiersSecondaires: x.metiersSecondaires,
+    pointsCles: x.pointsCles,
+    ville: x.ville,
+    codePostal: x.codePostal,
+    geo: e.centre,
+    geohash: encoderGeohash(e.centre.latitude, e.centre.longitude, 9),
+    budgetMinCentimes: enCentimes(x.budgetMinEuros),
+    budgetMaxCentimes: enCentimes(x.budgetMaxEuros),
+    delai: x.delai,
+    surfaceM2: x.surfaceM2,
+  });
+  const client = sansIndefini({
+    schemaVersion: 1,
+    nom: x.client.nom,
+    email: x.client.email,
+    telephone: versE164(x.client.telephone),
+    adresse: x.client.adresse,
+    notes: x.client.notes,
+    updatedAt: t0,
+  });
+  return s.db.runTransaction(async (t) => {
+    if (x.projetId) {
+      const ref = s.db.doc(chemins.projet(x.projetId));
+      const avant = await t.get(ref);
+      if (!avant.exists) throw new ErreurMetier('INTROUVABLE');
+      // Champs facultatifs vidés : supprimés du document.
+      const vides = ['budgetMinCentimes', 'budgetMaxCentimes', 'surfaceM2', 'demandeId']
+        .filter((c) => !(c in champs))
+        .reduce<Record<string, unknown>>((o, c) => ({ ...o, [c]: FieldValue.delete() }), {});
+      t.update(ref, { ...champs, ...vides, updatedAt: t0 });
+      t.set(s.db.doc(chemins.clientProjet(x.projetId)), client);
+      auditerAdmin(
+        s.db,
+        { acteurUid: e.acteurUid, action: 'adminModifierProjet', cible: ref.path, apres: champs },
+        s.horloge(),
+        t,
+      );
+      return { id: ref.id, numero: avant.get('numero') as number };
+    }
+    const compteur = s.db.doc(chemins.compteurProjets());
+    const c = await t.get(compteur);
+    const numero = numeroSuivant(c.exists ? (c.get('dernier') as number) : undefined);
+    const ref = s.db.collection(collections.projets).doc();
+    t.set(compteur, { schemaVersion: 1, dernier: numero });
+    t.create(ref, {
+      schemaVersion: 1,
+      createdAt: t0,
+      numero,
+      statut: 'brouillon',
+      nbPropositions: 0,
+      creePar: e.acteurUid,
+      ...champs,
+    });
+    t.create(s.db.doc(chemins.clientProjet(ref.id)), client);
+    auditerAdmin(
+      s.db,
+      { acteurUid: e.acteurUid, action: 'adminCreerProjet', cible: ref.path, apres: { numero } },
+      s.horloge(),
+      t,
+    );
+    return { id: ref.id, numero };
+  });
+}
+
+/** Publier (ouvert) ou clôturer. Renvoie le projet tel qu'il était avant (première publication). */
+export async function changerStatutProjet(
+  s: Services,
+  e: { acteurUid: string; projetId: string; statut: 'ouvert' | 'cloture' },
+): Promise<{ avant: ProjetDoc; premierePublication: boolean }> {
+  const ref = s.db.doc(chemins.projet(e.projetId));
+  const t0 = Timestamp.fromMillis(s.horloge());
+  return s.db.runTransaction(async (t) => {
+    const d = await t.get(ref);
+    if (!d.exists) throw new ErreurMetier('INTROUVABLE');
+    const avant = versProjet(d);
+    const premierePublication = e.statut === 'ouvert' && !d.get('publieLe');
+    t.update(ref, {
+      statut: e.statut,
+      updatedAt: t0,
+      ...(premierePublication ? { publieLe: t0 } : {}),
+      ...(e.statut === 'cloture' ? { clotureLe: t0 } : { clotureLe: FieldValue.delete() }),
+    });
+    auditerAdmin(
+      s.db,
+      {
+        acteurUid: e.acteurUid,
+        action: e.statut === 'ouvert' ? 'adminPublierProjet' : 'adminCloturerProjet',
+        cible: ref.path,
+        avant: { statut: avant.statut },
+        apres: { statut: e.statut },
+      },
+      s.horloge(),
+      t,
+    );
+    return { avant, premierePublication };
+  });
+}
+
+export interface PropositionEquipe {
+  artisanId: string;
+  nomEntreprise: string;
+  mode: 'devis' | 'fichier';
+  devisId?: string;
+  fichier?: { storagePath: string; nom: string; taille: number };
+  montantHtCentimes: number;
+  message: string;
+  statut: string;
+  correspondance: number;
+  envoyeeLe: number;
+  signature?: {
+    signeLe: number;
+    montantSigneHtCentimes: number;
+    commissionCentimes: number;
+    commissionStatut: string;
+  };
+}
+
+/** Projet complet pour l'équipe : coordonnées du client et propositions triées par correspondance. */
+export async function lireProjetEquipe(db: Firestore, projetId: string) {
+  const [d, client, props] = await Promise.all([
+    db.doc(chemins.projet(projetId)).get(),
+    db.doc(chemins.clientProjet(projetId)).get(),
+    db.collection(chemins.propositions(projetId)).get(),
+  ]);
+  if (!d.exists) return null;
+  const propositions: PropositionEquipe[] = props.docs
+    .map((p) => {
+      const sig = p.get('signature') as Record<string, unknown> | undefined;
+      return {
+        artisanId: p.id,
+        nomEntreprise: p.get('nomEntreprise') as string,
+        mode: p.get('mode') as 'devis' | 'fichier',
+        ...(p.get('devisId') ? { devisId: p.get('devisId') as string } : {}),
+        ...(p.get('fichier') ? { fichier: p.get('fichier') as PropositionEquipe['fichier'] } : {}),
+        montantHtCentimes: p.get('montantHtCentimes') as number,
+        message: (p.get('message') as string | undefined) ?? '',
+        statut: p.get('statut') as string,
+        correspondance: p.get('correspondance') as number,
+        envoyeeLe: (p.get('envoyeeLe') as Timestamp).toMillis(),
+        ...(sig
+          ? {
+              signature: {
+                signeLe: (sig.signeLe as Timestamp).toMillis(),
+                montantSigneHtCentimes: sig.montantSigneHtCentimes as number,
+                commissionCentimes: sig.commissionCentimes as number,
+                commissionStatut: sig.commissionStatut as string,
+              },
+            }
+          : {}),
+      };
+    })
+    .sort((a, b) => b.correspondance - a.correspondance || a.envoyeeLe - b.envoyeeLe);
+  return {
+    projet: versProjet(d),
+    client: client.exists ? (client.data() as Record<string, unknown>) : null,
+    propositions,
+  };
+}
+
+/** Décision de l'équipe : présentée au client, retenue ou non retenue. */
+export async function deciderProposition(
+  s: Services,
+  e: {
+    acteurUid: string;
+    projetId: string;
+    artisanId: string;
+    decision: 'transmise' | 'retenue' | 'non_retenue';
+  },
+): Promise<{ numero: number; titre: string; statutAvant: string }> {
+  const ref = s.db.doc(chemins.proposition(e.projetId, e.artisanId));
+  const t0 = Timestamp.fromMillis(s.horloge());
+  return s.db.runTransaction(async (t) => {
+    const [d, p] = await Promise.all([t.get(ref), t.get(s.db.doc(chemins.projet(e.projetId)))]);
+    if (!d.exists || !p.exists) throw new ErreurMetier('INTROUVABLE');
+    const statutAvant = d.get('statut') as string;
+    if (statutAvant === 'retiree')
+      throw new ErreurMetier('PRECONDITION', 'L’artisan a retiré cette proposition.');
+    t.update(ref, {
+      statut: e.decision,
+      updatedAt: t0,
+      ...(e.decision === 'transmise' ? { transmiseLe: t0 } : { decisionLe: t0 }),
+    });
+    auditerAdmin(
+      s.db,
+      {
+        acteurUid: e.acteurUid,
+        action: 'adminDeciderProposition',
+        cible: ref.path,
+        avant: { statut: statutAvant },
+        apres: { statut: e.decision },
+      },
+      s.horloge(),
+      t,
+    );
+    return {
+      numero: p.get('numero') as number,
+      titre: p.get('titre') as string,
+      statutAvant,
+    };
+  });
+}
+
+/**
+ * Signature (commission de 5 % du montant HT signé, à venir), premier versement du client
+ * (commission due) puis commission versée par l'artisan.
+ */
+export async function suivreSignature(
+  s: Services,
+  e: {
+    acteurUid: string;
+    projetId: string;
+    artisanId: string;
+    etape: 'signee' | 'premier_versement' | 'commission_versee';
+    montantSigneHtEuros?: number;
+  },
+): Promise<void> {
+  const ref = s.db.doc(chemins.proposition(e.projetId, e.artisanId));
+  const t0 = Timestamp.fromMillis(s.horloge());
+  await s.db.runTransaction(async (t) => {
+    const d = await t.get(ref);
+    if (!d.exists) throw new ErreurMetier('INTROUVABLE');
+    const sig = d.get('signature') as Record<string, unknown> | undefined;
+    let suite: Record<string, unknown>;
+    if (e.etape === 'signee') {
+      const montant =
+        e.montantSigneHtEuros !== undefined
+          ? e.montantSigneHtEuros * 100
+          : (d.get('montantHtCentimes') as number);
+      suite = {
+        signeLe: t0,
+        montantSigneHtCentimes: montant,
+        commissionCentimes: commissionCentimes(montant),
+        commissionStatut: 'a_venir',
+      };
+    } else {
+      if (!sig) throw new ErreurMetier('PRECONDITION', 'Indiquez d’abord la signature.');
+      suite =
+        e.etape === 'premier_versement'
+          ? { ...sig, premierVersementLe: t0, commissionStatut: 'due' }
+          : { ...sig, commissionVerseeLe: t0, commissionStatut: 'versee' };
+    }
+    t.update(ref, {
+      signature: suite,
+      updatedAt: t0,
+      ...(e.etape === 'signee' ? { statut: 'retenue', decisionLe: t0 } : {}),
+    });
+    auditerAdmin(
+      s.db,
+      {
+        acteurUid: e.acteurUid,
+        action: 'adminSuivreSignatureProjet',
+        cible: ref.path,
+        avant: sig ?? null,
+        apres: { etape: e.etape, commissionCentimes: suite.commissionCentimes },
+      },
+      s.horloge(),
+      t,
+    );
+  });
+}
