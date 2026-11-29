@@ -195,6 +195,44 @@ export async function daterProjets(
   });
 }
 
+/**
+ * Suppression de brouillons (import à refaire, doublons) avec leurs coordonnées client. Un projet
+ * déjà publié ne se supprime pas : il se clôture. Toute la sélection est refusée sinon.
+ */
+export async function supprimerProjets(
+  s: Services,
+  e: { acteurUid: string; projetIds: string[] },
+): Promise<number> {
+  const refs = [...new Set(e.projetIds)].map((id) => s.db.doc(chemins.projet(id)));
+  return s.db.runTransaction(async (t) => {
+    const docs = await t.getAll(...refs);
+    for (const d of docs) {
+      if (!d.exists) throw new ErreurMetier('INTROUVABLE');
+      if (d.get('statut') !== 'brouillon' || d.get('publieLe'))
+        throw new ErreurMetier(
+          'PRECONDITION',
+          `Le projet n°${d.get('numero') as number} est publié : clôturez-le au lieu de le supprimer.`,
+        );
+    }
+    for (const d of docs) {
+      t.delete(s.db.doc(chemins.clientProjet(d.id)));
+      t.delete(d.ref);
+      auditerAdmin(
+        s.db,
+        {
+          acteurUid: e.acteurUid,
+          action: 'adminSupprimerProjet',
+          cible: d.ref.path,
+          avant: { numero: d.get('numero') as number, titre: d.get('titre') as string },
+        },
+        s.horloge(),
+        t,
+      );
+    }
+    return docs.length;
+  });
+}
+
 export interface PropositionEquipe {
   artisanId: string;
   nomEntreprise: string;

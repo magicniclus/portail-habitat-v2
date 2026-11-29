@@ -21,6 +21,7 @@ import {
   lirePropositionsArtisan,
   prevenirPropositionsSansReponse,
   suivreSignature,
+  supprimerProjets,
 } from '../src/serveur/projets';
 
 let db: Firestore;
@@ -310,5 +311,28 @@ describe('projet confié par une entreprise (PRJ-11)', () => {
         artisanId: 'a1',
       }),
     ).rejects.toThrow(/déjà choisi/);
+  });
+});
+
+describe('suppression groupée de brouillons', () => {
+  it('supprime brouillons et coordonnées ; refuse si un projet est publié', async () => {
+    const a = await enregistrerProjet(s(), { acteurUid: 'adm', saisie: saisie(), centre: LYON });
+    const b = await enregistrerProjet(s(), { acteurUid: 'adm', saisie: saisie(), centre: LYON });
+    const c = await enregistrerProjet(s(), { acteurUid: 'adm', saisie: saisie(), centre: LYON });
+    await changerStatutProjet(s(), { acteurUid: 'adm', projetId: c.id, statut: 'ouvert' });
+    await expect(
+      supprimerProjets(s(), { acteurUid: 'adm', projetIds: [a.id, c.id] }),
+    ).rejects.toThrow(/clôturez-le/);
+    expect((await db.doc(chemins.projet(a.id)).get()).exists).toBe(true);
+    expect(await supprimerProjets(s(), { acteurUid: 'adm', projetIds: [a.id, b.id] })).toBe(2);
+    for (const id of [a.id, b.id]) {
+      expect((await db.doc(chemins.projet(id)).get()).exists).toBe(false);
+      expect((await db.doc(chemins.clientProjet(id)).get()).exists).toBe(false);
+    }
+    const audits = await db
+      .collection(collections.auditLog)
+      .where('action', '==', 'adminSupprimerProjet')
+      .get();
+    expect(audits.size).toBe(2);
   });
 });

@@ -4,7 +4,7 @@ import { Button } from '@ph/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
-import { daterProjetsAdmin, publierProjetsAdmin } from './actions';
+import { daterProjetsAdmin, publierProjetsAdmin, supprimerProjetsAdmin } from './actions';
 
 export interface LigneBrouillon {
   id: string;
@@ -38,34 +38,47 @@ export function SelectionBrouillons({
       return n;
     });
 
-  const lancer = async (quoi: 'dater' | 'publier') => {
-    if (
-      quoi === 'publier' &&
-      !confirm(
-        `Publier ${projetIds.length} projet(s) ? Les artisans du métier et du secteur seront prévenus par email.`,
-      )
-    )
-      return;
+  const CONFIRMATIONS = {
+    dater: null,
+    publier: `Publier ${projetIds.length} projet(s) ? Les artisans du métier et du secteur seront prévenus par email.`,
+    supprimer: `Supprimer définitivement ${projetIds.length} brouillon(s) et les coordonnées de leurs clients ?`,
+  };
+  const lancer = async (quoi: keyof typeof CONFIRMATIONS) => {
+    const question = CONFIRMATIONS[quoi];
+    if (question && !confirm(question)) return;
     setEnvoi(true);
     const r =
       quoi === 'dater'
         ? await daterProjetsAdmin({ projetIds, date })
-        : await publierProjetsAdmin({ projetIds });
+        : quoi === 'publier'
+          ? await publierProjetsAdmin({ projetIds })
+          : await supprimerProjetsAdmin({ projetIds });
     setEnvoi(false);
+    if (r.ok && quoi === 'supprimer') setChoisis(new Set());
+    const fait = { dater: `Date appliquée à`, publier: 'Publiés :', supprimer: 'Supprimés :' }[
+      quoi
+    ];
     setMessage(
-      r.ok
-        ? {
-            ok: true,
-            texte:
-              quoi === 'dater'
-                ? `Date appliquée à ${r.data} projet(s).`
-                : `${r.data} projet(s) publié(s).`,
-          }
-        : { ok: false, texte: r.message },
+      r.ok ? { ok: true, texte: `${fait} ${r.data} projet(s).` } : { ok: false, texte: r.message },
     );
   };
 
-  if (!lignes.length) return <p className="text-sm text-neutre-700">Aucun brouillon.</p>;
+  const retour = message ? (
+    <p
+      role={message.ok ? 'status' : 'alert'}
+      className={`m-0 text-sm ${message.ok ? 'text-succes' : 'text-danger'}`}
+    >
+      {message.texte}
+    </p>
+  ) : null;
+  // Liste vidée (tout supprimé ou publié) : le message du dernier geste reste affiché.
+  if (!lignes.length)
+    return (
+      <div className="grid gap-2">
+        {retour}
+        <p className="m-0 text-sm text-neutre-700">Aucun brouillon.</p>
+      </div>
+    );
   return (
     <div className="grid gap-3">
       <div className="grid gap-3 rounded-[12px] border border-trait bg-neutre-100 p-3">
@@ -76,7 +89,8 @@ export function SelectionBrouillons({
             checked={projetIds.length === lignes.length}
             onChange={(e) => setChoisis(new Set(e.target.checked ? lignes.map((l) => l.id) : []))}
           />
-          {projetIds.length} sélectionné{projetIds.length > 1 ? 's' : ''} sur {lignes.length}
+          Tout sélectionner · {projetIds.length} sélectionné{projetIds.length > 1 ? 's' : ''} sur{' '}
+          {lignes.length}
         </label>
         <div className="flex flex-wrap items-end gap-2">
           <label className="grid gap-1 text-sm font-semibold">
@@ -99,15 +113,15 @@ export function SelectionBrouillons({
           <Button disabled={envoi || !projetIds.length} onClick={() => void lancer('publier')}>
             Publier la sélection
           </Button>
-        </div>
-        {message ? (
-          <p
-            role={message.ok ? 'status' : 'alert'}
-            className={`m-0 text-sm ${message.ok ? 'text-succes' : 'text-danger'}`}
+          <Button
+            variant="danger"
+            disabled={envoi || !projetIds.length}
+            onClick={() => void lancer('supprimer')}
           >
-            {message.texte}
-          </p>
-        ) : null}
+            Supprimer la sélection
+          </Button>
+        </div>
+        {retour}
       </div>
       <ul aria-label="Projets" className="m-0 grid list-none gap-2 p-0">
         {lignes.map((x) => (

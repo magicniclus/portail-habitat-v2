@@ -222,7 +222,23 @@ test('PRJ-10 : import de lignes collées, date groupée puis publication', async
   );
   page.once('dialog', (d) => void d.accept());
   await page.getByRole('button', { name: 'Publier la sélection' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'publié(s)' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Publiés' })).toBeVisible();
+  // L'autre brouillon importé : sélectionné puis supprimé.
+  const autre = (
+    await db.doc(chemins.projet('_')).parent.where('codePostal', '==', '06700').get()
+  ).docs
+    .filter((d) => d.get('statut') === 'brouillon')
+    .sort((x, y) => (y.get('numero') as number) - (x.get('numero') as number))[0]!;
+  await page.goto('/admin/projets?f=brouillon');
+  await page
+    .locator('label', { hasText: /Tout sélectionner/ })
+    .locator('input')
+    .uncheck();
+  await page.getByLabel(`Sélectionner le projet n°${autre.get('numero') as number}`).check();
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Supprimer la sélection' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Supprimés' })).toContainText('1 projet');
+  expect((await autre.ref.get()).exists).toBe(false);
   const publie = (await db.doc(chemins.projet(cree.id)).get()).data()!;
   expect(publie.statut).toBe('ouvert');
   expect(publie.publieLe.toDate().toISOString().slice(0, 10)).toBe(hier);

@@ -100,6 +100,9 @@ const selection = z.array(id).min(1, 'Sélectionnez au moins un projet').max(100
 /** Date de publication de plusieurs brouillons d'un coup. */
 export const entreeDateProjets = z.strictObject({ projetIds: selection, date: jour });
 
+/** Suppression de plusieurs brouillons d'un coup (jamais un projet publié). */
+export const entreeSupprimerProjets = z.strictObject({ projetIds: selection });
+
 /** Publication de plusieurs brouillons d'un coup. */
 export const entreePublierProjets = z.strictObject({ projetIds: selection });
 
