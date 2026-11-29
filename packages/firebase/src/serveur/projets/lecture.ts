@@ -1,6 +1,6 @@
 import type { ProjetLu } from '@ph/core/projets';
 import { Timestamp, type DocumentSnapshot, type Firestore } from 'firebase-admin/firestore';
-import { collections } from '../../chemins';
+import { chemins, collections } from '../../chemins';
 
 /**
  * Lectures des projets à chiffrer (D95). La page publique passe par le serveur : les règles ne
@@ -68,4 +68,10 @@ export async function lireProjetPublie(db: Firestore, numero: number): Promise<P
 export async function lireProjetsEquipe(db: Firestore): Promise<ProjetDoc[]> {
   const r = await db.collection(collections.projets).orderBy('numero', 'desc').limit(300).get();
   return r.docs.map(versProjet);
+}
+
+/** Nombre de réalisations (photos de chantiers) d'une entreprise : conseils de fiche (D95). */
+export async function compterRealisations(db: Firestore, artisanId: string): Promise<number> {
+  const r = await db.collection(chemins.realisations(artisanId)).count().get();
+  return r.data().count;
 }

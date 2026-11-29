@@ -9,6 +9,7 @@ export const PAGES_PRO = [
   'site',
   'devis',
   'appelsOffres',
+  'projets',
   'avis',
   'statistiques',
   'dessin',
@@ -47,6 +48,8 @@ const SECTIONS: { titre: string; liens: { cle: PagePro; libelle: string; visible
     {
       titre: 'Gestion',
       liens: [
+        // Projets à chiffrer (D95) : affiché seulement quand le flag `projetsGratuits` est actif.
+        { cle: 'projets', libelle: 'Projets à chiffrer', visible: droit('demandes.repondre') },
         { cle: 'appelsOffres', libelle: "Appels d'offres", visible: droit('demandes.repondre') },
         { cle: 'avis', libelle: 'Mes avis', visible: pas('comptable') },
         { cle: 'site', libelle: 'Mon site internet', visible: droit('site.gerer') },
@@ -73,13 +76,14 @@ export function menuPro(
   membre: Membre | null | undefined,
   badges: Partial<Record<PagePro, number>> = {},
   alertes: Partial<Record<PagePro, string>> = {},
-  options: { dessin?: boolean } = {},
+  options: { dessin?: boolean; projets?: boolean } = {},
 ): { titre: string; liens: LienPro[] }[] {
   const actif = membre?.statut === 'actif' ? membre : null;
   return SECTIONS.map((s) => ({
     titre: s.titre,
     liens: s.liens
       .filter((l) => l.cle !== 'dessin' || options.dessin === true)
+      .filter((l) => l.cle !== 'projets' || options.projets === true)
       .filter((l) => (l.visible ? actif !== null && l.visible(actif) : true))
       .map((l) => ({
         cle: l.cle,

@@ -75,3 +75,17 @@ export const entreeSignatureProposition = z.strictObject({
   etape: z.enum(['signee', 'premier_versement', 'commission_versee']),
   montantSigneHtEuros: euros.optional(),
 });
+
+/** PDF déposé : 10 Mo au plus, vérifié par sa signature (« %PDF »), jamais par son seul nom. */
+export const TAILLE_MAX_PROPOSITION = 10 * 1024 * 1024;
+export const entreeDepotProposition = entreeProposerFichier.extend({
+  contenu: z
+    .instanceof(Uint8Array)
+    .refine((c) => c.byteLength > 0 && c.byteLength <= TAILLE_MAX_PROPOSITION, {
+      message: 'Le fichier doit faire 10 Mo au plus.',
+    })
+    .refine((c) => c[0] === 0x25 && c[1] === 0x50 && c[2] === 0x44 && c[3] === 0x46, {
+      message: 'Déposez votre devis au format PDF.',
+    }),
+  nom: z.string().trim().min(1).max(200),
+});

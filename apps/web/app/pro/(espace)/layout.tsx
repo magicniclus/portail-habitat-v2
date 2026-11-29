@@ -23,6 +23,7 @@ export default async function LayoutEspacePro({ children }: { children: ReactNod
       // Pastille incitative tant que la fiche n'est pas en ligne (logo, description, bannière).
       menu={menuPro(membre, {}, active && !active.artisan.enLigne ? { fiche: 'À compléter' } : {}, {
         dessin: await flagActif('dessin'),
+        projets: await flagActif('projetsGratuits'),
       })}
       ongletsCompte={ongletsCompte(membre)}
       entreprises={s.espace.entreprises}

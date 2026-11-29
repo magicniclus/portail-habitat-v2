@@ -7,6 +7,7 @@ import { etatInitial } from '@/features/devis/etat';
 import { routes } from '@/lib/routes';
 import { servicesEspace } from '@/server/espace';
 import { accesDevis, dbDevis, entrepriseFeuille, parametresEditeur } from '@/server/pageDevis';
+import { projetPublie } from '@/server/projets';
 import { maintenant } from '@/server/temps';
 
 export const metadata: Metadata = { title: 'Nouveau devis', robots: { index: false } };
@@ -18,7 +19,7 @@ export const metadata: Metadata = { title: 'Nouveau devis', robots: { index: fal
 export default async function PageNouveauDevis({
   searchParams,
 }: {
-  searchParams: Promise<{ demande?: string; modele?: string }>;
+  searchParams: Promise<{ demande?: string; modele?: string; projet?: string }>;
 }) {
   const acces = await accesDevis(routes.proDevisNouveau);
   if (!acces.gerer) redirect(routes.proDevis);
@@ -38,6 +39,9 @@ export default async function PageNouveauDevis({
       : null,
   ]);
   const modele = q.modele ? biblio.modeles.find((m) => m.id === q.modele) : undefined;
+  // Projet à chiffrer (D95) : le client n'est pas connu avant d'être retenu ; nom provisoire.
+  const projet =
+    q.projet && /^\d{4,7}$/.test(q.projet) ? await projetPublie(Number(q.projet)) : null;
   const entreprise = await entrepriseFeuille(acces.artisanId, p);
   return (
     <main>
@@ -50,11 +54,32 @@ export default async function PageNouveauDevis({
               {demande.precisions ||
                 'Client repris de la demande. Complétez son adresse avant l’envoi.'}
             </Banner>
+          ) : projet ? (
+            <Banner
+              tone="info"
+              titre={`Devis pour le projet n°${projet.vue.numero} : ${projet.vue.titre}`}
+            >
+              Le client vous sera présenté s’il retient votre proposition : son nom est provisoire.
+              Une fois le devis prêt, envoyez-le depuis la page du projet.
+            </Banner>
           ) : null
         }
         initial={etatInitial({
           ...(demande ? { demande } : {}),
           ...(modele ? { modele } : {}),
+          ...(projet
+            ? {
+                projet: {
+                  client: {
+                    nom: `Client du projet n°${projet.vue.numero}`,
+                    email: '',
+                    tel: '',
+                    adresse: projet.vue.lieu,
+                  },
+                  objet: projet.vue.titre.slice(0, 200),
+                },
+              }
+            : {}),
           acompteDefautPct: p.acompteDefautPct,
           validiteJours: p.validiteDevisJours,
           tvaDefaut: p.tvaDefaut,

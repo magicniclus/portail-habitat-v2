@@ -10,7 +10,11 @@ import {
   numeroSuivant,
   vuePubliqueProjet,
 } from './index';
-import { entreeProposerFichier, entreeSaisieProjet } from '../schemas/entreesProjets';
+import {
+  entreeDepotProposition,
+  entreeProposerFichier,
+  entreeSaisieProjet,
+} from '../schemas/entreesProjets';
 import { projet, propositionProjet } from '../schemas/projets';
 
 /** Espaces insécables des montants (Intl) : comparés comme des espaces simples. */
@@ -273,5 +277,22 @@ describe('textes de la landing des projets', () => {
     expect(LANDING_PROJETS.rendezVous).toMatch(/pas définitif/);
     expect(tout.toLowerCase()).not.toMatch(/\blead/);
     expect(LANDING_PROJETS.etapes).toHaveLength(4);
+  });
+});
+
+describe('dépôt d’un devis PDF', () => {
+  it('accepte un PDF, refuse une image ou un fichier vide', () => {
+    const pdf = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31]);
+    const base = { numero: 1750, montantHtEuros: 9800, nom: 'devis.pdf' };
+    expect(entreeDepotProposition.safeParse({ ...base, contenu: pdf }).success).toBe(true);
+    expect(
+      entreeDepotProposition.safeParse({
+        ...base,
+        contenu: new Uint8Array([0xff, 0xd8, 0xff, 0xe0]),
+      }).success,
+    ).toBe(false);
+    expect(entreeDepotProposition.safeParse({ ...base, contenu: new Uint8Array() }).success).toBe(
+      false,
+    );
   });
 });

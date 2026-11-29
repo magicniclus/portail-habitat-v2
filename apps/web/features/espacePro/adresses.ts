@@ -10,6 +10,7 @@ export const ADRESSES_PRO: Record<PagePro, Route> = {
   site: routes.proSite,
   devis: routes.proDevis,
   appelsOffres: routes.proAppelsOffres,
+  projets: routes.proProjets,
   avis: routes.proAvis,
   statistiques: routes.proStatistiques,
   dessin: routes.proPlans,

@@ -164,6 +164,8 @@ export function etatInitial(o: {
   demande?: DevisDepuisDemande;
   /** « Utiliser ce modèle » : lignes et titre repris. */
   modele?: ModeleDevisResume;
+  /** Projet à chiffrer (D95) : client provisoire et objet repris, sans demande liée. */
+  projet?: Pick<DevisDepuisDemande, 'client' | 'objet'>;
   acompteDefautPct: number;
   validiteJours: number;
   tvaDefaut: TauxTva;
@@ -196,12 +198,13 @@ export function etatInitial(o: {
       ...optionsDe(d),
     };
   const m = o.demande;
+  const depart = m ?? o.projet;
   return {
-    client: m ? { ...m.client } : { nom: '', email: '', tel: '', adresse: '' },
+    client: depart ? { ...depart.client } : { nom: '', email: '', tel: '', adresse: '' },
     typeClient: 'particulier',
     sirenClient: '',
     horsEtablissement: false,
-    objet: m?.objet ?? o.modele?.titre ?? '',
+    objet: depart?.objet ?? o.modele?.titre ?? '',
     descriptionHtml: '',
     ...(m ? { demandeId: m.demandeId } : {}),
     ...(o.modele ? { modeleId: o.modele.id } : {}),

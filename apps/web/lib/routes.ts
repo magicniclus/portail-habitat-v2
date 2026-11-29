@@ -111,6 +111,8 @@ export const routes = {
   proTableauDeBord: r('/pro/tableau-de-bord'),
   proDemandes: r('/pro/demandes'),
   proAppelsOffres: r('/pro/appels-d-offres'),
+  /** Projets à chiffrer (D95), dans l'espace : liste et proposition. */
+  proProjets: r('/pro/projets-a-chiffrer'),
   proAide: r('/pro/aide'),
   diagnostic: r('/diagnostic-immobilier'),
   diagnosticEstimation: r('/diagnostic-immobilier/estimation'),
