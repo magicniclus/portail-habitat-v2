@@ -1,0 +1,208 @@
+import { DELAI_SANS_REPONSE_MS } from '@ph/core/projets';
+import type { EntreeSaisieProjet } from '@ph/core/schemas';
+import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { appAdmin, PROJET_EMULATEUR } from '../src/admin';
+import { chemins, collections } from '../src/chemins';
+import {
+  changerStatutProjet,
+  deciderProposition,
+  enregistrerProjet,
+  enregistrerProposition,
+  entreprisesPourProjet,
+  lireClientPourArtisanRetenu,
+  lireProjetEquipe,
+  lireProjetPublie,
+  lireProjetsPublies,
+  lirePropositionsArtisan,
+  prevenirPropositionsSansReponse,
+  suivreSignature,
+} from '../src/serveur/projets';
+
+let db: Firestore;
+let t = Date.UTC(2026, 10, 29, 10);
+const s = () => ({ db, horloge: () => t });
+const LYON = { latitude: 45.76, longitude: 4.85 };
+
+const saisie = (titre = 'Rénovation d’une salle de bains'): EntreeSaisieProjet => ({
+  origine: 'plan',
+  titre,
+  description: 'Douche à l’italienne, meuble double vasque, faïence toute hauteur.',
+  metier: 'plombier',
+  metiersSecondaires: [],
+  pointsCles: ['Logement occupé'],
+  ville: 'Lyon',
+  codePostal: '69003',
+  budgetMinEuros: 8000,
+  budgetMaxEuros: 12000,
+  delai: 'de_1_a_3_mois',
+  client: { nom: 'Mme Durand', telephone: '06 12 34 56 78', email: 'durand@exemple.fr' },
+});
+
+async function entreprise(id: string, metiers = ['plombier']) {
+  await db.doc(chemins.artisan(id)).set({
+    nomCommercial: `Entreprise ${id}`,
+    metiers,
+    statut: 'actif',
+    proprietaireUid: `u-${id}`,
+    description: 'x'.repeat(400),
+    logoUrl: 'https://exemple.fr/logo.png',
+    noteMoyenne: 4.6,
+    nbAvis: 8,
+    zoneIntervention: { centre: LYON, rayonKm: 30 },
+  });
+}
+
+const proposer = (artisanId: string, numero: number, montant = 980_000) =>
+  enregistrerProposition(s(), {
+    artisanId,
+    numero,
+    mode: 'fichier',
+    fichier: {
+      storagePath: `projets/x/propositions/${artisanId}/devis.pdf`,
+      nom: 'devis.pdf',
+      taille: 10,
+    },
+    montantHtCentimes: montant,
+    message: 'Disponible en janvier.',
+  });
+
+beforeAll(() => {
+  db = getFirestore(appAdmin());
+});
+
+beforeEach(async () => {
+  await fetch(
+    `http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJET_EMULATEUR}/databases/(default)/documents`,
+    { method: 'DELETE' },
+  );
+  t = Date.UTC(2026, 10, 29, 10);
+});
+
+describe('projets à chiffrer (D95)', () => {
+  it('numéros 1750 puis 1751 ; brouillon invisible ; aucune donnée du client dans le projet', async () => {
+    const a = await enregistrerProjet(s(), { acteurUid: 'admin', saisie: saisie(), centre: LYON });
+    const b = await enregistrerProjet(s(), {
+      acteurUid: 'admin',
+      saisie: saisie('Peinture'),
+      centre: LYON,
+    });
+    expect([a.numero, b.numero]).toEqual([1750, 1751]);
+    expect(await lireProjetPublie(db, 1750)).toBeNull();
+    const doc = (await db.doc(chemins.projet(a.id)).get()).data()!;
+    expect(JSON.stringify(doc)).not.toMatch(/Durand|06 12|exemple\.fr/);
+    const client = (await db.doc(chemins.clientProjet(a.id)).get()).data()!;
+    expect(client).toMatchObject({ nom: 'Mme Durand', telephone: '+33612345678' });
+    const audit = await db.collection(collections.auditLog).get();
+    expect(audit.docs.map((d) => d.get('action'))).toContain('adminCreerProjet');
+  });
+
+  it('publication, propositions, tri, décisions, client donné au seul retenu, commission', async () => {
+    const { id } = await enregistrerProjet(s(), {
+      acteurUid: 'admin',
+      saisie: saisie(),
+      centre: LYON,
+    });
+    const pub = await changerStatutProjet(s(), {
+      acteurUid: 'admin',
+      projetId: id,
+      statut: 'ouvert',
+    });
+    expect(pub.premierePublication).toBe(true);
+    expect((await lireProjetsPublies(db)).map((p) => p.numero)).toEqual([1750]);
+    await entreprise('a1');
+    await entreprise('a2', ['couvreur']);
+    expect(
+      (await entreprisesPourProjet(db, (await lireProjetPublie(db, 1750))!)).map(
+        (e) => e.artisanId,
+      ),
+    ).toEqual(['a1']);
+
+    const r1 = await proposer('a1', 1750);
+    expect(r1.nouvelle).toBe(true);
+    await proposer('a2', 1750, 1_100_000);
+    // Remplacée tant qu'elle n'est pas présentée : le compteur ne bouge pas.
+    expect((await proposer('a1', 1750, 950_000)).nouvelle).toBe(false);
+    const fiche = (await lireProjetEquipe(db, id))!;
+    expect(fiche.projet.nbPropositions).toBe(2);
+    expect(fiche.propositions.map((p) => p.artisanId)).toEqual(['a1', 'a2']);
+    expect(fiche.propositions[0]!.correspondance).toBeGreaterThan(
+      fiche.propositions[1]!.correspondance,
+    );
+
+    await deciderProposition(s(), {
+      acteurUid: 'admin',
+      projetId: id,
+      artisanId: 'a1',
+      decision: 'transmise',
+    });
+    await expect(proposer('a1', 1750)).rejects.toThrow(/déjà été présentée/);
+    expect(await lireClientPourArtisanRetenu(db, id, 'a1')).toBeNull();
+    await deciderProposition(s(), {
+      acteurUid: 'admin',
+      projetId: id,
+      artisanId: 'a1',
+      decision: 'retenue',
+    });
+    expect(await lireClientPourArtisanRetenu(db, id, 'a1')).toMatchObject({ nom: 'Mme Durand' });
+    expect(await lireClientPourArtisanRetenu(db, id, 'a2')).toBeNull();
+
+    await suivreSignature(s(), {
+      acteurUid: 'admin',
+      projetId: id,
+      artisanId: 'a1',
+      etape: 'signee',
+      montantSigneHtEuros: 10_000,
+    });
+    let sig = (await db.doc(chemins.proposition(id, 'a1')).get()).get('signature');
+    expect(sig).toMatchObject({
+      montantSigneHtCentimes: 1_000_000,
+      commissionCentimes: 50_000,
+      commissionStatut: 'a_venir',
+    });
+    await suivreSignature(s(), {
+      acteurUid: 'admin',
+      projetId: id,
+      artisanId: 'a1',
+      etape: 'premier_versement',
+    });
+    await suivreSignature(s(), {
+      acteurUid: 'admin',
+      projetId: id,
+      artisanId: 'a1',
+      etape: 'commission_versee',
+    });
+    sig = (await db.doc(chemins.proposition(id, 'a1')).get()).get('signature');
+    expect(sig.commissionStatut).toBe('versee');
+
+    await changerStatutProjet(s(), { acteurUid: 'admin', projetId: id, statut: 'cloture' });
+    await expect(proposer('a2', 1750)).rejects.toThrow(/clôturé/);
+    expect((await lirePropositionsArtisan(db, 'a1'))[0]).toMatchObject({
+      numero: 1750,
+      statut: 'retenue',
+    });
+  });
+
+  it('sans réponse à J+7 : prévenu une seule fois', async () => {
+    const { id } = await enregistrerProjet(s(), {
+      acteurUid: 'admin',
+      saisie: saisie(),
+      centre: LYON,
+    });
+    await changerStatutProjet(s(), { acteurUid: 'admin', projetId: id, statut: 'ouvert' });
+    await entreprise('a1');
+    await proposer('a1', 1750);
+    const envois: unknown[] = [];
+    const notifier = async (n: unknown) => {
+      envois.push(n);
+    };
+    expect(await prevenirPropositionsSansReponse({ ...s(), notifier })).toEqual({ prevenues: 0 });
+    t += DELAI_SANS_REPONSE_MS + 1000;
+    expect(await prevenirPropositionsSansReponse({ ...s(), notifier })).toEqual({ prevenues: 1 });
+    expect(await prevenirPropositionsSansReponse({ ...s(), notifier })).toEqual({ prevenues: 0 });
+    expect(envois[0]).toMatchObject({
+      modele: 'projet-sans-reponse',
+      destinataire: { uid: 'u-a1' },
+    });
+  });
+});

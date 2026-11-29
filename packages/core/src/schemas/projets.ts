@@ -119,6 +119,8 @@ export const propositionProjet = z
         commissionVerseeLe: horodatage.optional(),
       })
       .optional(),
+    /** Email « candidature non retenue » envoyé à J+7 (une seule fois). */
+    sansReponsePrevenuLe: horodatage.optional(),
     updatedAt: horodatage.optional(),
   })
   .refine((p) => (p.mode === 'devis' ? Boolean(p.devisId) : Boolean(p.fichier)), {
