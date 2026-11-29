@@ -112,7 +112,7 @@ const importer = actionAdmin(
         centre: c.centre,
         datePrevueMs,
         saisie: {
-          origine: e.origine,
+          origine: 'equipe',
           titre: l.titre,
           description: descriptionImport(l, c.ville),
           metier: l.metier,

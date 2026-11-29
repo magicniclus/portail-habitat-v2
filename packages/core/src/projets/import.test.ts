@@ -36,11 +36,11 @@ describe('import de projets collés depuis un tableur', () => {
       travaux: ['renovation-ampleur', 'pac'],
       metier: 'renovation',
       metiersSecondaires: ['chauffagiste'],
-      titre: 'Rénovation d’ampleur · maison de 70 m²',
+      titre: 'Rénovation globale · maison de 70 m²',
     });
     const d = descriptionImport(l!, 'Mer');
     expect(d).toBe(
-      'Maison de 70 m² à Mer. Chauffage actuel : électrique. Travaux souhaités : rénovation d’ampleur, pompe à chaleur. Une visite sur place est prévue pour affiner le chiffrage.',
+      'Maison de 70 m² à Mer. Chauffage actuel : électrique. Travaux souhaités : rénovation globale, pompe à chaleur. Une visite sur place est prévue pour affiner le chiffrage.',
     );
     expect(d).not.toMatch(/Dupont|exemple|06 12/);
     expect(pointsClesImport(l!)).toEqual(['Client propriétaire', 'Chauffage actuel : électrique']);

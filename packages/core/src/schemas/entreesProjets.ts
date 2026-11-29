@@ -54,7 +54,6 @@ const jour = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date invalide');
 /** Import de lignes collées depuis un tableur : brouillons créés le jour choisi. */
 export const entreeImportProjets = z.strictObject({
   texte: z.string().min(1, 'Collez au moins une ligne').max(100_000),
-  origine: z.enum(ORIGINES_PROJET),
   date: jour,
 });
 

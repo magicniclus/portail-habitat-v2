@@ -8,8 +8,8 @@
 
 export const TRAVAUX_IMPORT = {
   'renovation-ampleur': {
-    libelle: 'rénovation d’ampleur',
-    titre: 'Rénovation d’ampleur',
+    libelle: 'rénovation globale',
+    titre: 'Rénovation globale',
     metier: 'renovation',
   },
   pac: {
@@ -18,8 +18,8 @@ export const TRAVAUX_IMPORT = {
     metier: 'chauffagiste',
   },
   chauffage: {
-    libelle: 'changement du chauffage',
-    titre: 'Changement du chauffage',
+    libelle: 'chauffage',
+    titre: 'Chauffage',
     metier: 'chauffagiste',
   },
   isolation: { libelle: 'isolation', titre: 'Isolation', metier: 'isolation' },

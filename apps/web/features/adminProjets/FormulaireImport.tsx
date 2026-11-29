@@ -1,17 +1,11 @@
 'use client';
 
-import { analyserImportProjets } from '@ph/core/projets';
-import { Badge, Button, Field, Select, Textarea } from '@ph/ui';
+import { analyserImportProjets, TRAVAUX_IMPORT } from '@ph/core/projets';
+import { Badge, Button, Field, Textarea } from '@ph/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { importerProjetsAdmin } from './actions';
-
-const ORIGINES = {
-  equipe: 'Saisie de l’équipe',
-  partenaire: 'Artisan partenaire',
-  plan: 'Outil de plans (client)',
-} as const;
 
 /**
  * Import de projets collés depuis un tableur (une ligne par client, colonnes séparées par des
@@ -20,7 +14,6 @@ const ORIGINES = {
 export function FormulaireImport({ aujourdhui }: { aujourdhui: string }) {
   const router = useRouter();
   const [texte, setTexte] = useState('');
-  const [origine, setOrigine] = useState<keyof typeof ORIGINES>('equipe');
   const [date, setDate] = useState(aujourdhui);
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -30,7 +23,7 @@ export function FormulaireImport({ aujourdhui }: { aujourdhui: string }) {
   const importer = async () => {
     setEnvoi(true);
     setErreur(null);
-    const r = await importerProjetsAdmin({ texte, origine, date });
+    const r = await importerProjetsAdmin({ texte, date });
     setEnvoi(false);
     if (!r.ok) return setErreur(r.message);
     const { crees, ignorees } = r.data;
@@ -53,32 +46,18 @@ export function FormulaireImport({ aujourdhui }: { aujourdhui: string }) {
           spellCheck={false}
         />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Origine des projets">
-          <Select
-            value={origine}
-            onChange={(e) => setOrigine(e.target.value as keyof typeof ORIGINES)}
-          >
-            {Object.entries(ORIGINES).map(([k, l]) => (
-              <option key={k} value={k}>
-                {l}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <Field
-          label="Date de publication"
-          aide="Modifiable ensuite pour tous d’un coup, tant qu’ils sont en brouillon."
-        >
-          <input
-            type="date"
-            value={date}
-            max={aujourdhui}
-            onChange={(e) => setDate(e.target.value)}
-            className="min-h-11 rounded-control border border-neutre-400 bg-blanc px-3 text-base"
-          />
-        </Field>
-      </div>
+      <Field
+        label="Date de publication"
+        aide="Modifiable ensuite pour tous d’un coup, tant qu’ils sont en brouillon."
+      >
+        <input
+          type="date"
+          value={date}
+          max={aujourdhui}
+          onChange={(e) => setDate(e.target.value)}
+          className="min-h-11 rounded-control border border-neutre-400 bg-blanc px-3 text-base"
+        />
+      </Field>
       {lignes.length ? (
         <section aria-label="Aperçu" className="grid gap-2">
           <h2 className="m-0 text-lg">
@@ -100,8 +79,10 @@ export function FormulaireImport({ aujourdhui }: { aujourdhui: string }) {
                   </Badge>
                 </span>
                 <span className="text-neutre-700">
-                  {l.nom || '—'} · {l.codePostal || '—'} · {l.metier}
-                  {l.metiersSecondaires.length ? ` + ${l.metiersSecondaires.join(', ')}` : ''}
+                  {l.nom || '—'} · {l.codePostal || '—'} ·{' '}
+                  {l.travaux.length
+                    ? l.travaux.map((x) => TRAVAUX_IMPORT[x].libelle).join(', ')
+                    : 'travaux à préciser'}
                 </span>
                 {l.erreurs.length ? (
                   <span className="text-danger">{l.erreurs.join(' ')}</span>
