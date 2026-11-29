@@ -4,6 +4,7 @@ import {
   descriptionImport,
   jourDePublication,
   pointsClesImport,
+  structurerDescription,
 } from './import';
 
 // Données fictives uniquement (jamais de vraies coordonnées dans le dépôt).
@@ -254,5 +255,20 @@ describe('import : rénovation d’un appartement', () => {
     );
     expect(descriptionImport(m!, 'Saint-Laurent-du-Var').length).toBeLessThanOrEqual(2000);
     expect(m!.metiersSecondaires.length).toBeLessThanOrEqual(10);
+  });
+});
+
+describe('description structurée pour l’affichage', () => {
+  it('lots et postes ; texte libre gardé entier', () => {
+    const [l] = analyserImportProjets(
+      ['Zoé', '', '', '75011', 'maison', '80', 'gaz', '', 'isolation, ventilation'].join('\t'),
+    );
+    const s = structurerDescription(descriptionImport(l!, 'Paris'));
+    expect(s.intro).toBe('Maison de 80 m² à Paris. Chauffage actuel : gaz.');
+    expect(s.lots.map((x) => x.titre)).toEqual(['Isolation', 'Ventilation']);
+    expect(s.lots[0]!.postes[0]).toBe('Isolation des combles (environ 80 m²)');
+    expect(s.conclusion).toMatch(/^Quantités estimées/);
+    const libre = 'Douche à l’italienne.\n- faïence\nMeuble double vasque.';
+    expect(structurerDescription(libre)).toEqual({ intro: libre, lots: [], conclusion: '' });
   });
 });

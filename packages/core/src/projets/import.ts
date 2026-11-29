@@ -339,3 +339,31 @@ export function jourDePublication(jour: string, maintenant: number): number | nu
   if (ms - 9 * 3600 * 1000 > maintenant || ms < maintenant - 366 * JOUR_MS) return null;
   return ms;
 }
+
+export interface DescriptionStructuree {
+  intro: string;
+  lots: { titre: string; postes: string[] }[];
+  conclusion: string;
+}
+
+/**
+ * Description découpée pour l'affichage : les lignes « Lot : » suivies de « - poste » deviennent
+ * des lots ; le texte avant (logement) et après (note de visite) reste en paragraphes. Un texte
+ * libre, sans lot, reste entier dans `intro`.
+ */
+export function structurerDescription(texte: string): DescriptionStructuree {
+  const lots: DescriptionStructuree['lots'] = [];
+  const avant: string[] = [];
+  const apres: string[] = [];
+  for (const brut of texte.split(/\r?\n/)) {
+    const l = brut.trim();
+    const lot = /^(.{2,60}) :$/.exec(l);
+    const poste = /^[-•]\s*(.+)$/.exec(l);
+    if (lot) lots.push({ titre: lot[1]!, postes: [] });
+    else if (poste && lots.length && !apres.length) lots.at(-1)!.postes.push(poste[1]!);
+    else if (l) (lots.length ? apres : avant).push(l);
+  }
+  const valides = lots.filter((x) => x.postes.length);
+  if (!valides.length) return { intro: texte.trim(), lots: [], conclusion: '' };
+  return { intro: avant.join('\n'), lots: valides, conclusion: apres.join('\n') };
+}
