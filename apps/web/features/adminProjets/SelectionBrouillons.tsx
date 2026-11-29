@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@ph/ui';
+import { Badge, Button } from '@ph/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -11,13 +11,19 @@ export interface LigneBrouillon {
   numero: number;
   titre: string;
   lieu: string;
-  /** Date de publication choisie, lisible (« 29/11/2026 »), ou `null`. */
-  date: string | null;
+  statut: 'brouillon' | 'ouvert' | 'cloture';
+  /** Sous le titre : date de publication prévue (brouillon) ou nombre de propositions. */
+  detail: string;
   lien: string;
   courant: boolean;
 }
 
-/** Brouillons : sélection, date de publication pour tous d'un coup, publication groupée. */
+const LIBELLES = { brouillon: 'Brouillon', ouvert: 'Ouvert', cloture: 'Clôturé' } as const;
+
+/**
+ * Liste des projets avec sélection (un, plusieurs ou tous) : date de publication et publication
+ * des brouillons, suppression des brouillons. Rien n'est coché au départ.
+ */
 export function SelectionBrouillons({
   lignes,
   aujourdhui,
@@ -25,7 +31,7 @@ export function SelectionBrouillons({
   lignes: LigneBrouillon[];
   aujourdhui: string;
 }) {
-  const [choisis, setChoisis] = useState<Set<string>>(() => new Set(lignes.map((l) => l.id)));
+  const [choisis, setChoisis] = useState<Set<string>>(() => new Set());
   const [date, setDate] = useState(aujourdhui);
   const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null);
   const [envoi, setEnvoi] = useState(false);
@@ -76,7 +82,7 @@ export function SelectionBrouillons({
     return (
       <div className="grid gap-2">
         {retour}
-        <p className="m-0 text-sm text-neutre-700">Aucun brouillon.</p>
+        <p className="m-0 text-sm text-neutre-700">Aucun projet.</p>
       </div>
     );
   return (
@@ -138,11 +144,16 @@ export function SelectionBrouillons({
               aria-current={x.courant ? 'true' : undefined}
               className="grid flex-1 gap-1 rounded-[12px] border border-trait bg-blanc p-3 text-texte no-underline aria-[current=true]:border-accent-500 aria-[current=true]:bg-accent-100"
             >
-              <strong>
-                n°{x.numero} · {x.titre}
-              </strong>
+              <span className="flex flex-wrap items-start justify-between gap-2">
+                <strong>
+                  n°{x.numero} · {x.titre}
+                </strong>
+                <Badge tone={x.statut === 'ouvert' ? 'succes' : 'neutre'}>
+                  {LIBELLES[x.statut]}
+                </Badge>
+              </span>
               <span className="text-[13px] text-neutre-700">
-                {x.lieu} · {x.date ? `publication le ${x.date}` : 'publication le jour même'}
+                {x.lieu} · {x.detail}
               </span>
             </Link>
           </li>

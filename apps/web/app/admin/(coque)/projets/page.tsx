@@ -82,7 +82,7 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
             {p.sansCommune ? ` Lignes sans commune trouvée (non créées) : ${p.sansCommune}.` : ''}
           </p>
         ) : null}
-        {filtre === 'brouillon' && peutGerer ? (
+        {peutGerer ? (
           <SelectionBrouillons
             aujourdhui={jourIso(maintenant)}
             lignes={lignes.map((x) => ({
@@ -90,7 +90,14 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
               numero: x.numero,
               titre: x.titre,
               lieu: vuePublique(x, maintenant).lieu,
-              date: x.datePrevue ? formatDate(x.datePrevue) : null,
+              statut: x.statut,
+              detail:
+                (x.deposePar ? 'confié · ' : '') +
+                (x.statut === 'brouillon'
+                  ? `publication le ${formatDate(x.datePrevue ?? maintenant)}`
+                  : x.nbPropositions
+                    ? `${x.nbPropositions} proposition${x.nbPropositions > 1 ? 's' : ''}`
+                    : 'aucune proposition'),
               lien: url({ f: filtre, id: x.id }),
               courant: x.id === p.id,
             }))}
