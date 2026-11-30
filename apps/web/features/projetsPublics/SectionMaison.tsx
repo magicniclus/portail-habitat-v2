@@ -70,7 +70,7 @@ export function SectionMaison({ v }: { v: VuePubliqueProjet }) {
           'grid items-center gap-[clamp(24px,4vw,56px)] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]',
         )}
       >
-        <div className="rounded-[24px] border border-trait bg-[linear-gradient(180deg,var(--accent-100)_0%,var(--color-blanc)_70%)] p-[clamp(12px,2vw,24px)]">
+        <div className="overflow-hidden rounded-[24px] border border-trait bg-blanc shadow-md">
           <MaisonTravaux parties={parties} />
         </div>
         <div className="grid content-start gap-5">
