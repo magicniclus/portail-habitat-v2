@@ -2,6 +2,15 @@ import { cn } from '@ph/ui';
 import { anim, trait, type OutilsDessin } from './outilsMaison';
 import { ToitureMaison } from './ToitureMaison';
 
+/** Symbole d'isolant : demi-cercles alternés, à la verticale (mur) ou à l'horizontale (plancher). */
+function bobine(c: number, debut: number, fin: number, vertical: boolean): string {
+  const n = Math.floor((fin - debut) / 12);
+  const pas = Array.from({ length: n }, (_, i) =>
+    vertical ? `a6 6 0 0 ${i % 2} 0 12` : `a6 6 0 0 ${i % 2} 12 0`,
+  ).join(' ');
+  return vertical ? `M${c} ${debut} ${pas}` : `M${debut} ${c} ${pas}`;
+}
+
 /**
  * Gros œuvre et second œuvre de la maison en coupe : soubassement, murs et isolation, planchers et
  * parquet, cloison en placo, mur à peindre, combles et charpente, toiture en tuiles, cheminée.
@@ -78,37 +87,47 @@ export function StructureMaison({ d }: { d: OutilsDessin }) {
           </g>
         </>
       ) : null}
-      {/* Isolation des combles et des murs */}
-      <rect
-        x="266"
-        y="322"
-        width="408"
-        height="10"
-        rx="2"
-        className={zone('isolation', 'fill-neutre-100')}
-      />
-      <rect
-        x="250"
-        y="252"
-        width="16"
-        height="218"
-        className={zone('isolation', 'fill-neutre-200')}
-      />
-      <rect
-        x="674"
-        y="252"
-        width="16"
-        height="218"
-        className={zone('isolation', 'fill-neutre-200')}
-      />
-      <path
-        d="M253 262 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10"
-        className={ligne('isolation')}
-      />
-      <path
-        d="M677 262 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10 l10 10 l-10 10"
-        className={ligne('isolation')}
-      />
+      {/* Murs extérieurs */}
+      <rect x="250" y="252" width="16" height="218" className={cn('fill-neutre-200', trait)} />
+      <rect x="674" y="252" width="16" height="218" className={cn('fill-neutre-200', trait)} />
+      {/* Isolant (laine en boucles) : murs, plancher des combles et rampants, si le projet l'inclut */}
+      {actif('isolation') ? (
+        <g className="fill-none stroke-accent [stroke-width:2] [stroke-linecap:round]">
+          <rect
+            x="250"
+            y="252"
+            width="16"
+            height="218"
+            className="fill-accent-100 stroke-accent [stroke-width:2.5]"
+          />
+          <rect
+            x="674"
+            y="252"
+            width="16"
+            height="218"
+            className="fill-accent-100 stroke-accent [stroke-width:2.5]"
+          />
+          <rect
+            x="266"
+            y="320"
+            width="408"
+            height="12"
+            rx="2"
+            className="fill-accent-100 stroke-accent [stroke-width:2]"
+          />
+          <path d={bobine(258, 258, 466, true)} />
+          <path d={bobine(682, 258, 466, true)} />
+          <path d={bobine(270, 326, 670, false)} />
+          <path
+            d="M268 246 L470 118 L672 246"
+            className="stroke-accent-200 [stroke-width:12] [stroke-linejoin:round]"
+          />
+          <path
+            d="M268 246 L470 118 L672 246"
+            className="stroke-accent [stroke-width:2] [stroke-dasharray:2_8]"
+          />
+        </g>
+      ) : null}
       {/* Plancher des combles */}
       <rect x="266" y="332" width="408" height="8" className={cn('fill-neutre-300', trait)} />
       {/* Cloison en placo */}

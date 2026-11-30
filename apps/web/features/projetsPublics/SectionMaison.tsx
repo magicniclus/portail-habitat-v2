@@ -1,6 +1,8 @@
-import { METIER_DU_LOT, structurerDescription, type VuePubliqueProjet } from '@ph/core/projets';
+import { structurerDescription, type VuePubliqueProjet } from '@ph/core/projets';
 import { cn } from '@ph/ui';
+import { InfoIcon } from '@phosphor-icons/react/ssr';
 import { bande, conteneur, pastille, titre2 } from '@/features/landings/styles';
+import { LotDetaille } from './LotDetaille';
 import { MaisonTravaux, type PartieMaison } from './MaisonTravaux';
 
 /** Lot de la description → partie de la maison. */
@@ -36,64 +38,88 @@ const PAR_METIER: Record<string, PartieMaison> = {
 };
 
 /**
- * « Les travaux sur la maison » : la maison en coupe avec chaque partie concernée en couleur et
- * numérotée comme les lots, et la légende à côté. Rien si le projet ne touche aucune partie connue.
+ * « Le chantier, lot par lot » : la maison en coupe (fixe sur ordinateur) avec chaque partie du
+ * projet en couleur et numérotée, et à côté chaque lot repliable (métier, fourchette HT, surface,
+ * postes), la note de visite et ce qu'il faut savoir. Sans lots : le texte du projet.
  */
 export function SectionMaison({ v }: { v: VuePubliqueProjet }) {
   const d = structurerDescription(v.description);
-  const legende: { n: number; titre: string; detail: string | undefined }[] = [];
   const parties = new Map<PartieMaison, number>();
   if (d.lots.length)
     d.lots.forEach((lot, i) => {
       const p = PAR_LOT.find(([r]) => r.test(lot.titre))?.[1];
       if (p && !parties.has(p)) parties.set(p, i + 1);
-      legende.push({ n: i + 1, titre: lot.titre, detail: lot.prix ?? METIER_DU_LOT[lot.titre] });
     });
   else
-    v.metiersIds.forEach((id, i) => {
+    v.metiersIds.forEach((id) => {
       const p = PAR_METIER[id];
-      if (p && !parties.has(p)) {
-        parties.set(p, parties.size + 1);
-        legende.push({
-          n: parties.size,
-          titre: [v.metier, ...v.metiersSecondaires][i] ?? id,
-          detail: undefined,
-        });
-      }
+      if (p && !parties.has(p)) parties.set(p, parties.size + 1);
     });
-  if (!parties.size) return null;
   return (
-    <section className={cn(bande, 'bg-blanc')}>
+    <section className={cn(bande, 'bg-neutre-50')}>
       <div
         className={cn(
           conteneur,
-          'grid items-center gap-[clamp(24px,4vw,56px)] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]',
+          'grid items-start gap-[clamp(24px,4vw,56px)]',
+          parties.size && 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]',
         )}
       >
-        <div className="overflow-hidden rounded-[24px] border border-trait bg-blanc shadow-md">
-          <MaisonTravaux parties={parties} />
-        </div>
+        {parties.size ? (
+          <div className="overflow-hidden rounded-[24px] border border-trait bg-blanc shadow-md lg:sticky lg:top-24">
+            <MaisonTravaux parties={parties} />
+          </div>
+        ) : null}
         <div className="grid content-start gap-5">
           <div className="grid gap-3">
-            <span className={cn(pastille, 'mb-0 w-fit')}>Projet n°{v.numero}</span>
+            <span className={cn(pastille, 'mb-0 w-fit bg-blanc')}>
+              Projet n°{v.numero} · {v.lieu}
+            </span>
             <h2 className={cn(titre2, 'mb-0')}>
-              Ce qu’il y a <span className="accent-editorial">à faire</span>
+              {d.lots.length ? (
+                <>
+                  Le chantier, <span className="accent-editorial">lot par lot</span>
+                </>
+              ) : (
+                'Le projet'
+              )}
             </h2>
+            {d.intro ? (
+              <p className="m-0 text-[17px] leading-[1.55] whitespace-pre-line text-neutre-800">
+                {d.intro}
+              </p>
+            ) : null}
           </div>
-          <ol className="m-0 grid list-none gap-2 p-0">
-            {legende.map((l) => (
-              <li
-                key={l.n}
-                className="flex items-center gap-3 rounded-[12px] border border-trait bg-blanc px-3 py-2.5"
-              >
-                <span className="flex size-8 flex-none items-center justify-center rounded-full bg-accent text-[14px] font-bold text-blanc">
-                  {l.n}
+          {d.lots.length ? (
+            <div className="grid gap-2.5">
+              {d.lots.map((lot, i) => (
+                <LotDetaille key={lot.titre} n={i + 1} lot={lot} ouvert={i === 0} />
+              ))}
+            </div>
+          ) : null}
+          {d.conclusion ? (
+            <p className="m-0 flex items-start gap-2.5 rounded-[14px] border border-accent-300 bg-blanc p-3.5 text-[15px] leading-[22px] font-semibold">
+              <InfoIcon
+                size={20}
+                weight="bold"
+                aria-hidden="true"
+                className="flex-none text-accent-700"
+              />
+              {d.conclusion}
+            </p>
+          ) : null}
+          {v.pointsCles.length ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-[15px] font-bold">À savoir :</span>
+              {v.pointsCles.map((x) => (
+                <span
+                  key={x}
+                  className="rounded-pill border border-trait bg-blanc px-3 py-1.5 text-[14px] font-semibold"
+                >
+                  {x}
                 </span>
-                <span className="min-w-0 flex-1 font-semibold">{l.titre}</span>
-                {l.detail ? <span className="text-[14px] text-neutre-700">{l.detail}</span> : null}
-              </li>
-            ))}
-          </ol>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

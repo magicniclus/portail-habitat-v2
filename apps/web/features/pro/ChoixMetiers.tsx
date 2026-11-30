@@ -18,6 +18,7 @@ export function ChoixMetiers({
   onPrincipal,
   aCote,
   milieu,
+  sansChantiers = false,
 }: {
   groupes: GroupeMetiers[];
   chantiers: ChantierMetier[];
@@ -28,6 +29,8 @@ export function ChoixMetiers({
   aCote?: ReactNode;
   /** Entre la ligne du métier et celle des chantiers (l'email). */
   milieu?: ReactNode;
+  /** Page d'un projet à chiffrer : tous les chantiers acceptés, sans la ligne pour les modifier. */
+  sansChantiers?: boolean;
 }) {
   const noms = new Map(groupes.flatMap((g) => g.metiers).map((m) => [m.id, m.nom]));
   const [metiers, setMetiers] = useState<string[]>(principalInitial ? [principalInitial] : []);
@@ -78,7 +81,10 @@ export function ChoixMetiers({
       {milieu}
       {/* Chantiers : tous acceptés, repliés ; la ligne garde la même hauteur avant et après le choix
           du métier (le formulaire ne s'allonge pas). Les autres métiers se règlent dans Ma fiche. */}
-      <div className="flex min-h-11 items-center justify-between gap-2 text-[13.5px] whitespace-nowrap">
+      <div
+        hidden={sansChantiers}
+        className="flex min-h-11 items-center justify-between gap-2 text-[13.5px] whitespace-nowrap"
+      >
         <span className="min-w-0 truncate text-neutre-800">
           {principal
             ? nbCoches === nbChantiers

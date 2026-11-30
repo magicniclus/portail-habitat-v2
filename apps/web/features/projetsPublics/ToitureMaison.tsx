@@ -1,9 +1,9 @@
 import { cn } from '@ph/ui';
-import type { OutilsDessin } from './outilsMaison';
+import { anim, type OutilsDessin } from './outilsMaison';
 
 const TUILES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-/** Charpente des combles, toiture en tuiles et gouttières de la maison en coupe. */
+/** Charpente des combles, toiture en tuiles, gouttières et panneaux solaires (si au projet). */
 export function ToitureMaison({ d }: { d: OutilsDessin }) {
   const { actif, plein, ligne } = d;
   return (
@@ -47,6 +47,38 @@ export function ToitureMaison({ d }: { d: OutilsDessin }) {
         rx="3"
         className={plein('couverture', 'fill-neutre-500')}
       />
+      {/* Panneaux solaires sur le versant droit */}
+      {actif('solaire') ? (
+        <g transform="rotate(33.9 470 92)">
+          {[0, 1, 2].map((i) => (
+            <g key={i}>
+              <rect
+                x={530 + i * 64}
+                y="78"
+                width="58"
+                height="12"
+                rx="2"
+                className="fill-nuit stroke-accent [stroke-width:2]"
+              />
+              <line
+                x1={559 + i * 64}
+                y1="78"
+                x2={559 + i * 64}
+                y2="90"
+                className="stroke-accent-300 [stroke-width:1]"
+              />
+            </g>
+          ))}
+          <rect
+            x="530"
+            y="76"
+            width="40"
+            height="16"
+            fill="url(#maison-reflet)"
+            className={anim.reflet}
+          />
+        </g>
+      ) : null}
     </>
   );
 }

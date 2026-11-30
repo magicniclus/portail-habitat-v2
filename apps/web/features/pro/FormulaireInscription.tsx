@@ -152,6 +152,7 @@ export function FormulaireInscription({
           principalInitial={cible?.id}
           erreurPrincipal={erreurs.metierPrincipal}
           onPrincipal={setPrincipal}
+          sansChantiers={projet !== undefined}
           aCote={
             <Field label="Code postal" requis erreur={erreurs.codePostal}>
               <Input

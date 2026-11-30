@@ -7,7 +7,7 @@ const vague = (x: number, y: number) => `M${x} ${y} q 4 -6 0 -12 q -4 -6 0 -12`;
 /**
  * Équipements et mobilier de la maison en coupe : fenêtres, canapé, plan de travail, lit ;
  * tableau électrique, câbles et lampes ; radiateur ; et, seulement s'ils font partie du projet,
- * panneaux solaires, VMC et pompe à chaleur. Chaque animation ne joue que sur une partie du projet.
+ * VMC et pompe à chaleur. Chaque animation ne joue que sur une partie du projet.
  */
 export function EquipementsMaison({ d }: { d: OutilsDessin }) {
   const { actif, zone, plein, ligne, anime } = d;
@@ -28,10 +28,12 @@ export function EquipementsMaison({ d }: { d: OutilsDessin }) {
           actif('electricite') ? 'fill-none stroke-blanc [stroke-width:2]' : cn('fill-none', trait)
         }
       />
-      <path
-        d="M294 356 H420 V342 M420 352 V342 M294 372 H440 V446 M440 446 h10"
-        className={cn(ligne('electricite'), anime('electricite', anim.trace))}
-      />
+      {actif('electricite') ? (
+        <path
+          d="M294 356 H420 V342 M420 352 V342 M294 372 H440 V446 M440 446 h10"
+          className={cn(ligne('electricite'), anime('electricite', anim.trace))}
+        />
+      ) : null}
       {[420, 610].map((x) => (
         <g key={x}>
           <line x1={x} y1="340" x2={x} y2="350" className={trait} />
@@ -49,18 +51,37 @@ export function EquipementsMaison({ d }: { d: OutilsDessin }) {
         rx="2"
         className={zone('electricite', 'fill-blanc')}
       />
-      {/* Chauffage : radiateur sous la fenêtre */}
-      <rect
-        x="300"
-        y="428"
-        width="70"
-        height="24"
-        rx="4"
-        className={zone('chauffage', 'fill-neutre-200')}
+      {/* Chauffage : radiateur à colonnes sur pieds, robinet et tuyau */}
+      <g
+        className={
+          actif('chauffage')
+            ? 'fill-accent-100 stroke-accent [stroke-width:2]'
+            : cn('fill-blanc', trait)
+        }
+      >
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <rect key={i} x={302 + i * 9.5} y="424" width="8" height="30" rx="4" />
+        ))}
+        <rect x="300" y="428" width="70" height="4" rx="2" />
+        <rect x="300" y="446" width="70" height="4" rx="2" />
+        <rect x="304" y="454" width="4" height="4" />
+        <rect x="362" y="454" width="4" height="4" />
+      </g>
+      <path
+        d="M371 448 h6 v10"
+        className={cn(
+          'fill-none [stroke-linecap:round]',
+          actif('chauffage')
+            ? 'stroke-accent-700 [stroke-width:3]'
+            : 'stroke-neutre-400 [stroke-width:2.5]',
+        )}
       />
-      {[312, 324, 336, 348, 360].map((x) => (
-        <line key={x} x1={x} y1="432" x2={x} y2="448" className={ligne('chauffage')} />
-      ))}
+      <circle
+        cx="376"
+        cy="444"
+        r="3.5"
+        className={actif('chauffage') ? 'fill-accent-700' : 'fill-neutre-400'}
+      />
       {actif('chauffage')
         ? [316, 335, 354].map((x, i) => (
             <path
@@ -75,38 +96,6 @@ export function EquipementsMaison({ d }: { d: OutilsDessin }) {
             />
           ))
         : null}
-      {/* Panneaux solaires sur le versant droit */}
-      {actif('solaire') ? (
-        <g transform="rotate(33.9 470 92)">
-          {[0, 1, 2].map((i) => (
-            <g key={i}>
-              <rect
-                x={530 + i * 64}
-                y="78"
-                width="58"
-                height="12"
-                rx="2"
-                className="fill-nuit stroke-accent [stroke-width:2]"
-              />
-              <line
-                x1={559 + i * 64}
-                y1="78"
-                x2={559 + i * 64}
-                y2="90"
-                className="stroke-accent-300 [stroke-width:1]"
-              />
-            </g>
-          ))}
-          <rect
-            x="530"
-            y="76"
-            width="40"
-            height="16"
-            fill="url(#maison-reflet)"
-            className={anim.reflet}
-          />
-        </g>
-      ) : null}
       {/* Ventilation : VMC dans les combles, gaines vers les pièces */}
       {actif('ventilation') ? (
         <>
