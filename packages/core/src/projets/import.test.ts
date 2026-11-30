@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   analyserImportProjets,
+  budgetImport,
   descriptionImport,
   jourDePublication,
   enteteProjet,
@@ -51,50 +52,18 @@ describe('import de projets collés depuis un tableur', () => {
         'Électricité, placo, peinture, sols, couverture, charpente et maçonnerie · maison de 70 m²',
     });
     const d = descriptionImport(l!, 'Mer');
-    expect(d).toBe(
-      [
-        'Maison de 70 m² à Mer. Chauffage actuel : électrique.',
-        '',
-        'Électricité :',
-        '- Remplacement du tableau électrique',
-        '- Réfection complète de l’installation (environ 70 m² habitables)',
-        '- Mise aux normes NF C 15-100, prises et points lumineux pièce par pièce',
-        '',
-        'Placo :',
-        '- Doublage des murs en plaques de plâtre (environ 85 m²)',
-        '- Faux plafonds (environ 40 m²)',
-        '- Reprise ou création de cloisons',
-        '',
-        'Peinture :',
-        '- Préparation des supports (enduit, ponçage)',
-        '- Peinture des murs et plafonds (environ 175 m²)',
-        '',
-        'Sols :',
-        '- Dépose des anciens revêtements',
-        '- Pose d’un revêtement neuf, parquet ou carrelage (environ 65 m²)',
-        '',
-        'Couverture :',
-        '- Révision ou réfection de la couverture (environ 90 m² de toiture)',
-        '- Remplacement des tuiles cassées, faîtage et solins',
-        '- Gouttières et descentes d’eaux pluviales',
-        '',
-        'Charpente :',
-        '- Diagnostic de la charpente et traitement des bois',
-        '- Remplacement des pièces abîmées (chevrons, liteaux) sur environ 90 m²',
-        '',
-        'Maçonnerie :',
-        '- Reprise des fissures et des enduits de façade',
-        '- Ouverture ou modification de murs selon les plans (environ 5 m² de mur)',
-        '- Petits travaux de maçonnerie (seuils, appuis, réservations)',
-        '',
-        'Pompe à chaleur :',
-        '- Installation d’une pompe à chaleur air/eau dimensionnée pour environ 70 m²',
-        '- Dépose du chauffage actuel (électrique)',
-        '- Raccordement aux émetteurs et mise en service',
-        '',
-        'Quantités estimées : une visite sur place est prévue pour affiner le chiffrage.',
-      ].join('\n'),
-    );
+    const lignes = d.split('\n');
+    expect(lignes[0]).toBe('Maison de 70 m² à Mer. Chauffage actuel : électrique.');
+    // Chaque lot : sa fourchette HT tirée de la grille du simulateur, sans « environ ».
+    const n = (t: string) => t.replace(/\s/g, ' ');
+    expect(lignes.map(n)).toContain('Électricité · 2 400 – 4 500 € HT :');
+    expect(lignes.map(n)).toContain('Peinture · 3 400 – 5 500 € HT :');
+    expect(lignes).toContain('- Peinture des murs et plafonds (175 m²)');
+    expect(lignes.map(n)).toContain('Pompe à chaleur · 9 100 – 14 800 € HT :');
+    expect(d).not.toMatch(/environ|estim/i);
+    expect(lignes.at(-1)).toBe('Visite sur place avec le client avant le devis définitif.');
+    // Budget du projet : somme des lots, en centimes.
+    expect(budgetImport(l!)).toEqual({ minCentimes: 3_260_000, maxCentimes: 6_320_000 });
     expect(d).not.toMatch(/Dupont|exemple|06 12/);
     expect(pointsClesImport(l!)).toEqual(['Client propriétaire', 'Chauffage actuel : électrique']);
   });
@@ -114,6 +83,7 @@ describe('import de projets collés depuis un tableur', () => {
       titre: 'Travaux de rénovation · appartement de 42 m²',
     });
     expect(descriptionImport(r[0]!, 'Saint-Laurent-du-Var')).toMatch(/Travaux à préciser/);
+    expect(budgetImport(r[0]!)).toBeNull();
   });
 
   it('erreurs signalées ligne par ligne ; travaux inconnus ignorés', () => {
@@ -187,11 +157,11 @@ describe('import : cas restants', () => {
     expect(a).toMatchObject({ erreurs: [], telephone: '06 12 34 56 78', statut: 'Propriétaire' });
     expect(a!.surfaceM2).toBeUndefined();
     const da = descriptionImport(a!, 'Paris');
-    expect(da).toMatch(/^Maison à Paris\.\n\nPanneaux solaires :\n- Pose de panneaux/);
+    expect(da).toMatch(/^Maison à Paris\.\n\nPanneaux solaires · [^\n]+ HT :\n- Pose de panneaux/);
     // Sans surface ni chauffage : surface type de la maison (100 m²), chauffage non cité.
     const db = descriptionImport(b!, 'Paris');
     expect(db).toContain('(actuel : granulés)');
-    expect(db).toContain('Émetteurs à adapter pour environ 100 m²');
+    expect(db).toContain('Émetteurs à adapter pour 100 m²');
     expect(pointsClesImport(a!)).toEqual(['Client propriétaire']);
     expect(b).toMatchObject({
       chauffage: 'granulés',
@@ -207,7 +177,7 @@ describe('import : postes par lot', () => {
       ['Zoé', '', '', '75011', 'appartement', '', '', '', 'isolation, ventilation, pac'].join('\t'),
     );
     const d = descriptionImport(l!, 'Paris');
-    expect(d).toContain('Isolation des murs par l’intérieur (environ 65 m²)');
+    expect(d).toContain('Isolation des murs par l’intérieur (65 m²)');
     expect(d).not.toContain('combles');
     expect(d).toContain('Installation d’une VMC simple flux hygroréglable');
     expect(d).toContain('- Dépose du chauffage actuel\n');
@@ -215,7 +185,7 @@ describe('import : postes par lot', () => {
       ['Zoé', '', '', '75011', 'maison', '120', '', '', 'isolation, chauffage'].join('\t'),
     );
     const dm = descriptionImport(m!, 'Paris');
-    expect(dm).toContain('Isolation des combles (environ 120 m²)');
+    expect(dm).toContain('Isolation des combles (120 m²)');
     expect(dm).toContain('- Remplacement du système de chauffage\n');
   });
 });
@@ -241,7 +211,7 @@ describe('import : rénovation d’un appartement', () => {
     expect(l!.metiersSecondaires).not.toContain('couvreur');
     const d = descriptionImport(l!, 'Paris');
     expect(d).not.toMatch(/Couverture|Charpente/);
-    expect(d).toContain('Maçonnerie :');
+    expect(d).toMatch(/Maçonnerie · .+ HT :/);
     const [m] = analyserImportProjets(
       [
         'Zoé',
@@ -268,8 +238,9 @@ describe('description structurée pour l’affichage', () => {
     const s = structurerDescription(descriptionImport(l!, 'Paris'));
     expect(s.intro).toBe('Maison de 80 m² à Paris. Chauffage actuel : gaz.');
     expect(s.lots.map((x) => x.titre)).toEqual(['Isolation', 'Ventilation']);
-    expect(s.lots[0]!.postes[0]).toBe('Isolation des combles (environ 80 m²)');
-    expect(s.conclusion).toMatch(/^Quantités estimées/);
+    expect(s.lots[0]!.postes[0]).toBe('Isolation des combles (80 m²)');
+    expect(s.conclusion).toMatch(/^Visite sur place/);
+    expect(s.lots[0]!.prix).toMatch(/ HT$/);
     const libre = 'Douche à l’italienne.\n- faïence\nMeuble double vasque.';
     expect(structurerDescription(libre)).toEqual({ intro: libre, lots: [], conclusion: '' });
   });

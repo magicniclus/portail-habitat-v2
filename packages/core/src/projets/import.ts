@@ -1,3 +1,5 @@
+import { formatFourchette } from '../format';
+
 /**
  * Import de projets collés depuis un tableur (admin, D95) : une ligne par client, colonnes
  * séparées par des tabulations, dans cet ordre :
@@ -164,100 +166,140 @@ export function analyserImportProjets(texte: string): LigneImport[] {
   });
 }
 
-/** Surface retenue pour les estimations : celle saisie, sinon une surface type du logement. */
+/** Surface retenue sans surface saisie : une surface type du logement. */
 const SURFACE_TYPE = { maison: 100, appartement: 60 } as const;
 /** Arrondi à 5 m² près (jamais 0). */
 const m2 = (v: number) => `${Math.max(5, Math.round(v / 5) * 5)} m²`;
 
 type Ctx = { s: number; maison: boolean; chauffage: string };
+type Euros = [number, number];
 
-/** Postes détaillés par lot : quantités estimées depuis la surface, à confirmer à la visite. */
-const POSTES: Record<string, { lot: string; postes: (c: Ctx) => string[] }> = {
+/** q × [min, max] €, additionnés. */
+const fois = (q: number, [a, b]: Euros): Euros => [q * a, q * b];
+const somme = (...p: Euros[]): Euros => p.reduce(([a, b], [c, d]) => [a + c, b + d], [0, 0]);
+
+/**
+ * Postes et fourchette de prix HT de chaque lot. Les prix unitaires viennent de la grille du
+ * simulateur (docs/data/prestations-catalogue.json et prestations-prix-detaillees.json).
+ */
+const POSTES: Record<
+  string,
+  { lot: string; postes: (c: Ctx) => string[]; prix: (c: Ctx) => Euros }
+> = {
   electricite: {
     lot: 'Électricité',
     postes: (c) => [
       'Remplacement du tableau électrique',
-      `Réfection complète de l’installation (environ ${m2(c.s)} habitables)`,
-      'Mise aux normes NF C 15-100, prises et points lumineux pièce par pièce',
+      `Réfection complète de l’installation (${m2(c.s)} habitables)`,
+      'Mise aux normes NF C 15-100, prises et éclairage',
     ],
+    // elec : tableau remplacé, câblage et saignées au m², Consuel.
+    prix: (c) => somme([900, 1500], fois(c.s, [14, 26]), fois(c.s, [6, 12]), [180, 260]),
   },
   placo: {
     lot: 'Placo',
     postes: (c) => [
-      `Doublage des murs en plaques de plâtre (environ ${m2(c.s * 1.2)})`,
-      `Faux plafonds (environ ${m2(c.s * 0.6)})`,
+      `Doublage des murs en plaques de plâtre (${m2(c.s * 1.2)})`,
+      `Faux plafonds (${m2(c.s * 0.6)})`,
       'Reprise ou création de cloisons',
     ],
+    // isolation.placoM2, faux-plafond, cloison (10 m²).
+    prix: (c) =>
+      somme(
+        fois(c.s * 1.2, [35, 60]),
+        fois(c.s * 0.6, [40, 75]),
+        [200, 400],
+        fois(10, [45, 85]),
+        [250, 500],
+      ),
   },
   peinture: {
     lot: 'Peinture',
     postes: (c) => [
       'Préparation des supports (enduit, ponçage)',
-      `Peinture des murs et plafonds (environ ${m2(c.s * 2.5)})`,
+      `Peinture des murs et plafonds (${m2(c.s * 2.5)})`,
     ],
+    // peinture : préparation + murs au m².
+    prix: (c) => somme(fois(c.s * 2.5, [4, 7.5]), fois(c.s * 2.5, [15, 23]), [90, 160]),
   },
   sols: {
     lot: 'Sols',
     postes: (c) => [
       'Dépose des anciens revêtements',
-      `Pose d’un revêtement neuf, parquet ou carrelage (environ ${m2(c.s * 0.9)})`,
+      `Pose d’un revêtement neuf, parquet ou carrelage (${m2(c.s * 0.9)})`,
     ],
+    // parquet.
+    prix: (c) => somme(fois(c.s * 0.9, [25, 55]), [150, 300], [80, 200]),
   },
   pac: {
     lot: 'Pompe à chaleur',
     postes: (c) => [
-      `Installation d’une pompe à chaleur air/eau dimensionnée pour environ ${m2(c.s)}`,
+      `Installation d’une pompe à chaleur air/eau dimensionnée pour ${m2(c.s)}`,
       `Dépose du chauffage actuel${c.chauffage ? ` (${c.chauffage})` : ''}`,
       'Raccordement aux émetteurs et mise en service',
     ],
+    // pac-air-eau.
+    prix: (c) => somme(fois(c.s, [80, 125]), [3500, 6000]),
   },
   chauffage: {
     lot: 'Chauffage',
     postes: (c) => [
       `Remplacement du système de chauffage${c.chauffage ? ` (actuel : ${c.chauffage})` : ''}`,
-      `Émetteurs à adapter pour environ ${m2(c.s)}`,
+      `Émetteurs à adapter pour ${m2(c.s)}`,
       'Thermostat programmable',
     ],
+    // pac-air-eau, basse température (× 0,9).
+    prix: (c) => somme(fois(c.s * 0.9, [80, 125]), [3500, 6000]),
   },
   isolation: {
     lot: 'Isolation',
     postes: (c) =>
       c.maison
         ? [
-            `Isolation des combles (environ ${m2(c.s)})`,
-            `Isolation des murs par l’intérieur (environ ${m2(c.s * 1.1)})`,
+            `Isolation des combles (${m2(c.s)})`,
+            `Isolation des murs par l’intérieur (${m2(c.s * 1.1)})`,
           ]
-        : [`Isolation des murs par l’intérieur (environ ${m2(c.s * 1.1)})`],
+        : [`Isolation des murs par l’intérieur (${m2(c.s * 1.1)})`],
+    // isolation.zoneM2 : combles et murs.
+    prix: (c) => somme(c.maison ? fois(c.s, [25, 45]) : [0, 0], fois(c.s * 1.1, [50, 90])),
   },
   solaire: {
     lot: 'Panneaux solaires',
     postes: () => [
-      'Pose de panneaux photovoltaïques (environ 3 kWc, 15 à 20 m² de toiture)',
+      'Pose de panneaux photovoltaïques (3 kWc, 15 à 20 m² de toiture)',
       'Raccordement et démarches de mise en service',
     ],
+    // panneaux-solaires, 3 kWc.
+    prix: () => somme(fois(3, [1800, 2800]), [1000, 2000]),
   },
   couverture: {
     lot: 'Couverture',
     postes: (c) => [
-      `Révision ou réfection de la couverture (environ ${m2(c.s * 1.3)} de toiture)`,
+      `Révision ou réfection de la couverture (${m2(c.s * 1.3)} de toiture)`,
       'Remplacement des tuiles cassées, faîtage et solins',
       'Gouttières et descentes d’eaux pluviales',
     ],
+    // toiture-reparation et gouttières (25 ml).
+    prix: (c) => somme(fois(c.s * 1.3, [60, 140]), [300, 600], fois(25, [40, 90]), [200, 400]),
   },
   charpente: {
     lot: 'Charpente',
     postes: (c) => [
       'Diagnostic de la charpente et traitement des bois',
-      `Remplacement des pièces abîmées (chevrons, liteaux) sur environ ${m2(c.s * 1.3)}`,
+      `Remplacement des pièces abîmées (chevrons, liteaux) sur ${m2(c.s * 1.3)}`,
     ],
+    // charpente, traitement (× 0,3).
+    prix: (c) => somme(fois(c.s * 1.3 * 0.3, [45, 120]), [800, 1500], [300, 800]),
   },
   maconnerie: {
     lot: 'Maçonnerie',
     postes: (c) => [
       'Reprise des fissures et des enduits de façade',
-      `Ouverture ou modification de murs selon les plans (environ ${m2(c.s * 0.1)} de mur)`,
+      `Ouverture ou modification de murs selon les plans (${m2(c.s * 0.1)} de mur)`,
       'Petits travaux de maçonnerie (seuils, appuis, réservations)',
     ],
+    // maconnerie.
+    prix: (c) => somme(fois(Math.max(5, c.s * 0.1), [90, 180]), [400, 900], [200, 600]),
   },
   ventilation: {
     lot: 'Ventilation',
@@ -265,6 +307,8 @@ const POSTES: Record<string, { lot: string; postes: (c: Ctx) => string[] }> = {
       'Installation d’une VMC simple flux hygroréglable',
       'Bouches d’extraction dans les pièces humides',
     ],
+    // vmc hygro (× 1,2), 3 pièces humides.
+    prix: () => somme(fois(3 * 1.2, [150, 320]), [450, 900]),
   },
 };
 const LOTS: Record<Travaux, string[]> = {
@@ -284,16 +328,14 @@ const LOTS: Record<Travaux, string[]> = {
   ventilation: ['ventilation'],
 };
 
-/**
- * Description publique (sans aucune donnée du client), une fois la commune connue : le logement,
- * puis chaque lot avec ses postes. Sans surface, une surface type du logement sert d'estimation.
- */
-export function descriptionImport(l: LigneImport, ville: string): string {
+/** Fourchette en centimes, arrondie à la centaine d'euros (bas vers le bas, haut vers le haut). */
+const arrondie = ([a, b]: Euros): [number, number] => [
+  Math.floor(a / 100) * 10_000,
+  Math.ceil(b / 100) * 10_000,
+];
+
+function lotsDe(l: LigneImport) {
   const maison = l.logement !== 'appartement';
-  const bien = capitaliser(
-    `${maison ? 'maison' : 'appartement'}${l.surfaceM2 ? ` de ${l.surfaceM2} m²` : ''}`,
-  );
-  const chauffage = l.chauffage ? ` Chauffage actuel : ${l.chauffage}.` : '';
   const c: Ctx = {
     s: l.surfaceM2 ?? SURFACE_TYPE[maison ? 'maison' : 'appartement'],
     maison,
@@ -302,18 +344,42 @@ export function descriptionImport(l: LigneImport, ville: string): string {
   const lots = [...new Set(l.travaux.flatMap((t) => LOTS[t]))]
     .filter((k) => maison || (k !== 'couverture' && k !== 'charpente'))
     .map((k) => POSTES[k]!);
+  return { c, maison, lots };
+}
+
+/** Budget du projet (somme des lots), en centimes ; `null` sans travaux connus. */
+export function budgetImport(l: LigneImport): { minCentimes: number; maxCentimes: number } | null {
+  const { c, lots } = lotsDe(l);
+  if (!lots.length) return null;
+  const [minCentimes, maxCentimes] = lots
+    .map((x) => arrondie(x.prix(c)))
+    .reduce(([a, b], [x, y]) => [a + x, b + y], [0, 0]);
+  return { minCentimes, maxCentimes };
+}
+
+/**
+ * Description publique (sans aucune donnée du client), une fois la commune connue : le logement,
+ * puis chaque lot avec sa fourchette HT et ses postes.
+ */
+export function descriptionImport(l: LigneImport, ville: string): string {
+  const { c, maison, lots } = lotsDe(l);
+  const bien = capitaliser(
+    `${maison ? 'maison' : 'appartement'}${l.surfaceM2 ? ` de ${l.surfaceM2} m²` : ''}`,
+  );
+  const chauffage = l.chauffage ? ` Chauffage actuel : ${l.chauffage}.` : '';
   const detail = lots.length
     ? lots
-        .map(
-          (x) =>
-            `${x.lot} :\n${x
-              .postes(c)
-              .map((p) => `- ${p}`)
-              .join('\n')}`,
-        )
+        .map((x) => {
+          const [a, b] = arrondie(x.prix(c));
+          const postes = x
+            .postes(c)
+            .map((p) => `- ${p}`)
+            .join('\n');
+          return `${x.lot} · ${formatFourchette(a, b)} HT :\n${postes}`;
+        })
         .join('\n\n')
     : 'Travaux à préciser avec le client.';
-  return `${bien} à ${ville}.${chauffage}\n\n${detail}\n\nQuantités estimées : une visite sur place est prévue pour affiner le chiffrage.`;
+  return `${bien} à ${ville}.${chauffage}\n\n${detail}\n\nVisite sur place avec le client avant le devis définitif.`;
 }
 
 /** Points clés affichés : statut du client et chauffage actuel. */
@@ -342,8 +408,11 @@ export function jourDePublication(jour: string, maintenant: number): number | nu
 
 export interface DescriptionStructuree {
   intro: string;
-  /** `quantite` : la première surface du lot (« 175 m² »), pour l'aperçu du chantier. */
-  lots: { titre: string; postes: string[]; quantite?: string }[];
+  /**
+   * `quantite` : la première surface du lot (« 175 m² ») ; `prix` : sa fourchette HT
+   * (« 3 400 – 6 400 € HT »), pour l'aperçu du chantier.
+   */
+  lots: { titre: string; postes: string[]; quantite?: string; prix?: string }[];
   conclusion: string;
 }
 
@@ -358,10 +427,12 @@ export function structurerDescription(texte: string): DescriptionStructuree {
   const apres: string[] = [];
   for (const brut of texte.split(/\r?\n/)) {
     const l = brut.trim();
-    const lot = /^(.{2,60}) :$/.exec(l);
+    const lot = /^(.{2,80}) :$/.exec(l);
     const poste = /^[-•]\s*(.+)$/.exec(l);
-    if (lot) lots.push({ titre: lot[1]!, postes: [] });
-    else if (poste && lots.length && !apres.length) lots.at(-1)!.postes.push(poste[1]!);
+    if (lot) {
+      const [titre, prix] = lot[1]!.split(' · ');
+      lots.push({ titre: titre!, postes: [], ...(prix ? { prix } : {}) });
+    } else if (poste && lots.length && !apres.length) lots.at(-1)!.postes.push(poste[1]!);
     else if (l) (lots.length ? apres : avant).push(l);
   }
   const valides = lots

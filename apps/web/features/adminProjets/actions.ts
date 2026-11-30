@@ -4,6 +4,7 @@ import { ErreurMetier } from '@ph/core/erreurs';
 import type { Resultat } from '@ph/core/resultat';
 import {
   analyserImportProjets,
+  budgetImport,
   descriptionImport,
   jourDePublication,
   pointsClesImport,
@@ -113,6 +114,7 @@ const importer = actionAdmin(
         ignorees.push(l.ligne);
         continue;
       }
+      const budget = budgetImport(l);
       const r = await enregistrerProjet(svc, {
         acteurUid: ctx.uid!,
         centre: c.centre,
@@ -127,6 +129,13 @@ const importer = actionAdmin(
           ville: c.ville,
           codePostal: l.codePostal,
           delai: 'a_definir',
+          // Fourchette tirée de la grille du simulateur, en euros entiers (saisie de l'équipe).
+          ...(budget
+            ? {
+                budgetMinEuros: budget.minCentimes / 100,
+                budgetMaxEuros: budget.maxCentimes / 100,
+              }
+            : {}),
           ...(l.surfaceM2 ? { surfaceM2: l.surfaceM2 } : {}),
           client: {
             nom: l.nom,

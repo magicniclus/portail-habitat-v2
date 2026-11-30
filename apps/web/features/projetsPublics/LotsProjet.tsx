@@ -89,12 +89,18 @@ export function LotsProjet({ v }: { v: VuePubliqueProjet }) {
                       </p>
                     ) : null}
                   </div>
-                  {lot.quantite ? (
-                    <p className="m-0 flex items-baseline gap-2 border-y border-trait py-3">
-                      <span className="text-[30px] leading-none font-bold tracking-[-0.02em]">
-                        {lot.quantite}
-                      </span>
-                      <span className="text-[13px] text-neutre-700">environ</span>
+                  {lot.prix || lot.quantite ? (
+                    <p className="m-0 grid gap-1 border-y border-trait py-3">
+                      {lot.prix ? (
+                        <span className="text-[24px] leading-[1.1] font-bold tracking-[-0.02em]">
+                          {lot.prix}
+                        </span>
+                      ) : null}
+                      {lot.quantite ? (
+                        <span className="text-[14px] font-semibold text-neutre-700">
+                          {lot.quantite}
+                        </span>
+                      ) : null}
                     </p>
                   ) : null}
                   <ul className="m-0 grid list-none gap-2 p-0">
