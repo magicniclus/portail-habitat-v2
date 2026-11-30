@@ -68,7 +68,10 @@ export function CatalogueProjets({
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside aria-label="Filtres" className="grid gap-5 lg:sticky lg:top-24">
+      <aside
+        aria-label="Filtres"
+        className="grid gap-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-2"
+      >
         <div className="grid gap-1 max-lg:hidden">
           <p className="m-0 mb-1 text-[13px] font-bold tracking-wide text-neutre-700 uppercase">
             Type de travaux
