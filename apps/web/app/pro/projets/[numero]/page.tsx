@@ -8,14 +8,14 @@ import { AppelFinal } from '@/features/landings/AppelFinal';
 import { FormulaireInscription } from '@/features/pro/FormulaireInscription';
 import { chantiersParMetier, groupesMetiers } from '@/features/pro/metiers';
 import { piedPro } from '@/features/pro/navigation';
-import { AvantagesProjet } from '@/features/projetsPublics/AvantagesProjet';
 import { HeroProjet } from '@/features/projetsPublics/HeroProjet';
 import { LotsProjet } from '@/features/projetsPublics/LotsProjet';
-import { CommissionProjets, EtapesProjets } from '@/features/projetsPublics/SectionsProjets';
+import { ParcoursProjet } from '@/features/projetsPublics/ParcoursProjet';
+import { ProjetsProches } from '@/features/projetsPublics/ProjetsProches';
 import { PiedPublic } from '@/features/vitrine/PiedPublic';
 import { styleSerifTitres } from '@/features/vitrine/serifTitres';
 import { flagActif } from '@/server/flags';
-import { projetPublie } from '@/server/projets';
+import { projetPublie, projetsPublies } from '@/server/projets';
 
 // Rendue à chaque visite : le flag du canal et les projets publiés (statut, nombre de
 // propositions) sont toujours à jour ; une page en cache garderait un 404 après l'ouverture.
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const v = p.vue;
   return {
     title: { absolute: `Projet n°${v.numero} : ${v.metier} à ${v.lieu} · Portail Travaux Pro` },
-    description: `${v.titre}. Budget : ${v.budget}. ${v.delai}. Proposez votre devis gratuitement : 5 % seulement si le client signe.`,
+    description: `${v.titre}. Budget : ${v.budget}. ${v.delai}. Soumettez votre devis au client gratuitement : 5 % seulement s’il signe.`,
     alternates: { canonical: v.lien },
     // Un projet clôturé reste visible (référence) mais sort des moteurs de recherche.
     robots: { index: v.ouvert, follow: true },
@@ -45,24 +45,26 @@ export default async function PageProjet({ params }: { params: Params }) {
   const p = await lire((await params).numero);
   if (!p) notFound();
   const v = p.vue;
+  const autres = (await projetsPublies().catch(() => ({ vues: [] as (typeof v)[] }))).vues;
   const formulaire = v.ouvert ? (
     <>
       <FormulaireInscription
         groupes={groupesMetiers()}
         chantiers={chantiersParMetier()}
         demandesMois={null}
-        titre={`Proposer mon devis pour le projet n°${v.numero}`}
-        cta="Continuer : 3 minutes pour proposer"
+        titre={`Soumettez votre devis au client · projet n°${v.numero}`}
+        cta="Soumettre mon devis au client"
+        rassurance="Gratuit · 3 minutes · 5 % seulement si le client signe"
         source="projets"
         projet={v.numero}
       />
-      <p className="m-0 text-center text-sm text-neutre-800">
+      <p className="m-0 text-center text-sm text-blanc/80">
         Déjà inscrit ?{' '}
         <Link
           href={`/pro/projets-a-chiffrer/${v.numero}` as Route}
-          className="font-semibold text-accent-700"
+          className="font-semibold text-blanc underline"
         >
-          Proposer depuis mon espace
+          Soumettre depuis mon espace
         </Link>
       </p>
     </>
@@ -84,21 +86,20 @@ export default async function PageProjet({ params }: { params: Params }) {
       <main style={styleSerifTitres}>
         <HeroProjet v={v} formulaire={formulaire} />
         <LotsProjet v={v} />
-        <AvantagesProjet />
-        <EtapesProjets />
-        <CommissionProjets />
+        <ParcoursProjet v={v} />
+        <ProjetsProches v={v} projets={autres} />
         {v.ouvert ? (
           <AppelFinal
             outil="pro"
-            titre="Votre devis est gratuit. Les outils aussi."
-            texte={`En créant votre espace pour répondre au projet n°${v.numero}, vous accédez gratuitement à tous les outils Portail Travaux.`}
-            cta="Proposer mon devis"
+            titre="Soumettez votre devis. Les outils sont offerts."
+            texte={`En créant votre espace pour répondre au projet n°${v.numero} à ${v.lieu}, vous accédez gratuitement à tous les outils Portail Travaux.`}
+            cta="Soumettre mon devis au client"
           />
         ) : null}
       </main>
       <PiedPublic {...piedPro} variantLogo="pro" clair />
       <div aria-hidden="true" className="h-[76px] md:hidden" />
-      {v.ouvert ? <BarreMobile libelle="Proposer mon devis" /> : null}
+      {v.ouvert ? <BarreMobile libelle="Soumettre mon devis" /> : null}
     </>
   );
 }

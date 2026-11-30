@@ -55,7 +55,7 @@ export function CarteProjet({ p, titreNiveau = 3 }: { p: VuePubliqueProjet; titr
         <span className="text-neutre-700">{p.ouvert ? 'Ouvert aux devis' : 'Projet attribué'}</span>
         {p.ouvert ? (
           <span aria-hidden="true" className="font-bold text-accent-700">
-            Proposer mon devis →
+            Soumettre mon devis →
           </span>
         ) : null}
       </p>

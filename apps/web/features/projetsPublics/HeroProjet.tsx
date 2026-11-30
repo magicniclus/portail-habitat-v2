@@ -1,8 +1,8 @@
-import type { VuePubliqueProjet } from '@ph/core/projets';
+import { enteteProjet, structurerDescription, type VuePubliqueProjet } from '@ph/core/projets';
 import { cn } from '@ph/ui';
 import {
-  ArrowLeftIcon,
   CalendarBlankIcon,
+  CaretRightIcon,
   MapPinIcon,
   RulerIcon,
   WalletIcon,
@@ -12,98 +12,109 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { conteneur } from '@/features/landings/styles';
 
-/** « Électricité, placo… · maison de 120 m² » → travaux, puis le logement (en accent). */
-function deuxParties(titre: string): [string, string | null] {
-  const i = titre.lastIndexOf(' · ');
-  return i < 0 ? [titre, null] : [titre.slice(0, i), titre.slice(i + 3)];
-}
+/** Quadrillage de plan sur fond nuit, et un halo de la couleur d'accent. */
+const FOND = {
+  backgroundImage: [
+    'radial-gradient(50% 60% at 100% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%)',
+    'linear-gradient(color-mix(in srgb, var(--color-blanc) 6%, transparent) 1px, transparent 1px)',
+    'linear-gradient(90deg, color-mix(in srgb, var(--color-blanc) 6%, transparent) 1px, transparent 1px)',
+  ].join(', '),
+  backgroundSize: 'auto, 32px 32px, 32px 32px',
+};
 
 /**
- * En-tête d'un projet (même gabarit que les landings) : surtitre, grand titre avec le logement
- * en accent, métiers concernés, bandeau des informations clés ; le formulaire à droite, fixe.
+ * En-tête d'une page projet, façon plan de chantier : le logement et la ville en grand, le nombre
+ * de corps de métier (ou les travaux) en accent, les métiers recherchés et les informations clés ;
+ * le formulaire pour proposer son devis à droite.
  */
 export function HeroProjet({ v, formulaire }: { v: VuePubliqueProjet; formulaire: ReactNode }) {
-  const [travaux, bien] = deuxParties(v.titre);
+  const d = structurerDescription(v.description);
+  const ville = v.lieu.replace(/\s*\(.*\)$/, '');
+  const { ligne1, ligne2 } = enteteProjet(v.titre, ville, d.lots.length);
   const infos = [
     { icone: MapPinIcon, libelle: 'Secteur', valeur: v.lieu },
+    { icone: RulerIcon, libelle: 'Surface', valeur: v.surface ?? 'À préciser' },
     { icone: WalletIcon, libelle: 'Budget', valeur: v.budget },
     { icone: CalendarBlankIcon, libelle: 'Délai', valeur: v.delai },
-    ...(v.surface ? [{ icone: RulerIcon, libelle: 'Surface', valeur: v.surface }] : []),
   ];
   return (
-    <section
-      className="relative overflow-hidden bg-[linear-gradient(180deg,var(--color-blanc)_0%,var(--accent-100)_100%)]"
-      style={{
-        backgroundImage:
-          'radial-gradient(60% 55% at 90% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%), linear-gradient(180deg, var(--color-blanc) 0%, var(--accent-100) 100%)',
-      }}
-    >
+    <section className="relative overflow-hidden bg-nuit text-blanc" style={FOND}>
       <div
         className={cn(
           conteneur,
-          'grid items-start gap-x-[clamp(28px,4vw,60px)] gap-y-8 py-[clamp(24px,4vw,56px)] min-[900px]:grid-cols-[minmax(0,1.15fr)_minmax(340px,0.85fr)]',
+          'grid items-start gap-x-[clamp(28px,4vw,64px)] gap-y-8 py-[clamp(28px,5vw,72px)] min-[900px]:grid-cols-[minmax(0,1.2fr)_minmax(340px,0.8fr)]',
         )}
       >
-        <div className="grid min-w-0 gap-5">
-          <Link
-            href={'/pro/projets' as Route}
-            className="inline-flex w-fit items-center gap-1.5 text-[15px] font-semibold text-accent-700"
-          >
-            <ArrowLeftIcon size={16} weight="bold" aria-hidden="true" />
-            Tous les projets à chiffrer
-          </Link>
-          <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] font-bold tracking-wide text-accent-700 uppercase">
-            <span>Projet n°{v.numero}</span>
-            <span
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-pill px-2.5 py-0.5 text-[12px] normal-case',
-                v.ouvert ? 'bg-succes-fond text-succes' : 'bg-neutre-100 text-neutre-800',
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className={cn('size-2 rounded-full', v.ouvert ? 'bg-succes' : 'bg-neutre-500')}
-              />
-              {v.ouvert ? 'Ouvert aux devis' : 'Clôturé'}
-            </span>
-            {v.publie ? (
-              <span className="font-semibold tracking-normal text-neutre-700 normal-case">
-                Publié {v.publie}
-              </span>
-            ) : null}
-          </p>
-          <h1 className="m-0 text-[clamp(28px,3.8vw,48px)] leading-[1.08] tracking-[-0.02em]">
-            {travaux}
-            {bien ? (
-              <>
-                {' '}
-                <span className="accent-editorial">{bien}</span>
-              </>
-            ) : null}
-          </h1>
-          <ul aria-label="Métiers concernés" className="m-0 flex list-none flex-wrap gap-2 p-0">
-            {[v.metier, ...v.metiersSecondaires].map((m) => (
-              <li
-                key={m}
-                className="rounded-pill border border-accent-300 bg-blanc px-3.5 py-1.5 text-[14px] font-semibold"
-              >
-                {m}
+        <div className="grid min-w-0 gap-6">
+          <nav aria-label="Fil d’Ariane" className="text-[14px] text-blanc/75">
+            <ol className="m-0 flex list-none flex-wrap items-center gap-1.5 p-0">
+              <li>
+                <Link href={'/pro/projets' as Route} className="text-blanc/85 hover:text-blanc">
+                  Projets à chiffrer
+                </Link>
               </li>
-            ))}
-          </ul>
-          <dl className="m-0 grid grid-cols-2 gap-px overflow-hidden rounded-[18px] border border-trait bg-trait shadow-sm">
+              <CaretRightIcon size={12} aria-hidden="true" />
+              <li>Département {v.departement}</li>
+              <CaretRightIcon size={12} aria-hidden="true" />
+              <li aria-current="page" className="font-semibold text-blanc">
+                Projet n°{v.numero}
+              </li>
+            </ol>
+          </nav>
+          <span
+            className={cn(
+              'inline-flex w-fit items-center gap-2 rounded-pill border px-3.5 py-1.5 text-[14px] font-bold',
+              v.ouvert
+                ? 'border-succes/60 bg-succes/20 text-blanc'
+                : 'border-blanc/25 bg-blanc/10 text-blanc/85',
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn('size-2 rounded-full', v.ouvert ? 'bg-succes' : 'bg-blanc/60')}
+            />
+            {v.ouvert ? 'Ouvert aux devis' : 'Projet clôturé'}
+            {v.publie ? (
+              <span className="font-semibold text-blanc/75">· publié {v.publie}</span>
+            ) : null}
+          </span>
+          <h1 className="m-0 text-[clamp(32px,4.6vw,60px)] leading-[1.04] tracking-[-0.025em] text-blanc">
+            {ligne1}
+            <span className="accent-editorial mt-1 block text-[0.78em] leading-[1.1]">
+              {ligne2}
+            </span>
+          </h1>
+          {d.intro && d.lots.length ? (
+            <p className="m-0 max-w-[56ch] text-[clamp(17px,1.6vw,19px)] leading-[1.55] text-blanc/85 max-md:hidden">
+              {d.intro}
+            </p>
+          ) : null}
+          <div className="grid gap-2.5 max-md:hidden">
+            <p className="m-0 text-[13px] font-bold tracking-[0.08em] text-blanc/70 uppercase">
+              Métiers recherchés
+            </p>
+            <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+              {[v.metier, ...v.metiersSecondaires].map((m) => (
+                <li
+                  key={m}
+                  className="rounded-pill border border-blanc/20 bg-blanc/10 px-3.5 py-1.5 text-[15px] font-semibold"
+                >
+                  {m}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <dl className="m-0 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
             {infos.map(({ icone: Icone, libelle, valeur }) => (
               <div
                 key={libelle}
-                className="flex items-start gap-3 bg-blanc p-[clamp(12px,1.6vw,16px)] max-[420px]:flex-col max-[420px]:gap-2"
+                className="grid content-start gap-2 rounded-[16px] border border-blanc/15 bg-blanc/[0.07] p-3.5 backdrop-blur-sm"
               >
-                <span className="flex size-10 flex-none items-center justify-center rounded-full bg-accent-100 text-accent-700">
-                  <Icone size={20} weight="bold" aria-hidden="true" />
-                </span>
-                <div className="grid min-w-0 gap-0.5">
-                  <dt className="text-[13px] text-neutre-700">{libelle}</dt>
-                  <dd className="m-0 text-[16px] leading-[22px] font-bold">{valeur}</dd>
-                </div>
+                <dt className="flex items-center gap-2 text-[13px] font-semibold text-blanc/70">
+                  <Icone size={18} weight="bold" aria-hidden="true" className="text-accent-300" />
+                  {libelle}
+                </dt>
+                <dd className="m-0 text-[16px] leading-[21px] font-bold text-blanc">{valeur}</dd>
               </div>
             ))}
           </dl>

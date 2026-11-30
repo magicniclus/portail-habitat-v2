@@ -6,7 +6,7 @@ export const LANDING_PROJETS = {
   titre: 'Projets de travaux à chiffrer gratuitement · Portail Travaux Pro',
   description:
     'Des projets de travaux près de chez vous, publiés par notre équipe : proposez votre devis gratuitement. 5 % seulement si le client signe, au premier versement.',
-  bandeau: 'Proposer un devis est gratuit · 5 % seulement si le client signe',
+  bandeau: 'Soumettre un devis est gratuit · 5 % seulement si le client signe',
   surtitre: 'Projets à chiffrer',
   h1a: 'Des projets de travaux près de chez vous,',
   h1b: 'à chiffrer gratuitement',

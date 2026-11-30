@@ -85,9 +85,7 @@ test('PRJ-01, PRJ-02, PRJ-03 : landing et page projet, sans donnée du client', 
   await page.goto(`/pro/projets/${ouvert.numero}`);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Salle de bains à rénover');
   await expect(page.getByText(/votre devis n’est pas définitif/).first()).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Continuer : 3 minutes pour proposer' }),
-  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Soumettre mon devis au client' })).toBeVisible();
   expect(await page.content()).not.toMatch(/Client Secret Durand|33612345678/);
   expect((await page.goto('/pro/projets/1749'))?.status()).toBe(404);
 });
@@ -99,7 +97,7 @@ test('PRJ-04 : l’inscription depuis un projet le rappelle à l’étape suivan
   await f.getByLabel('Métier principal').selectOption('plombier');
   await f.getByLabel(/Code postal/).fill('69003');
   await f.getByLabel(/Email/).fill(`projet-${p.numero}@test.local`);
-  await f.getByRole('button', { name: 'Continuer : 3 minutes pour proposer' }).click();
+  await f.getByRole('button', { name: 'Soumettre mon devis au client' }).click();
   await expect(page).toHaveURL(/\/pro\/inscription\/zone/, { timeout: 15_000 });
   await expect(page.locator('[data-rappel-projet]')).toContainText(`Projet n°${p.numero}`);
 });

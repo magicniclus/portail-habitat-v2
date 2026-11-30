@@ -45,6 +45,7 @@ export function FormulaireInscription({
   source = 'pro',
   landing,
   projet,
+  rassurance = 'Gratuit · sans carte bancaire · 2 minutes',
 }: {
   groupes: GroupeMetiers[];
   chantiers: ChantierMetier[];
@@ -57,6 +58,8 @@ export function FormulaireInscription({
   landing?: OutilLanding;
   /** Projet à chiffrer choisi (D95) : rappelé pendant l'inscription, puis l'écran de proposition. */
   projet?: number;
+  /** Sous le bouton. */
+  rassurance?: string;
 }) {
   const router = useRouter();
   const cible = useMetierCible(groupes);
@@ -119,7 +122,7 @@ export function FormulaireInscription({
   return (
     <div
       id="inscription"
-      className="scroll-mt-[70px] rounded-[16px] border border-trait bg-blanc p-[clamp(14px,2.4vw,28px)] shadow-lg"
+      className="scroll-mt-[70px] rounded-[16px] border border-trait bg-blanc text-texte p-[clamp(14px,2.4vw,28px)] shadow-lg"
     >
       <form
         ref={formulaire}
@@ -193,9 +196,7 @@ export function FormulaireInscription({
         >
           {enCours ? 'Enregistrement…' : cta}
         </Button>
-        <p className="m-0 text-center text-[14px] font-semibold text-neutre-800">
-          Gratuit · sans carte bancaire · 2 minutes
-        </p>
+        <p className="m-0 text-center text-[14px] font-semibold text-neutre-800">{rassurance}</p>
         {/* Conditions acceptées par l'envoi : la version est enregistrée côté serveur. */}
         <p className="m-0 text-center text-[12.5px] leading-[18px] text-neutre-700">
           En continuant, vous acceptez les{' '}

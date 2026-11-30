@@ -3,6 +3,8 @@ import {
   analyserImportProjets,
   descriptionImport,
   jourDePublication,
+  enteteProjet,
+  METIER_DU_LOT,
   pointsClesImport,
   structurerDescription,
 } from './import';
@@ -270,5 +272,27 @@ describe('description structurée pour l’affichage', () => {
     expect(s.conclusion).toMatch(/^Quantités estimées/);
     const libre = 'Douche à l’italienne.\n- faïence\nMeuble double vasque.';
     expect(structurerDescription(libre)).toEqual({ intro: libre, lots: [], conclusion: '' });
+  });
+});
+
+describe('page projet : en-tête et aperçu des lots', () => {
+  it('titre propre au projet ; quantité clé de chaque lot', () => {
+    expect(enteteProjet('Isolation · maison de 97 m²', 'Herblay', 1)).toEqual({
+      ligne1: 'Maison de 97\u00a0m² à Herblay',
+      ligne2: 'Isolation',
+    });
+    expect(enteteProjet('Électricité, placo · maison de 120 m²', 'Brando', 7).ligne2).toBe(
+      '7 corps de métier recherchés',
+    );
+    expect(enteteProjet('Salle de bains à rénover', 'Lyon', 0)).toEqual({
+      ligne1: 'Salle de bains à rénover',
+      ligne2: 'à Lyon',
+    });
+    const [l] = analyserImportProjets(
+      ['Zoé', '', '', '75011', 'maison', '70', '', '', 'renovation-ampleur'].join('\t'),
+    );
+    const d = structurerDescription(descriptionImport(l!, 'Paris'));
+    expect(d.lots.find((x) => x.titre === 'Peinture')!.quantite).toBe('175 m²');
+    expect(d.lots.every((x) => METIER_DU_LOT[x.titre])).toBe(true);
   });
 });

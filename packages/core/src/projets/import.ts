@@ -342,7 +342,8 @@ export function jourDePublication(jour: string, maintenant: number): number | nu
 
 export interface DescriptionStructuree {
   intro: string;
-  lots: { titre: string; postes: string[] }[];
+  /** `quantite` : la première surface du lot (« 175 m² »), pour l'aperçu du chantier. */
+  lots: { titre: string; postes: string[]; quantite?: string }[];
   conclusion: string;
 }
 
@@ -363,7 +364,49 @@ export function structurerDescription(texte: string): DescriptionStructuree {
     else if (poste && lots.length && !apres.length) lots.at(-1)!.postes.push(poste[1]!);
     else if (l) (lots.length ? apres : avant).push(l);
   }
-  const valides = lots.filter((x) => x.postes.length);
+  const valides = lots
+    .filter((x) => x.postes.length)
+    .map((x) => {
+      const q = x.postes.join(' ').match(/(\d[\d\s]*m²)/);
+      return q ? { ...x, quantite: q[1]!.replace(/\s+(?=m²)/, ' ') } : x;
+    });
   if (!valides.length) return { intro: texte.trim(), lots: [], conclusion: '' };
   return { intro: avant.join('\n'), lots: valides, conclusion: apres.join('\n') };
+}
+
+/** Métier qui réalise chaque lot de la description importée (aperçu du chantier). */
+export const METIER_DU_LOT: Record<string, string> = {
+  Électricité: 'Électricien',
+  Placo: 'Plaquiste',
+  Peinture: 'Peintre',
+  Sols: 'Solier ou carreleur',
+  Couverture: 'Couvreur',
+  Charpente: 'Charpentier',
+  Maçonnerie: 'Maçon',
+  'Pompe à chaleur': 'Chauffagiste',
+  Chauffage: 'Chauffagiste',
+  Isolation: 'Spécialiste de l’isolation',
+  'Panneaux solaires': 'Installateur solaire',
+  Ventilation: 'Électricien',
+};
+
+/**
+ * Grand titre d'une page projet, propre au projet : « Maison de 120 m² à Brando », puis en accent
+ * le nombre de corps de métier (plusieurs lots) ou les travaux (un seul). Titre libre : tel quel,
+ * puis la ville.
+ */
+export function enteteProjet(
+  titre: string,
+  ville: string,
+  nbLots: number,
+): { ligne1: string; ligne2: string } {
+  const i = titre.lastIndexOf(' · ');
+  if (i < 0) return { ligne1: titre, ligne2: `à ${ville}` };
+  const travaux = titre.slice(0, i);
+  const bien = titre.slice(i + 3);
+  return {
+    // « 120 m² » ne se coupe jamais en fin de ligne.
+    ligne1: `${capitaliser(bien).replace(/ m²/g, '\u00a0m²')} à ${ville}`,
+    ligne2: nbLots > 1 ? `${nbLots} corps de métier recherchés` : travaux,
+  };
 }

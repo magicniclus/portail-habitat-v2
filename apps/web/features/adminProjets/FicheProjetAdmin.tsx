@@ -115,7 +115,7 @@ export function FicheProjetAdmin({
         {ligne('Délai', vue.delai)}
         {ligne('Surface', vue.surface)}
         {ligne('Métiers', [vue.metier, ...vue.metiersSecondaires].join(', '))}
-        {ligne('Origine', confiePar ? `Confié par ${confiePar}` : vue.origine)}
+        {confiePar ? ligne('Origine', `Confié par ${confiePar}`) : null}
       </dl>
       <details className={carte}>
         <summary className="min-h-11 cursor-pointer content-center font-bold">
