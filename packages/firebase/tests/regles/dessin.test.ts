@@ -4,9 +4,12 @@ import {
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import { deleteDoc, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
-import { afterAll, beforeAll, describe, it } from 'vitest';
+import { vi, afterAll, beforeAll, describe, it } from 'vitest';
 import { contexte, creerEnvironnement } from './environnement';
 import { PROFILS, type Profil } from './profils';
+
+// Plans : limite de temps élargie pour tout le fichier (comme dans le cœur et le site, en CI).
+vi.setConfig({ testTimeout: 30_000 });
 
 /** Règles des plans Dessin (DESSIN.md §4) : un cas par règle et par profil. */
 let env: RulesTestEnvironment;

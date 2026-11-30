@@ -1,6 +1,6 @@
 import { nouvelleScene, SCENE_VERSION, type Scene } from '@ph/core/dessin';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { vi, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { appAdmin, bucketFichiers, PROJET_EMULATEUR } from '../src/admin';
 import { chemins, fichiers, type ProprietairePlan } from '../src/chemins';
 import {
@@ -34,6 +34,9 @@ import {
   listerPartages,
   chercherAdresses,
 } from '../src/serveur/dessin';
+
+// Plans : limite de temps élargie pour tout le fichier (comme dans le cœur et le site, en CI).
+vi.setConfig({ testTimeout: 30_000 });
 
 let db: Firestore;
 let maintenant = Date.UTC(2026, 10, 18, 9);

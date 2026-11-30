@@ -1,8 +1,22 @@
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
+
+/** Plans (Dessin) : calculs de toits et de murs lourds, plus de 5 s en CI avec la couverture. */
+const PLANS = ['src/dessin/**/*.test.ts'];
 
 export default defineConfig({
   test: {
-    include: ['src/**/*.test.ts'],
+    // Deux groupes : seule la limite de temps change (les fichiers ne sont lancés qu'une fois).
+    projects: [
+      { extends: true, test: { name: 'plans', include: PLANS, testTimeout: 30_000 } },
+      {
+        extends: true,
+        test: {
+          name: 'autres',
+          include: ['src/**/*.test.ts'],
+          exclude: [...configDefaults.exclude, ...PLANS],
+        },
+      },
+    ],
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
