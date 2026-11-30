@@ -7,6 +7,7 @@ import {
   enteteProjet,
   METIER_DU_LOT,
   pointsClesImport,
+  recalculerImport,
   structurerDescription,
 } from './import';
 
@@ -265,5 +266,35 @@ describe('page projet : en-tête et aperçu des lots', () => {
     const d = structurerDescription(descriptionImport(l!, 'Paris'));
     expect(d.lots.find((x) => x.titre === 'Peinture')!.quantite).toBe('175 m²');
     expect(d.lots.every((x) => METIER_DU_LOT[x.titre])).toBe(true);
+  });
+});
+
+describe('recalcul d’un projet importé plus tôt', () => {
+  it('ancienne description (sans prix) → textes et budget actuels ; texte libre : null', () => {
+    const ancienne = [
+      'Maison de 70 m² à Mer. Chauffage actuel : électrique.',
+      '',
+      'Électricité :',
+      '- Réfection complète de l’installation (environ 70 m² habitables)',
+      '',
+      'Pompe à chaleur :',
+      '- Installation d’une pompe à chaleur air/eau dimensionnée pour environ 70 m²',
+      '',
+      'Quantités estimées : une visite sur place est prévue pour affiner le chiffrage.',
+    ].join('\n');
+    const r = recalculerImport(ancienne, 'Mer')!;
+    const [l] = analyserImportProjets(
+      ['X', '', '', '41270', 'maison', '70', 'electrique', '', 'pac, renovation-ampleur'].join(
+        '\t',
+      ),
+    );
+    expect(r.description).toBe(descriptionImport(l!, 'Mer'));
+    expect(r.budget).toEqual(budgetImport(l!));
+    expect(recalculerImport('Douche à l’italienne, faïence toute hauteur.', 'Lyon')).toBeNull();
+    const appart = recalculerImport(
+      'Appartement à Paris.\n\nIsolation :\n- Isolation des murs',
+      'Paris',
+    );
+    expect(appart!.description).toMatch(/^Appartement à Paris\.\n\nIsolation · /);
   });
 });

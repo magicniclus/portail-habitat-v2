@@ -21,6 +21,12 @@ export const commissionCentimes = (montantHtCentimes: number) =>
 export const DUREE_PROJET_JOURS = 7;
 export const DUREE_PROJET_MS = DUREE_PROJET_JOURS * 24 * 3600 * 1000;
 
+/** Échéance d'un projet : celle enregistrée, sinon sa publication + 7 jours (projets plus anciens). */
+export function finProjet(p: { clotureAutoLe?: Date | undefined; publieLe?: Date | undefined }) {
+  if (p.clotureAutoLe) return p.clotureAutoLe.getTime();
+  return p.publieLe ? p.publieLe.getTime() + DUREE_PROJET_MS : null;
+}
+
 /** Temps restant avant la clôture, découpé pour le compte à rebours ; `null` une fois échu. */
 export function tempsRestant(fin: number, maintenant: number) {
   const ms = fin - maintenant;
@@ -148,8 +154,8 @@ export function vuePubliqueProjet(
 ): VuePubliqueProjet {
   const nom = (id: string) => ctx.nomMetier(id) ?? id;
   const departement = departementDe(p.codePostal);
-  const ouvert =
-    p.statut === 'ouvert' && (!p.clotureAutoLe || p.clotureAutoLe.getTime() > ctx.maintenant);
+  const fin = finProjet(p);
+  const ouvert = p.statut === 'ouvert' && (fin === null || fin > ctx.maintenant);
   return {
     numero: p.numero,
     lien: cheminProjet(p.numero),
@@ -169,7 +175,7 @@ export function vuePubliqueProjet(
     publie: p.publieLe ? formatRelatif(p.publieLe, ctx.maintenant) : null,
     // Échéance passée : fermé tout de suite, même avant le passage de la tâche de clôture.
     ouvert,
-    fin: ouvert && p.clotureAutoLe ? p.clotureAutoLe.getTime() : null,
+    fin: ouvert ? fin : null,
   };
 }
 

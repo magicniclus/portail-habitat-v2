@@ -1,6 +1,6 @@
 'use client';
 
-import { tempsRestant, texteTempsRestant } from '@ph/core/projets';
+import { tempsRestant } from '@ph/core/projets';
 import { cn } from '@ph/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -67,12 +67,4 @@ export function CompteRebours({ fin }: { fin: number }) {
       </ol>
     </div>
   );
-}
-
-/** « Clôture dans 3 j 06 h » : version courte des cartes de projets (minute par minute). */
-export function FinDans({ fin, className }: { fin: number; className?: string }) {
-  const maintenant = useMaintenant(60_000);
-  const texte = maintenant === null ? null : texteTempsRestant(fin, maintenant);
-  if (!texte) return null;
-  return <span className={className}>Clôture dans {texte}</span>;
 }

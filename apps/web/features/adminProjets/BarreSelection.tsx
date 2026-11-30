@@ -7,6 +7,7 @@ import {
   daterProjetsAdmin,
   prolongerProjetsAdmin,
   publierProjetsAdmin,
+  recalculerProjetsAdmin,
   supprimerProjetsAdmin,
 } from './actions';
 
@@ -63,6 +64,22 @@ export function BarreSelection({
     );
   };
 
+  /** Textes et prix des projets importés plus tôt, avec la grille actuelle. */
+  const recalculerPrix = async () => {
+    setEnvoi(true);
+    const r = await recalculerProjetsAdmin({ projetIds });
+    setEnvoi(false);
+    if (!r.ok) return onFait({ ok: false, texte: r.message }, false);
+    const { maj, ignores } = r.data;
+    onFait(
+      {
+        ok: true,
+        texte: `Prix recalculés : ${maj} projet(s).${ignores.length ? ` Non importés, laissés tels quels : n°${ignores.join(', n°')}.` : ''}`,
+      },
+      false,
+    );
+  };
+
   return (
     <div
       role="region"
@@ -98,6 +115,9 @@ export function BarreSelection({
       <span className="ml-auto flex flex-wrap gap-2">
         <Button variant="secondaire" disabled={envoi} onClick={() => void lancer('prolonger')}>
           Prolonger de 7 jours
+        </Button>
+        <Button variant="secondaire" disabled={envoi} onClick={() => void recalculerPrix()}>
+          Recalculer les prix
         </Button>
         <Button disabled={envoi} onClick={() => void lancer('publier')}>
           Publier la sélection

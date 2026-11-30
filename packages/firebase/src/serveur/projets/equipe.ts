@@ -1,6 +1,6 @@
 import { ErreurMetier } from '@ph/core/erreurs';
 import { encoderGeohash } from '@ph/core/geo';
-import { commissionCentimes, DUREE_PROJET_MS, numeroSuivant } from '@ph/core/projets';
+import { commissionCentimes, DUREE_PROJET_MS, finProjet, numeroSuivant } from '@ph/core/projets';
 import type { EntreeSaisieProjet } from '@ph/core/schemas';
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { chemins, collections } from '../../chemins';
@@ -273,7 +273,7 @@ export async function prolongerProjets(
         );
     }
     for (const d of docs) {
-      const avant = (d.get('clotureAutoLe') as Timestamp | undefined)?.toMillis() ?? 0;
+      const avant = finProjet(versProjet(d)) ?? 0;
       const fin = Math.max(avant, maintenant) + e.jours * 24 * 3600 * 1000;
       t.update(d.ref, {
         clotureAutoLe: Timestamp.fromMillis(fin),
@@ -302,17 +302,68 @@ export async function prolongerProjets(
 export async function cloturerProjetsEchus(s: Services): Promise<number> {
   const maintenant = s.horloge();
   const r = await s.db.collection(collections.projets).where('statut', '==', 'ouvert').get();
-  const echus = r.docs.filter((d) => {
-    const fin = d.get('clotureAutoLe') as Timestamp | undefined;
-    return fin !== undefined && fin.toMillis() <= maintenant;
+  const echus = r.docs.flatMap((d) => {
+    const fin = finProjet(versProjet(d));
+    return fin !== null && fin <= maintenant ? [{ d, fin }] : [];
   });
-  for (const d of echus)
+  for (const { d, fin } of echus)
     await d.ref.update({
       statut: 'cloture',
-      clotureLe: d.get('clotureAutoLe') as Timestamp,
+      clotureLe: Timestamp.fromMillis(fin),
       updatedAt: Timestamp.fromMillis(maintenant),
     });
   return echus.length;
+}
+
+/**
+ * Textes et budget recalculés (import, grille de prix actuelle) : `calculer` reçoit la description
+ * et la ville de chaque projet et renvoie la mise à jour, ou `null` pour le laisser tel quel.
+ */
+export async function recalculerProjets(
+  s: Services,
+  e: {
+    acteurUid: string;
+    projetIds: string[];
+    calculer: (
+      description: string,
+      ville: string,
+    ) => { description: string; budget: { minCentimes: number; maxCentimes: number } } | null;
+  },
+): Promise<{ maj: number; ignores: number[] }> {
+  const refs = [...new Set(e.projetIds)].map((id) => s.db.doc(chemins.projet(id)));
+  const t0 = Timestamp.fromMillis(s.horloge());
+  return s.db.runTransaction(async (t) => {
+    const docs = await t.getAll(...refs);
+    const ignores: number[] = [];
+    let maj = 0;
+    for (const d of docs) {
+      if (!d.exists) throw new ErreurMetier('INTROUVABLE');
+      const r = e.calculer(d.get('description') as string, d.get('ville') as string);
+      if (!r) {
+        ignores.push(d.get('numero') as number);
+        continue;
+      }
+      t.update(d.ref, {
+        description: r.description,
+        budgetMinCentimes: r.budget.minCentimes,
+        budgetMaxCentimes: r.budget.maxCentimes,
+        updatedAt: t0,
+      });
+      auditerAdmin(
+        s.db,
+        {
+          acteurUid: e.acteurUid,
+          action: 'adminRecalculerProjet',
+          cible: d.ref.path,
+          apres: r.budget,
+        },
+        s.horloge(),
+        t,
+      );
+      maj += 1;
+    }
+    return { maj, ignores };
+  });
 }
 
 export interface PropositionEquipe {

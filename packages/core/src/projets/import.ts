@@ -481,3 +481,53 @@ export function enteteProjet(
     ligne2: nbLots > 1 ? `${nbLots} corps de métier recherchés` : travaux,
   };
 }
+
+/** Lot de la description → travaux de l'import qui le produisent. */
+const TRAVAUX_DU_LOT: Record<string, Travaux> = {
+  Électricité: 'renovation-ampleur',
+  Placo: 'renovation-ampleur',
+  Peinture: 'renovation-ampleur',
+  Sols: 'renovation-ampleur',
+  Couverture: 'renovation-ampleur',
+  Charpente: 'renovation-ampleur',
+  Maçonnerie: 'renovation-ampleur',
+  'Pompe à chaleur': 'pac',
+  Chauffage: 'chauffage',
+  Isolation: 'isolation',
+  'Panneaux solaires': 'solaire',
+  Ventilation: 'ventilation',
+};
+
+/**
+ * Description et budget recalculés pour un projet importé plus tôt (textes et grille de prix
+ * actuels), à partir de sa description : logement, surface, chauffage et lots. `null` si la
+ * description ne vient pas de l'import (texte libre, aucun lot reconnu).
+ */
+export function recalculerImport(
+  description: string,
+  ville: string,
+): { description: string; budget: { minCentimes: number; maxCentimes: number } } | null {
+  const d = structurerDescription(description);
+  const tete =
+    /^(Maison|Appartement)(?: de (\d+)\s?m²)? à .+?\.(?: Chauffage actuel : (.+)\.)?$/.exec(
+      d.intro.split('\n')[0] ?? '',
+    );
+  const travaux = PRIORITE.filter((t) => d.lots.some((l) => TRAVAUX_DU_LOT[l.titre] === t));
+  if (!tete || !travaux.length) return null;
+  const l: LigneImport = {
+    ligne: 0,
+    erreurs: [],
+    nom: '',
+    codePostal: '',
+    logement: tete[1]!.toLowerCase(),
+    ...(tete[2] ? { surfaceM2: Number(tete[2]) } : {}),
+    chauffage: tete[3] ?? '',
+    statut: '',
+    travaux,
+    ignores: [],
+    metier: '',
+    metiersSecondaires: [],
+    titre: '',
+  };
+  return { description: descriptionImport(l, ville), budget: budgetImport(l)! };
+}

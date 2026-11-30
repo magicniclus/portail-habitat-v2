@@ -1,6 +1,6 @@
 import { DELAI_SANS_REPONSE_MS } from '@ph/core/projets';
 import type { EntreeSaisieProjet } from '@ph/core/schemas';
-import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { appAdmin, PROJET_EMULATEUR } from '../src/admin';
 import { chemins, collections } from '../src/chemins';
@@ -8,6 +8,7 @@ import {
   changerStatutProjet,
   cloturerProjetsEchus,
   prolongerProjets,
+  recalculerProjets,
   choisirPartenaire,
   fichierPourDeposant,
   lireProjetsConfies,
@@ -378,5 +379,33 @@ describe('clôture automatique (7 jours, « Prolonger »)', () => {
     // Rouvert : 7 nouveaux jours à partir de maintenant.
     await changerStatutProjet(s(), { acteurUid: 'adm', projetId: a.id, statut: 'ouvert' });
     expect(await fin(a.id)).toBe(t + 7 * JOUR);
+  });
+});
+
+describe('projets publiés avant l’échéance automatique, recalcul des prix', () => {
+  it('sans échéance enregistrée : publication + 7 jours ; recalcul des textes et du budget', async () => {
+    const JOUR = 24 * 3600 * 1000;
+    const a = await enregistrerProjet(s(), { acteurUid: 'adm', saisie: saisie(), centre: LYON });
+    await changerStatutProjet(s(), { acteurUid: 'adm', projetId: a.id, statut: 'ouvert' });
+    await db.doc(chemins.projet(a.id)).update({ clotureAutoLe: FieldValue.delete() });
+    t += 6 * JOUR;
+    expect(await cloturerProjetsEchus(s())).toBe(0);
+    t += 2 * JOUR;
+    expect(await cloturerProjetsEchus(s())).toBe(1);
+    const r = await recalculerProjets(s(), {
+      acteurUid: 'adm',
+      projetIds: [a.id],
+      calculer: (description, ville) =>
+        description.startsWith('Douche')
+          ? { description: `Refait à ${ville}`, budget: { minCentimes: 100, maxCentimes: 200 } }
+          : null,
+    });
+    expect(r).toEqual({ maj: 1, ignores: [] });
+    const p = (await db.doc(chemins.projet(a.id)).get()).data()!;
+    expect(p).toMatchObject({
+      description: 'Refait à Lyon',
+      budgetMinCentimes: 100,
+      budgetMaxCentimes: 200,
+    });
   });
 });

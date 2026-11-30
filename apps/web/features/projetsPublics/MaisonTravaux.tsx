@@ -1,3 +1,4 @@
+import { cn } from '@ph/ui';
 import { EquipementsMaison } from './EquipementsMaison';
 import { outilsDessin, trait, type PartieMaison } from './outilsMaison';
 
@@ -26,7 +27,7 @@ const REPERES: Record<PartieMaison, [number, number]> = {
  */
 export function MaisonTravaux({ parties }: { parties: Map<PartieMaison, number> }) {
   const d = outilsDessin(parties);
-  const { zone, ligne, groupe } = d;
+  const { actif, zone, ligne, groupe } = d;
   return (
     <svg viewBox="0 0 800 470" role="img" className="h-auto w-full" aria-labelledby="maison-titre">
       <title id="maison-titre">Les travaux du projet, partie par partie</title>
@@ -93,7 +94,11 @@ export function MaisonTravaux({ parties }: { parties: Map<PartieMaison, number> 
         'peinture',
         <>
           <rect x="392" y="222" width="176" height="164" rx="4" className={zone('peinture')} />
-          <g className="motion-safe:animate-[bounce_3s_ease-in-out_infinite]">
+          <g
+            className={cn(
+              actif('peinture') && 'motion-safe:animate-[bounce_3s_ease-in-out_infinite]',
+            )}
+          >
             <rect
               x="470"
               y="276"

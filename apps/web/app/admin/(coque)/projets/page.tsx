@@ -1,4 +1,5 @@
 import { formatDate, jourIso } from '@ph/core/format';
+import { finProjet } from '@ph/core/projets';
 import { lireProjetEquipe, lireProjetsEquipe } from '@ph/firebase/projets';
 import { cn } from '@ph/ui';
 import { MagnifyingGlassIcon, PlusIcon, UploadSimpleIcon } from '@phosphor-icons/react/ssr';
@@ -148,7 +149,7 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
             confie: Boolean(x.deposePar),
             nbPropositions: x.nbPropositions,
             date: formatDate(x.publieLe ?? x.datePrevue ?? maintenant),
-            fin: x.statut === 'ouvert' && x.clotureAutoLe ? formatDate(x.clotureAutoLe) : null,
+            fin: x.statut === 'ouvert' && finProjet(x) ? formatDate(finProjet(x)!) : null,
             lien: url({ id: x.id }),
             courant: x.id === p.id,
           }))}

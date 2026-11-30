@@ -8,12 +8,14 @@ import {
   descriptionImport,
   jourDePublication,
   pointsClesImport,
+  recalculerImport,
 } from '@ph/core/projets';
 import {
   entreeDateProjets,
   entreeDecisionProposition,
   entreeImportProjets,
   entreeProlongerProjets,
+  entreeRecalculerProjets,
   entreePublierProjets,
   entreeSupprimerProjets,
   entreeSaisieProjet,
@@ -27,6 +29,7 @@ import {
   deciderProposition,
   enregistrerProjet,
   prolongerProjets,
+  recalculerProjets,
   suivreSignature,
   supprimerProjets,
 } from '@ph/firebase/projets';
@@ -199,6 +202,16 @@ const prolonger = actionAdmin(
   async (e, ctx) => prolongerProjets(servicesProjets(), { acteurUid: ctx.uid!, ...e }),
 );
 
+const recalculer = actionAdmin(
+  { schema: entreeRecalculerProjets, nom: 'adminRecalculerProjets', permission: 'projets.gerer' },
+  async (e, ctx) =>
+    recalculerProjets(servicesProjets(), {
+      acteurUid: ctx.uid!,
+      projetIds: e.projetIds,
+      calculer: recalculerImport,
+    }),
+);
+
 const fin = <T>(r: Resultat<T>) => {
   revalidatePath('/admin/projets');
   revalidatePath('/pro/projets');
@@ -231,4 +244,7 @@ export async function supprimerProjetsAdmin(e: z.input<typeof entreeSupprimerPro
 }
 export async function prolongerProjetsAdmin(e: z.input<typeof entreeProlongerProjets>) {
   return fin(await prolonger(e));
+}
+export async function recalculerProjetsAdmin(e: z.input<typeof entreeRecalculerProjets>) {
+  return fin(await recalculer(e));
 }
