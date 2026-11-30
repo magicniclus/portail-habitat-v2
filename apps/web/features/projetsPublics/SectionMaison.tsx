@@ -1,4 +1,4 @@
-import { structurerDescription, type VuePubliqueProjet } from '@ph/core/projets';
+import { METIER_DU_LOT, structurerDescription, type VuePubliqueProjet } from '@ph/core/projets';
 import { cn } from '@ph/ui';
 import { InfoIcon } from '@phosphor-icons/react/ssr';
 import { bande, conteneur, pastille, titre2 } from '@/features/landings/styles';
@@ -66,17 +66,22 @@ const PAR_METIER: Record<string, PartieMaison> = {
  */
 export function SectionMaison({ v }: { v: VuePubliqueProjet }) {
   const d = structurerDescription(v.description);
-  const parties = new Map<PartieMaison, number>();
+  // Partie de la maison → numéro du lot, son nom et, pour la bulle, son métier et son prix.
+  const parties = new Map<PartieMaison, { n: number; titre: string; detail?: string }>();
   if (d.lots.length)
     d.lots.forEach((lot, i) => {
       const p = PAR_LOT.find(([r]) => r.test(lot.titre))?.[1];
-      if (p && !parties.has(p)) parties.set(p, i + 1);
+      const detail = [METIER_DU_LOT[lot.titre], lot.prix].filter(Boolean).join(' · ');
+      if (p && !parties.has(p))
+        parties.set(p, { n: i + 1, titre: lot.titre, ...(detail ? { detail } : {}) });
     });
-  else
-    v.metiersIds.forEach((id) => {
+  else {
+    const noms = [v.metier, ...v.metiersSecondaires];
+    v.metiersIds.forEach((id, i) => {
       const p = PAR_METIER[id];
-      if (p && !parties.has(p)) parties.set(p, parties.size + 1);
+      if (p && !parties.has(p)) parties.set(p, { n: parties.size + 1, titre: noms[i] ?? id });
     });
+  }
   return (
     <section className={cn(bande, 'bg-neutre-50')}>
       <div
