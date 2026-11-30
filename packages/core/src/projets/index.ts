@@ -115,6 +115,8 @@ export const CHAMPS_PUBLICS_PROJET = [
   'publie',
   'ouvert',
   'fin',
+  'budgetMax',
+  'publieMs',
 ] as const;
 
 export interface VuePubliqueProjet {
@@ -138,6 +140,10 @@ export interface VuePubliqueProjet {
   ouvert: boolean;
   /** Fin des réponses (ms) pour le compte à rebours ; `null` sans échéance ou clôturé. */
   fin: number | null;
+  /** Budget haut en centimes (tri et filtre du catalogue) ; `null` sans budget. */
+  budgetMax: number | null;
+  /** Publication (ms) : tri par date et badge « Nouveau ». */
+  publieMs: number | null;
 }
 
 function texteBudget(min?: number, max?: number): string {
@@ -176,6 +182,8 @@ export function vuePubliqueProjet(
     // Échéance passée : fermé tout de suite, même avant le passage de la tâche de clôture.
     ouvert,
     fin: ouvert ? fin : null,
+    budgetMax: p.budgetMaxCentimes ?? p.budgetMinCentimes ?? null,
+    publieMs: p.publieLe ? p.publieLe.getTime() : null,
   };
 }
 
