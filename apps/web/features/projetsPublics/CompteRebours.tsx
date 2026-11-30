@@ -47,7 +47,9 @@ export function CompteRebours({ fin }: { fin: number }) {
   return (
     <div className="grid gap-2.5" role="timer" aria-live="off">
       <p className="m-0 text-[14px] font-semibold text-blanc/80">
-        {echu ? 'Les réponses sont closes.' : `Réponses jusqu’au ${JOUR_LONG.format(fin)}`}
+        {echu
+          ? 'Offre fermée aux artisans.'
+          : `Offre ouverte aux artisans jusqu’au ${JOUR_LONG.format(fin)}`}
       </p>
       <ol className="m-0 flex list-none gap-2 p-0" aria-label="Temps restant">
         {cases.map(([n, l], i) => (
