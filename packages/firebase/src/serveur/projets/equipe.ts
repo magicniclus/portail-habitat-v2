@@ -300,19 +300,32 @@ export async function prolongerProjets(
  * l'échéance). Lecture sur le seul statut, filtre en mémoire : aucun index à déployer.
  */
 export async function cloturerProjetsEchus(s: Services): Promise<number> {
-  const maintenant = s.horloge();
   const r = await s.db.collection(collections.projets).where('statut', '==', 'ouvert').get();
-  const echus = r.docs.flatMap((d) => {
-    const fin = finProjet(versProjet(d));
-    return fin !== null && fin <= maintenant ? [{ d, fin }] : [];
+  return (await cloturerSiEchus(s, r.docs.map(versProjet))).length;
+}
+
+/**
+ * Clôture, parmi des projets déjà lus, ceux dont l'échéance est passée (statut `cloture`, date =
+ * l'échéance) et les marque clôturés dans la liste reçue. Appelée à chaque lecture des pages
+ * (clôture immédiate, même sans la tâche planifiée). Renvoie les identifiants clôturés.
+ */
+export async function cloturerSiEchus(s: Services, projets: ProjetDoc[]): Promise<string[]> {
+  const maintenant = s.horloge();
+  const echus = projets.filter((p) => {
+    const fin = finProjet(p);
+    return p.statut === 'ouvert' && fin !== null && fin <= maintenant;
   });
-  for (const { d, fin } of echus)
-    await d.ref.update({
+  for (const p of echus) {
+    const fin = finProjet(p)!;
+    await s.db.doc(chemins.projet(p.id)).update({
       statut: 'cloture',
       clotureLe: Timestamp.fromMillis(fin),
       updatedAt: Timestamp.fromMillis(maintenant),
     });
-  return echus.length;
+    p.statut = 'cloture';
+    p.clotureLe = new Date(fin);
+  }
+  return echus.map((p) => p.id);
 }
 
 /**

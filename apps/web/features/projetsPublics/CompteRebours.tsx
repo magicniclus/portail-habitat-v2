@@ -1,7 +1,6 @@
 'use client';
 
 import { tempsRestant } from '@ph/core/projets';
-import { cn } from '@ph/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -45,28 +44,55 @@ export function CompteRebours({ fin }: { fin: number }) {
     [t?.secondes, 's'],
   ];
   return (
-    <div className="grid gap-2.5" role="timer" aria-live="off">
-      <p className="m-0 text-[14px] font-semibold text-blanc/80">
-        {echu
-          ? 'Offre fermée aux artisans.'
-          : `Offre ouverte aux artisans jusqu’au ${JOUR_LONG.format(fin)}`}
+    <div
+      role="timer"
+      aria-live="off"
+      className="grid w-fit gap-3 rounded-[20px] border border-accent-300/50 bg-accent/90 p-4 shadow-lg ring-4 ring-accent/20"
+    >
+      <p className="m-0 flex items-center gap-2 text-[15px] font-bold text-blanc">
+        <span aria-hidden="true" className="relative flex size-3">
+          <span className="absolute inline-flex size-full rounded-full bg-blanc opacity-75 motion-safe:animate-ping" />
+          <span className="relative inline-flex size-3 rounded-full bg-blanc" />
+        </span>
+        {echu ? 'Offre fermée aux artisans' : 'L’offre se termine dans'}
       </p>
       <ol className="m-0 flex list-none gap-2 p-0" aria-label="Temps restant">
-        {cases.map(([n, l], i) => (
+        {cases.map(([n, l]) => (
           <li
             key={l}
-            className={cn(
-              'grid min-w-[64px] justify-items-center rounded-[12px] border border-blanc/15 bg-blanc/10 px-2 py-2',
-              i === 0 && 'border-accent/60 bg-accent/25',
-            )}
+            className="grid min-w-[72px] justify-items-center rounded-[14px] bg-nuit px-2 py-2.5 shadow-inner"
           >
-            <span className="text-[26px] leading-none font-bold tabular-nums text-blanc">
+            <span className="text-[clamp(28px,3vw,38px)] leading-none font-bold tabular-nums text-blanc">
               {n === undefined ? '–' : String(n).padStart(2, '0')}
             </span>
-            <span className="mt-1 text-[12px] font-semibold text-blanc/70">{l}</span>
+            <span className="mt-1 text-[12px] font-semibold tracking-wide text-blanc/75 uppercase">
+              {l}
+            </span>
           </li>
         ))}
       </ol>
+      {echu ? null : (
+        <p className="m-0 text-[13.5px] font-semibold text-blanc/90">
+          Offre ouverte aux artisans jusqu’au {JOUR_LONG.format(fin)}
+        </p>
+      )}
     </div>
+  );
+}
+
+/** Rappel compact au-dessus du formulaire : « Fin de l'offre dans 3 j 05 h 59 min 22 s ». */
+export function RappelFin({ fin }: { fin: number }) {
+  const maintenant = useMaintenant();
+  const t = maintenant === null ? null : tempsRestant(fin, maintenant);
+  if (maintenant !== null && !t) return null;
+  const d = (n: number | undefined) => (n === undefined ? '–' : String(n).padStart(2, '0'));
+  return (
+    <p className="m-0 flex flex-wrap items-center justify-center gap-x-2 rounded-[14px] bg-accent px-4 py-2.5 text-center text-[15px] font-bold text-blanc shadow-md">
+      <span aria-hidden="true">⏱</span>
+      Fin de l’offre dans
+      <span className="tabular-nums">
+        {t?.jours ?? '–'} j {d(t?.heures)} h {d(t?.minutes)} min {d(t?.secondes)} s
+      </span>
+    </p>
   );
 }

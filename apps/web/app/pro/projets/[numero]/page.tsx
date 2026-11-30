@@ -8,6 +8,7 @@ import { AppelFinal } from '@/features/landings/AppelFinal';
 import { FormulaireInscription } from '@/features/pro/FormulaireInscription';
 import { chantiersParMetier, groupesMetiers } from '@/features/pro/metiers';
 import { piedPro } from '@/features/pro/navigation';
+import { RappelFin } from '@/features/projetsPublics/CompteRebours';
 import { HeroProjet } from '@/features/projetsPublics/HeroProjet';
 import { ParcoursProjet } from '@/features/projetsPublics/ParcoursProjet';
 import { PlansParticuliers } from '@/features/projetsPublics/PlansParticuliers';
@@ -49,6 +50,7 @@ export default async function PageProjet({ params }: { params: Params }) {
   const autres = (await projetsPublies().catch(() => ({ vues: [] as (typeof v)[] }))).vues;
   const formulaire = v.ouvert ? (
     <>
+      {v.fin ? <RappelFin fin={v.fin} /> : null}
       <FormulaireInscription
         groupes={groupesMetiers()}
         chantiers={chantiersParMetier()}

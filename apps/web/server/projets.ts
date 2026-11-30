@@ -1,7 +1,12 @@
 import 'server-only';
 import { cheminProjet, vuePubliqueProjet, type VuePubliqueProjet } from '@ph/core/projets';
 import { appAdmin, bucketFichiers } from '@ph/firebase/admin';
-import { lireProjetPublie, lireProjetsPublies, type ProjetDoc } from '@ph/firebase/projets';
+import {
+  cloturerSiEchus,
+  lireProjetPublie,
+  lireProjetsPublies,
+  type ProjetDoc,
+} from '@ph/firebase/projets';
 import { getFirestore } from 'firebase-admin/firestore';
 import { nomMetier } from '@/features/pro/metiers';
 import { flagActif } from './flags';
@@ -16,9 +21,18 @@ export const bucketProjets = () => bucketFichiers();
 export const vuePublique = (p: ProjetDoc, maintenant = Date.now()): VuePubliqueProjet =>
   vuePubliqueProjet(p, { nomMetier, maintenant });
 
+/**
+ * Clôture immédiate des projets lus dont l'échéance est passée (la tâche planifiée le fait aussi
+ * toutes les heures) ; un échec n'empêche jamais l'affichage, la vue publique les ferme déjà.
+ */
+export async function clotureEchus(docs: ProjetDoc[]): Promise<void> {
+  await cloturerSiEchus(servicesProjets(), docs).catch(() => undefined);
+}
+
 /** Projets publiés, vue publique : ouverts d'abord (les plus récents), puis clôturés. */
 export async function projetsPublies(): Promise<{ docs: ProjetDoc[]; vues: VuePubliqueProjet[] }> {
   const docs = await lireProjetsPublies(dbProjets());
+  await clotureEchus(docs);
   const tries = [...docs].sort(
     (a, b) => Number(b.statut === 'ouvert') - Number(a.statut === 'ouvert') || b.numero - a.numero,
   );
@@ -29,6 +43,7 @@ export async function projetsPublies(): Promise<{ docs: ProjetDoc[]; vues: VuePu
 export async function projetPublie(numero: number) {
   if (!Number.isSafeInteger(numero) || numero < 1750) return null;
   const p = await lireProjetPublie(dbProjets(), numero);
+  if (p) await clotureEchus([p]);
   return p ? { doc: p, vue: vuePublique(p) } : null;
 }
 
