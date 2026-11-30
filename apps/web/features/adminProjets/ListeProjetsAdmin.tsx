@@ -16,6 +16,8 @@ export interface LigneProjetAdmin {
   nbPropositions: number;
   /** « 29/11/2026 » : publication (prévue pour un brouillon). */
   date: string;
+  /** Clôture automatique d'un projet ouvert (« 07/12/2026 »), ou `null`. */
+  fin: string | null;
   lien: string;
   courant: boolean;
 }
@@ -120,7 +122,7 @@ export function ListeProjetsAdmin({
                   {x.confie ? ' · confié par une entreprise' : ''}
                   {compacte
                     ? ''
-                    : ` · ${x.statut === 'brouillon' ? 'publication prévue le' : 'publié le'} ${x.date}`}
+                    : ` · ${x.statut === 'brouillon' ? 'publication prévue le' : 'publié le'} ${x.date}${x.fin ? ` · fin le ${x.fin}` : ''}`}
                 </span>
               </Link>
               {compacte ? null : (

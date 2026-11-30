@@ -17,6 +17,33 @@ export const TAUX_COMMISSION_PROJETS_PB = 500;
 export const commissionCentimes = (montantHtCentimes: number) =>
   Math.round((montantHtCentimes * TAUX_COMMISSION_PROJETS_PB) / 10_000);
 
+/** Un projet publié reçoit des devis 7 jours, puis se clôture seul (modifiable par l'équipe). */
+export const DUREE_PROJET_JOURS = 7;
+export const DUREE_PROJET_MS = DUREE_PROJET_JOURS * 24 * 3600 * 1000;
+
+/** Temps restant avant la clôture, découpé pour le compte à rebours ; `null` une fois échu. */
+export function tempsRestant(fin: number, maintenant: number) {
+  const ms = fin - maintenant;
+  if (ms <= 0) return null;
+  const s = Math.floor(ms / 1000);
+  return {
+    jours: Math.floor(s / 86_400),
+    heures: Math.floor((s % 86_400) / 3600),
+    minutes: Math.floor((s % 3600) / 60),
+    secondes: s % 60,
+  };
+}
+
+/** « 3 j 06 h », « 5 h 12 min », « 4 min » : le temps restant en un coup d'œil. */
+export function texteTempsRestant(fin: number, maintenant: number): string | null {
+  const t = tempsRestant(fin, maintenant);
+  if (!t) return null;
+  const d = (n: number) => String(n).padStart(2, '0');
+  if (t.jours) return `${t.jours} j ${d(t.heures)} h`;
+  if (t.heures) return `${t.heures} h ${d(t.minutes)} min`;
+  return `${Math.max(1, t.minutes)} min`;
+}
+
 /** Sans réponse de l'équipe 7 jours après l'envoi : la proposition est considérée non retenue. */
 export const DELAI_SANS_REPONSE_MS = 7 * 24 * 3600 * 1000;
 
@@ -58,6 +85,8 @@ export interface ProjetLu {
   delai: (typeof DELAIS_PROJET)[number];
   surfaceM2?: number | undefined;
   publieLe?: Date | undefined;
+  /** Clôture automatique prévue (projet ouvert). */
+  clotureAutoLe?: Date | undefined;
   nbPropositions: number;
 }
 
@@ -79,6 +108,7 @@ export const CHAMPS_PUBLICS_PROJET = [
   'origine',
   'publie',
   'ouvert',
+  'fin',
 ] as const;
 
 export interface VuePubliqueProjet {
@@ -100,6 +130,8 @@ export interface VuePubliqueProjet {
   origine: string;
   publie: string | null;
   ouvert: boolean;
+  /** Fin des réponses (ms) pour le compte à rebours ; `null` sans échéance ou clôturé. */
+  fin: number | null;
 }
 
 function texteBudget(min?: number, max?: number): string {
@@ -116,6 +148,8 @@ export function vuePubliqueProjet(
 ): VuePubliqueProjet {
   const nom = (id: string) => ctx.nomMetier(id) ?? id;
   const departement = departementDe(p.codePostal);
+  const ouvert =
+    p.statut === 'ouvert' && (!p.clotureAutoLe || p.clotureAutoLe.getTime() > ctx.maintenant);
   return {
     numero: p.numero,
     lien: cheminProjet(p.numero),
@@ -133,7 +167,9 @@ export function vuePubliqueProjet(
     surface: p.surfaceM2 ? `${p.surfaceM2} m²` : null,
     origine: LIBELLES_ORIGINE[p.origine],
     publie: p.publieLe ? formatRelatif(p.publieLe, ctx.maintenant) : null,
-    ouvert: p.statut === 'ouvert',
+    // Échéance passée : fermé tout de suite, même avant le passage de la tâche de clôture.
+    ouvert,
+    fin: ouvert && p.clotureAutoLe ? p.clotureAutoLe.getTime() : null,
   };
 }
 

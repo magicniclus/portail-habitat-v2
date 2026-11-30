@@ -103,6 +103,12 @@ export const entreeDateProjets = z.strictObject({ projetIds: selection, date: jo
 /** Suppression de plusieurs brouillons d'un coup (jamais un projet publié). */
 export const entreeSupprimerProjets = z.strictObject({ projetIds: selection });
 
+/** Prolonger la période de réponse de plusieurs projets ouverts. */
+export const entreeProlongerProjets = z.strictObject({
+  projetIds: selection,
+  jours: z.number().int().min(1).max(60),
+});
+
 /** Publication de plusieurs brouillons d'un coup. */
 export const entreePublierProjets = z.strictObject({ projetIds: selection });
 

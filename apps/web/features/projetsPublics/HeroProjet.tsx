@@ -11,6 +11,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { conteneur } from '@/features/landings/styles';
+import { CompteRebours } from './CompteRebours';
 
 /** Quadrillage de plan sur fond nuit, et un halo de la couleur d'accent. */
 const FOND = {
@@ -84,6 +85,7 @@ export function HeroProjet({ v, formulaire }: { v: VuePubliqueProjet; formulaire
               {ligne2}
             </span>
           </h1>
+          {v.ouvert && v.fin ? <CompteRebours fin={v.fin} /> : null}
           {d.intro && d.lots.length ? (
             <p className="m-0 max-w-[56ch] text-[clamp(17px,1.6vw,19px)] leading-[1.55] text-blanc/85 max-md:hidden">
               {d.intro}

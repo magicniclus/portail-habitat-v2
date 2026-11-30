@@ -6,6 +6,8 @@ import { appAdmin, PROJET_EMULATEUR } from '../src/admin';
 import { chemins, collections } from '../src/chemins';
 import {
   changerStatutProjet,
+  cloturerProjetsEchus,
+  prolongerProjets,
   choisirPartenaire,
   fichierPourDeposant,
   lireProjetsConfies,
@@ -347,5 +349,34 @@ describe('suppression groupée de projets', () => {
       .where('action', '==', 'adminSupprimerProjet')
       .get();
     expect(audits.size).toBe(2);
+  });
+});
+
+describe('clôture automatique (7 jours, « Prolonger »)', () => {
+  it('échéance à la publication, prolongation, clôture des échus seulement', async () => {
+    const JOUR = 24 * 3600 * 1000;
+    const a = await enregistrerProjet(s(), { acteurUid: 'adm', saisie: saisie(), centre: LYON });
+    const b = await enregistrerProjet(s(), { acteurUid: 'adm', saisie: saisie(), centre: LYON });
+    for (const p of [a, b])
+      await changerStatutProjet(s(), { acteurUid: 'adm', projetId: p.id, statut: 'ouvert' });
+    const fin = async (id: string) =>
+      (
+        (await db.doc(chemins.projet(id)).get()).get('clotureAutoLe') as { toMillis(): number }
+      ).toMillis();
+    expect(await fin(a.id)).toBe(t + 7 * JOUR);
+    expect(await prolongerProjets(s(), { acteurUid: 'adm', projetIds: [b.id], jours: 3 })).toBe(1);
+    expect(await fin(b.id)).toBe(t + 10 * JOUR);
+    t += 8 * JOUR;
+    expect(await cloturerProjetsEchus(s())).toBe(1);
+    const pa = (await db.doc(chemins.projet(a.id)).get()).data()!;
+    expect(pa.statut).toBe('cloture');
+    expect(pa.clotureLe.toMillis()).toBe(t - JOUR);
+    expect((await db.doc(chemins.projet(b.id)).get()).get('statut')).toBe('ouvert');
+    await expect(
+      prolongerProjets(s(), { acteurUid: 'adm', projetIds: [a.id], jours: 7 }),
+    ).rejects.toThrow(/n’est pas ouvert/);
+    // Rouvert : 7 nouveaux jours à partir de maintenant.
+    await changerStatutProjet(s(), { acteurUid: 'adm', projetId: a.id, statut: 'ouvert' });
+    expect(await fin(a.id)).toBe(t + 7 * JOUR);
   });
 });

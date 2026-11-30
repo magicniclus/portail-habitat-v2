@@ -1,5 +1,5 @@
 import { appAdmin } from '@ph/firebase/admin';
-import { prevenirPropositionsSansReponse } from '@ph/firebase/projets';
+import { cloturerProjetsEchus, prevenirPropositionsSansReponse } from '@ph/firebase/projets';
 import { getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
@@ -19,5 +19,17 @@ export const projetsSansReponse = onSchedule(
       notifier,
     });
     logger.info('Projets : propositions sans réponse prévenues', bilan);
+  },
+);
+
+/**
+ * Projets à chiffrer : toutes les heures, les projets ouverts dont l'échéance (publication + 7 jours,
+ * ou prolongée par l'équipe) est passée sont clôturés. La page publique les ferme déjà à l'échéance.
+ */
+export const projetsEcheance = onSchedule(
+  { schedule: '5 * * * *', region: REGION, timeZone: 'Europe/Paris', timeoutSeconds: 120 },
+  async () => {
+    const n = await cloturerProjetsEchus({ db: getFirestore(appAdmin()), horloge: Date.now });
+    if (n) logger.info('Projets : clôturés à l’échéance', { n });
   },
 );

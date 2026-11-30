@@ -8,6 +8,9 @@ import {
   correspondanceProjet,
   etatPropositionArtisan,
   numeroSuivant,
+  DUREE_PROJET_MS,
+  tempsRestant,
+  texteTempsRestant,
   vuePubliqueProjet,
 } from './index';
 import {
@@ -294,5 +297,48 @@ describe('dépôt d’un devis PDF', () => {
     expect(entreeDepotProposition.safeParse({ ...base, contenu: new Uint8Array() }).success).toBe(
       false,
     );
+  });
+});
+
+describe('clôture automatique et compte à rebours', () => {
+  const t0 = Date.UTC(2026, 10, 30, 12);
+  it('temps restant découpé, textes courts, null une fois échu', () => {
+    const fin = t0 + 3 * 86_400_000 + 6 * 3_600_000 + 12 * 60_000 + 5_000;
+    expect(tempsRestant(fin, t0)).toEqual({ jours: 3, heures: 6, minutes: 12, secondes: 5 });
+    expect(texteTempsRestant(fin, t0)).toBe('3 j 06 h');
+    expect(texteTempsRestant(t0 + 5 * 3_600_000 + 9 * 60_000, t0)).toBe('5 h 09 min');
+    expect(texteTempsRestant(t0 + 20_000, t0)).toBe('1 min');
+    expect(tempsRestant(t0, t0)).toBeNull();
+    expect(texteTempsRestant(t0 - 1, t0)).toBeNull();
+    expect(DUREE_PROJET_MS).toBe(7 * 86_400_000);
+  });
+});
+
+describe('vue publique et échéance', () => {
+  it('ouvert avant l’échéance avec sa fin ; fermé après, sans attendre la tâche', () => {
+    const p = {
+      numero: 1800,
+      statut: 'ouvert' as const,
+      origine: 'equipe' as const,
+      titre: 'Isolation · maison de 97 m²',
+      description: 'Maison à Paris.',
+      metier: 'isolation',
+      metiersSecondaires: [],
+      pointsCles: [],
+      ville: 'Paris',
+      codePostal: '75011',
+      geo: { latitude: 48.8, longitude: 2.3 },
+      delai: 'a_definir' as const,
+      nbPropositions: 0,
+      clotureAutoLe: new Date(Date.UTC(2026, 11, 7, 12)),
+    };
+    const ctx = { nomMetier: () => undefined };
+    const avant = vuePubliqueProjet(p, { ...ctx, maintenant: Date.UTC(2026, 11, 1) });
+    expect(avant).toMatchObject({ ouvert: true, fin: Date.UTC(2026, 11, 7, 12) });
+    const apres = vuePubliqueProjet(p, { ...ctx, maintenant: Date.UTC(2026, 11, 8) });
+    expect(apres).toMatchObject({ ouvert: false, fin: null });
+    expect(
+      vuePubliqueProjet({ ...p, clotureAutoLe: undefined }, { ...ctx, maintenant: 0 }).fin,
+    ).toBeNull();
   });
 });

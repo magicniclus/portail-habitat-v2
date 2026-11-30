@@ -1,5 +1,5 @@
-import { formatRelatif } from '@ph/core/format';
-import { structurerDescription, type VuePubliqueProjet } from '@ph/core/projets';
+import { formatDate, formatRelatif } from '@ph/core/format';
+import { structurerDescription, texteTempsRestant, type VuePubliqueProjet } from '@ph/core/projets';
 import type { PropositionEquipe } from '@ph/firebase/projets';
 import { Badge } from '@ph/ui';
 import { ArrowSquareOutIcon, LightbulbIcon, XIcon } from '@phosphor-icons/react/ssr';
@@ -113,6 +113,12 @@ export function FicheProjetAdmin({
         {ligne('Secteur', vue.lieu)}
         {ligne('Budget', vue.budget)}
         {ligne('Délai', vue.delai)}
+        {vue.fin
+          ? ligne(
+              'Fin des réponses',
+              `${formatDate(vue.fin, 'dateHeure')} (dans ${texteTempsRestant(vue.fin, maintenant)})`,
+            )
+          : null}
         {ligne('Surface', vue.surface)}
         {ligne('Métiers', [vue.metier, ...vue.metiersSecondaires].join(', '))}
         {confiePar ? ligne('Origine', `Confié par ${confiePar}`) : null}

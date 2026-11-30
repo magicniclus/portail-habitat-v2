@@ -3,7 +3,12 @@
 import { Button } from '@ph/ui';
 import { XIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
-import { daterProjetsAdmin, publierProjetsAdmin, supprimerProjetsAdmin } from './actions';
+import {
+  daterProjetsAdmin,
+  prolongerProjetsAdmin,
+  publierProjetsAdmin,
+  supprimerProjetsAdmin,
+} from './actions';
 
 export type Retour = { ok: boolean; texte: string };
 
@@ -29,6 +34,7 @@ export function BarreSelection({
 
   const QUESTIONS = {
     dater: null,
+    prolonger: null,
     publier: `Publier ${n} projet(s) ? Les artisans du métier et du secteur seront prévenus par email.`,
     supprimer: `Supprimer définitivement ${n} projet(s), les coordonnées de leurs clients et les devis reçus ? Les projets ouverts disparaissent du site.`,
   };
@@ -39,16 +45,21 @@ export function BarreSelection({
     const r =
       quoi === 'dater'
         ? await daterProjetsAdmin({ projetIds, date })
-        : quoi === 'publier'
-          ? await publierProjetsAdmin({ projetIds })
-          : await supprimerProjetsAdmin({ projetIds });
+        : quoi === 'prolonger'
+          ? await prolongerProjetsAdmin({ projetIds, jours: 7 })
+          : quoi === 'publier'
+            ? await publierProjetsAdmin({ projetIds })
+            : await supprimerProjetsAdmin({ projetIds });
     setEnvoi(false);
-    const fait = { dater: 'Date appliquée à', publier: 'Publiés :', supprimer: 'Supprimés :' }[
-      quoi
-    ];
+    const fait = {
+      dater: 'Date appliquée à',
+      prolonger: 'Prolongés de 7 jours :',
+      publier: 'Publiés :',
+      supprimer: 'Supprimés :',
+    }[quoi];
     onFait(
       r.ok ? { ok: true, texte: `${fait} ${r.data} projet(s).` } : { ok: false, texte: r.message },
-      r.ok && quoi !== 'dater',
+      r.ok && (quoi === 'publier' || quoi === 'supprimer'),
     );
   };
 
@@ -85,6 +96,9 @@ export function BarreSelection({
         </Button>
       </span>
       <span className="ml-auto flex flex-wrap gap-2">
+        <Button variant="secondaire" disabled={envoi} onClick={() => void lancer('prolonger')}>
+          Prolonger de 7 jours
+        </Button>
         <Button disabled={envoi} onClick={() => void lancer('publier')}>
           Publier la sélection
         </Button>

@@ -60,6 +60,8 @@ export const projet = z
     /** Brouillon : date de publication choisie par l'équipe (reprise dans `publieLe`). */
     datePrevue: horodatage.optional(),
     publieLe: horodatage.optional(),
+    /** Clôture automatique prévue : publication + 7 jours, repoussée par « Prolonger ». */
+    clotureAutoLe: horodatage.optional(),
     clotureLe: horodatage.optional(),
     nbPropositions: z.number().int().nonnegative().default(0),
     creePar: z.string(),

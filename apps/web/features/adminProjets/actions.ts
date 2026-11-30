@@ -13,6 +13,7 @@ import {
   entreeDateProjets,
   entreeDecisionProposition,
   entreeImportProjets,
+  entreeProlongerProjets,
   entreePublierProjets,
   entreeSupprimerProjets,
   entreeSaisieProjet,
@@ -25,6 +26,7 @@ import {
   daterProjets,
   deciderProposition,
   enregistrerProjet,
+  prolongerProjets,
   suivreSignature,
   supprimerProjets,
 } from '@ph/firebase/projets';
@@ -192,6 +194,11 @@ const supprimer = actionAdmin(
   },
 );
 
+const prolonger = actionAdmin(
+  { schema: entreeProlongerProjets, nom: 'adminProlongerProjets', permission: 'projets.gerer' },
+  async (e, ctx) => prolongerProjets(servicesProjets(), { acteurUid: ctx.uid!, ...e }),
+);
+
 const fin = <T>(r: Resultat<T>) => {
   revalidatePath('/admin/projets');
   revalidatePath('/pro/projets');
@@ -221,4 +228,7 @@ export async function publierProjetsAdmin(e: z.input<typeof entreePublierProjets
 }
 export async function supprimerProjetsAdmin(e: z.input<typeof entreeSupprimerProjets>) {
   return fin(await supprimer(e));
+}
+export async function prolongerProjetsAdmin(e: z.input<typeof entreeProlongerProjets>) {
+  return fin(await prolonger(e));
 }

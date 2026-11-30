@@ -42,6 +42,7 @@ export function versProjet(d: DocumentSnapshot): ProjetDoc {
     delai: g<ProjetLu['delai']>('delai'),
     surfaceM2: optionnel<number>('surfaceM2'),
     publieLe: date(d.get('publieLe')),
+    clotureAutoLe: date(d.get('clotureAutoLe')),
     nbPropositions: optionnel<number>('nbPropositions') ?? 0,
     ...(d.get('demandeId') ? { demandeId: g<string>('demandeId') } : {}),
     ...(date(d.get('clotureLe')) ? { clotureLe: date(d.get('clotureLe'))! } : {}),

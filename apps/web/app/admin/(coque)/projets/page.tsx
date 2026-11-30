@@ -148,6 +148,7 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
             confie: Boolean(x.deposePar),
             nbPropositions: x.nbPropositions,
             date: formatDate(x.publieLe ?? x.datePrevue ?? maintenant),
+            fin: x.statut === 'ouvert' && x.clotureAutoLe ? formatDate(x.clotureAutoLe) : null,
             lien: url({ id: x.id }),
             courant: x.id === p.id,
           }))}

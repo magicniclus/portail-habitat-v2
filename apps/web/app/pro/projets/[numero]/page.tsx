@@ -11,6 +11,8 @@ import { piedPro } from '@/features/pro/navigation';
 import { HeroProjet } from '@/features/projetsPublics/HeroProjet';
 import { LotsProjet } from '@/features/projetsPublics/LotsProjet';
 import { ParcoursProjet } from '@/features/projetsPublics/ParcoursProjet';
+import { PlansParticuliers } from '@/features/projetsPublics/PlansParticuliers';
+import { SectionMaison } from '@/features/projetsPublics/SectionMaison';
 import { ProjetsProches } from '@/features/projetsPublics/ProjetsProches';
 import { PiedPublic } from '@/features/vitrine/PiedPublic';
 import { styleSerifTitres } from '@/features/vitrine/serifTitres';
@@ -85,6 +87,7 @@ export default async function PageProjet({ params }: { params: Params }) {
       <EnTeteLanding bandeau={L.bandeau} />
       <main style={styleSerifTitres}>
         <HeroProjet v={v} formulaire={formulaire} />
+        <SectionMaison v={v} />
         <LotsProjet v={v} />
         <ParcoursProjet v={v} />
         <ProjetsProches v={v} projets={autres} />
@@ -96,6 +99,7 @@ export default async function PageProjet({ params }: { params: Params }) {
             cta="Soumettre mon devis au client"
           />
         ) : null}
+        <PlansParticuliers />
       </main>
       <PiedPublic {...piedPro} variantLogo="pro" clair />
       <div aria-hidden="true" className="h-[76px] md:hidden" />

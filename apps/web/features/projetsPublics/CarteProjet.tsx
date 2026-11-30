@@ -3,6 +3,7 @@ import { Badge, cn } from '@ph/ui';
 import { CalendarBlankIcon, MapPinIcon, RulerIcon, WalletIcon } from '@phosphor-icons/react/ssr';
 import type { Route } from 'next';
 import Link from 'next/link';
+import { FinDans } from './CompteRebours';
 
 /**
  * Carte d'un projet à chiffrer (D95) : numéro, type de travaux, secteur, budget, délai ; jamais de
@@ -52,7 +53,13 @@ export function CarteProjet({ p, titreNiveau = 3 }: { p: VuePubliqueProjet; titr
         {p.surface ? info(RulerIcon, p.surface) : null}
       </ul>
       <p className="m-0 flex flex-wrap items-center justify-between gap-2 border-t border-trait pt-3 text-sm">
-        <span className="text-neutre-700">{p.ouvert ? 'Ouvert aux devis' : 'Projet attribué'}</span>
+        {p.ouvert && p.fin ? (
+          <FinDans fin={p.fin} className="font-semibold text-danger" />
+        ) : (
+          <span className="text-neutre-700">
+            {p.ouvert ? 'Ouvert aux devis' : 'Projet attribué'}
+          </span>
+        )}
         {p.ouvert ? (
           <span aria-hidden="true" className="font-bold text-accent-700">
             Soumettre mon devis →

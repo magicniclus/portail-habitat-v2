@@ -1,6 +1,6 @@
 import { ErreurMetier } from '@ph/core/erreurs';
 import { encoderGeohash } from '@ph/core/geo';
-import { commissionCentimes, numeroSuivant } from '@ph/core/projets';
+import { commissionCentimes, DUREE_PROJET_MS, numeroSuivant } from '@ph/core/projets';
 import type { EntreeSaisieProjet } from '@ph/core/schemas';
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { chemins, collections } from '../../chemins';
@@ -138,6 +138,10 @@ export async function changerStatutProjet(
       statut: e.statut,
       updatedAt: t0,
       ...(premierePublication ? { publieLe, datePrevue: FieldValue.delete() } : {}),
+      // Ouvert (ou rouvert) : 7 jours de réponses à partir de maintenant.
+      ...(e.statut === 'ouvert'
+        ? { clotureAutoLe: Timestamp.fromMillis(t0.toMillis() + DUREE_PROJET_MS) }
+        : {}),
       ...(e.statut === 'cloture' ? { clotureLe: t0 } : { clotureLe: FieldValue.delete() }),
     });
     auditerAdmin(
@@ -246,6 +250,69 @@ export async function supprimerProjets(
     });
     return { supprimes: docs.length, fichiers };
   });
+}
+
+/**
+ * Prolonge de `jours` la période de réponse de projets ouverts (à partir de l'échéance prévue, ou
+ * de maintenant si elle est passée ou absente). Un brouillon ou un projet clôturé est refusé.
+ */
+export async function prolongerProjets(
+  s: Services,
+  e: { acteurUid: string; projetIds: string[]; jours: number },
+): Promise<number> {
+  const refs = [...new Set(e.projetIds)].map((id) => s.db.doc(chemins.projet(id)));
+  const maintenant = s.horloge();
+  return s.db.runTransaction(async (t) => {
+    const docs = await t.getAll(...refs);
+    for (const d of docs) {
+      if (!d.exists) throw new ErreurMetier('INTROUVABLE');
+      if (d.get('statut') !== 'ouvert')
+        throw new ErreurMetier(
+          'PRECONDITION',
+          `Le projet n°${d.get('numero') as number} n’est pas ouvert : publiez-le ou rouvrez-le d’abord.`,
+        );
+    }
+    for (const d of docs) {
+      const avant = (d.get('clotureAutoLe') as Timestamp | undefined)?.toMillis() ?? 0;
+      const fin = Math.max(avant, maintenant) + e.jours * 24 * 3600 * 1000;
+      t.update(d.ref, {
+        clotureAutoLe: Timestamp.fromMillis(fin),
+        updatedAt: Timestamp.fromMillis(maintenant),
+      });
+      auditerAdmin(
+        s.db,
+        {
+          acteurUid: e.acteurUid,
+          action: 'adminProlongerProjet',
+          cible: d.ref.path,
+          apres: { clotureAutoLe: fin },
+        },
+        maintenant,
+        t,
+      );
+    }
+    return docs.length;
+  });
+}
+
+/**
+ * Tâche planifiée : les projets ouverts dont l'échéance est passée sont clôturés (date de clôture =
+ * l'échéance). Lecture sur le seul statut, filtre en mémoire : aucun index à déployer.
+ */
+export async function cloturerProjetsEchus(s: Services): Promise<number> {
+  const maintenant = s.horloge();
+  const r = await s.db.collection(collections.projets).where('statut', '==', 'ouvert').get();
+  const echus = r.docs.filter((d) => {
+    const fin = d.get('clotureAutoLe') as Timestamp | undefined;
+    return fin !== undefined && fin.toMillis() <= maintenant;
+  });
+  for (const d of echus)
+    await d.ref.update({
+      statut: 'cloture',
+      clotureLe: d.get('clotureAutoLe') as Timestamp,
+      updatedAt: Timestamp.fromMillis(maintenant),
+    });
+  return echus.length;
 }
 
 export interface PropositionEquipe {
