@@ -7,6 +7,7 @@ import { chemins, collections } from '../src/chemins';
 import {
   changerStatutProjet,
   cloturerProjetsEchus,
+  cloturerSiEchus,
   prolongerProjets,
   recalculerProjets,
   choisirPartenaire,
@@ -407,5 +408,19 @@ describe('projets publiés avant l’échéance automatique, recalcul des prix',
       budgetMinCentimes: 100,
       budgetMaxCentimes: 200,
     });
+  });
+});
+
+describe('clôture immédiate à la lecture', () => {
+  it('les projets lus dont l’échéance est passée sont clôturés en base et dans la liste', async () => {
+    const JOUR = 24 * 3600 * 1000;
+    const a = await enregistrerProjet(s(), { acteurUid: 'adm', saisie: saisie(), centre: LYON });
+    await changerStatutProjet(s(), { acteurUid: 'adm', projetId: a.id, statut: 'ouvert' });
+    const lus = await lireProjetsPublies(db);
+    expect(await cloturerSiEchus(s(), lus)).toEqual([]);
+    t += 8 * JOUR;
+    expect(await cloturerSiEchus(s(), lus)).toEqual([a.id]);
+    expect(lus[0]!.statut).toBe('cloture');
+    expect((await db.doc(chemins.projet(a.id)).get()).get('statut')).toBe('cloture');
   });
 });

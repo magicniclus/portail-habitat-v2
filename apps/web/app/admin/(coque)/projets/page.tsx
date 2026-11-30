@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { FicheProjetAdmin } from '@/features/adminProjets/FicheProjetAdmin';
 import { ListeProjetsAdmin } from '@/features/adminProjets/ListeProjetsAdmin';
 import { maintenantServeur } from '@/server/adminLectures';
-import { dbProjets, vuePublique } from '@/server/projets';
+import { clotureEchus, dbProjets, vuePublique } from '@/server/projets';
 import { pageAdmin } from '@/server/sessionAdmin';
 
 export const metadata: Metadata = { title: 'Projets à chiffrer' };
@@ -37,6 +37,8 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
     lireProjetsEquipe(db),
     p.id ? lireProjetEquipe(db, p.id) : null,
   ]);
+  // Échéance passée : clôturé tout de suite (sans attendre la tâche planifiée).
+  await clotureEchus([...tous, ...(fiche ? [fiche.projet] : [])]);
   // Par défaut : les brouillons s'il y en a (le travail à faire), sinon tous.
   const filtre = (
     p.f && p.f in ONGLETS ? p.f : tous.some((x) => x.statut === 'brouillon') ? 'brouillon' : 'tous'
