@@ -30,11 +30,11 @@ export function EquipementsMaison({ d }: { d: OutilsDessin }) {
       />
       {actif('electricite') ? (
         <path
-          d="M294 356 H420 V342 M420 352 V342 M294 372 H440 V446 M440 446 h10"
+          d="M294 356 H340 V342 M294 372 H380 V446 H450"
           className={cn(ligne('electricite'), anime('electricite', anim.trace))}
         />
       ) : null}
-      {[420, 610].map((x) => (
+      {[340, 610].map((x) => (
         <g key={x}>
           <line x1={x} y1="340" x2={x} y2="350" className={trait} />
           {actif('electricite') ? (
@@ -100,31 +100,31 @@ export function EquipementsMaison({ d }: { d: OutilsDessin }) {
       {actif('ventilation') ? (
         <>
           <path
-            d="M600 300 V340 M600 300 H640"
+            d="M436 294 V322 M462 281 H500"
             className={cn('fill-none stroke-accent [stroke-width:5] [stroke-linecap:round]')}
           />
           <rect
-            x="574"
-            y="286"
+            x="410"
+            y="268"
             width="52"
-            height="28"
+            height="26"
             rx="5"
             className="fill-accent-100 stroke-accent [stroke-width:2.5]"
           />
           <g className={anim.tourne}>
             <circle
-              cx="600"
-              cy="300"
+              cx="436"
+              cy="281"
               r="10"
               className="fill-blanc stroke-accent [stroke-width:2]"
             />
-            <path d="M600 291 V309 M591 300 H609" className="stroke-accent [stroke-width:2]" />
+            <path d="M436 272 V290 M427 281 H445" className="stroke-accent [stroke-width:2]" />
           </g>
           {[0, 1].map((i) => (
             <path
               key={i}
-              d={vague(648, 312)}
-              transform="rotate(90 648 300)"
+              d={vague(506, 293)}
+              transform="rotate(90 506 281)"
               className={cn(
                 'fill-none stroke-accent [stroke-width:2]',
                 anim.souffle,

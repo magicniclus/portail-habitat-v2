@@ -19,6 +19,12 @@ const PAR_LOT: [RegExp, PartieMaison][] = [
   [/isol/i, 'isolation'],
   [/solaire|panneau/i, 'solaire'],
   [/ventil|vmc/i, 'ventilation'],
+  [/cuisin/i, 'cuisine'],
+  [/salle de bain|douche|baignoire/i, 'sdb'],
+  [/plomb|chauffe-eau|sanitaire/i, 'plomberie'],
+  [/menuis|fen[eê]tre|vitr|volet|porte/i, 'menuiserie'],
+  [/fa[çc]ade|ravalement|enduit/i, 'facade'],
+  [/clim/i, 'clim'],
 ];
 
 /** Sans lots (projet saisi à la main) : les métiers du projet. */
@@ -35,6 +41,22 @@ const PAR_METIER: Record<string, PartieMaison> = {
   chauffagiste: 'chauffage',
   isolation: 'isolation',
   enr: 'solaire',
+  cuisiniste: 'cuisine',
+  ebeniste: 'cuisine',
+  sdb: 'sdb',
+  plombier: 'plomberie',
+  menuisier: 'menuiserie',
+  vitrier: 'menuiserie',
+  fermeture: 'menuiserie',
+  facadier: 'facade',
+  clim: 'clim',
+  poelier: 'chauffage',
+  poseur: 'sols',
+  decorateur: 'peinture',
+  tapissier: 'peinture',
+  zingueur: 'couverture',
+  etancheur: 'couverture',
+  thermicien: 'isolation',
 };
 
 /**

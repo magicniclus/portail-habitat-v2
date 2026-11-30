@@ -14,7 +14,13 @@ export type PartieMaison =
   | 'chauffage'
   | 'isolation'
   | 'solaire'
-  | 'ventilation';
+  | 'ventilation'
+  | 'cuisine'
+  | 'sdb'
+  | 'plomberie'
+  | 'menuiserie'
+  | 'facade'
+  | 'clim';
 
 /** Classes d'animation du module CSS (noms connus : jamais `undefined`). */
 export const anim = styles as Record<

@@ -2,6 +2,7 @@ import { cn } from '@ph/ui';
 import { DecorMaison } from './DecorMaison';
 import { EquipementsMaison } from './EquipementsMaison';
 import { MobilierMaison } from './MobilierMaison';
+import { PiecesMaison } from './PiecesMaison';
 import { anim, outilsDessin, type PartieMaison } from './outilsMaison';
 import { StructureMaison } from './StructureMaison';
 
@@ -12,15 +13,21 @@ const REPERES: Record<PartieMaison, [number, number]> = {
   couverture: [330, 176],
   charpente: [470, 160],
   solaire: [640, 148],
-  ventilation: [548, 286],
+  ventilation: [470, 290],
   isolation: [258, 300],
   electricite: [285, 336],
   placo: [476, 396],
-  peinture: [517, 330],
+  peinture: [450, 340],
   chauffage: [335, 470],
   sols: [420, 476],
   maconnerie: [600, 492],
   pac: [764, 418],
+  cuisine: [540, 392],
+  sdb: [600, 262],
+  plomberie: [283, 384],
+  menuiserie: [372, 364],
+  facade: [697, 330],
+  clim: [319, 258],
 };
 
 /**
@@ -41,7 +48,8 @@ export function MaisonTravaux({ parties }: { parties: Map<PartieMaison, number> 
       <title id="maison-titre">Les travaux du projet, partie par partie</title>
       <DecorMaison />
       <StructureMaison d={d} />
-      <MobilierMaison />
+      <MobilierMaison d={d} />
+      <PiecesMaison d={d} />
       <EquipementsMaison d={d} />
       {[...parties.entries()].map(([p, n]) => {
         const [x, y] = REPERES[p];

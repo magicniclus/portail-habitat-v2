@@ -2,13 +2,10 @@ import { cn } from '@ph/ui';
 import { anim, trait, type OutilsDessin } from './outilsMaison';
 import { ToitureMaison } from './ToitureMaison';
 
-/** Symbole d'isolant : demi-cercles alternés, à la verticale (mur) ou à l'horizontale (plancher). */
-function bobine(c: number, debut: number, fin: number, vertical: boolean): string {
+/** Symbole d'isolant dans l'épaisseur d'un mur : demi-cercles alternés, de haut en bas. */
+function bobine(x: number, debut: number, fin: number): string {
   const n = Math.floor((fin - debut) / 12);
-  const pas = Array.from({ length: n }, (_, i) =>
-    vertical ? `a6 6 0 0 ${i % 2} 0 12` : `a6 6 0 0 ${i % 2} 12 0`,
-  ).join(' ');
-  return vertical ? `M${c} ${debut} ${pas}` : `M${debut} ${c} ${pas}`;
+  return `M${x} ${debut} ${Array.from({ length: n }, (_, i) => `a6 6 0 0 ${i % 2} 0 12`).join(' ')}`;
 }
 
 /**
@@ -52,45 +49,52 @@ export function StructureMaison({ d }: { d: OutilsDessin }) {
       ))}
       {/* Intérieur : combles et deux pièces */}
       <path d="M250 252 L470 110 L690 252 V470 H250 Z" className="fill-blanc" />
-      <rect x="266" y="340" width="204" height="118" className="fill-neutre-100" />
-      {/* Mur à peindre (pièce de droite) */}
       <rect
-        x="482"
+        x="266"
         y="340"
-        width="192"
+        width="204"
         height="118"
         className={zone('peinture', 'fill-neutre-100')}
       />
+      {/* Cuisine (pièce de droite) */}
+      <rect x="482" y="340" width="192" height="118" className="fill-neutre-100" />
       {actif('peinture') ? (
         <>
           <rect
-            x="500"
+            x="436"
             y="346"
-            width="34"
-            height="106"
+            width="28"
+            height="62"
             rx="3"
             className={cn('fill-accent-300', anime('peinture', anim.coulee))}
           />
           <g className={anime('peinture', anim.rouleau)}>
             <rect
-              x="542"
-              y="352"
-              width="44"
-              height="16"
+              x="392"
+              y="350"
+              width="38"
+              height="14"
               rx="7"
               className="fill-accent stroke-accent-700 [stroke-width:1.5]"
             />
             <path
-              d="M564 368 V392 H552"
+              d="M411 364 V384 H402"
               className="fill-none stroke-accent-700 [stroke-width:3] [stroke-linecap:round]"
             />
           </g>
         </>
       ) : null}
+      {/* Façade : enduit extérieur, si le projet le comprend */}
+      {actif('facade') ? (
+        <g className="fill-accent-200 stroke-accent [stroke-width:2]">
+          <rect x="243" y="252" width="8" height="226" rx="2" />
+          <rect x="689" y="252" width="8" height="226" rx="2" />
+        </g>
+      ) : null}
       {/* Murs extérieurs */}
       <rect x="250" y="252" width="16" height="218" className={cn('fill-neutre-200', trait)} />
       <rect x="674" y="252" width="16" height="218" className={cn('fill-neutre-200', trait)} />
-      {/* Isolant (laine en boucles) : murs, plancher des combles et rampants, si le projet l'inclut */}
+      {/* Isolant (laine en boucles) : murs et rampants (combles habités), si le projet l'inclut */}
       {actif('isolation') ? (
         <g className="fill-none stroke-accent [stroke-width:2] [stroke-linecap:round]">
           <rect
@@ -107,17 +111,8 @@ export function StructureMaison({ d }: { d: OutilsDessin }) {
             height="218"
             className="fill-accent-100 stroke-accent [stroke-width:2.5]"
           />
-          <rect
-            x="266"
-            y="320"
-            width="408"
-            height="12"
-            rx="2"
-            className="fill-accent-100 stroke-accent [stroke-width:2]"
-          />
-          <path d={bobine(258, 258, 466, true)} />
-          <path d={bobine(682, 258, 466, true)} />
-          <path d={bobine(270, 326, 670, false)} />
+          <path d={bobine(258, 258, 466)} />
+          <path d={bobine(682, 258, 466)} />
           <path
             d="M268 246 L470 118 L672 246"
             className="stroke-accent-200 [stroke-width:12] [stroke-linejoin:round]"
