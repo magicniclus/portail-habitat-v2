@@ -2,24 +2,14 @@ import { cn } from '@ph/ui';
 import {
   ArrowDownIcon,
   ArrowRightIcon,
-  CheckIcon,
   HandshakeIcon,
   TrendUpIcon,
   UsersThreeIcon,
 } from '@phosphor-icons/react/ssr';
 import type { Route } from 'next';
 import Link from 'next/link';
+import { BandeauPro } from '@/features/espacePro/BandeauPro';
 import { routes } from '@/lib/routes';
-
-/** Quadrillage de plan sur fond nuit, comme les pages projets publiques. */
-const FOND = {
-  backgroundImage: [
-    'radial-gradient(50% 90% at 100% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%)',
-    'linear-gradient(color-mix(in srgb, var(--color-blanc) 6%, transparent) 1px, transparent 1px)',
-    'linear-gradient(90deg, color-mix(in srgb, var(--color-blanc) 6%, transparent) 1px, transparent 1px)',
-  ].join(', '),
-  backgroundSize: 'auto, 28px 28px, 28px 28px',
-};
 
 const GARANTIES = [
   'Gratuit pour répondre',
@@ -38,48 +28,33 @@ export function EnTeteProjetsPro({ secteur, autres }: { secteur: number; autres:
   const n = secteur || autres;
   return (
     <div className="grid gap-4">
-      <section
-        className="grid gap-4 overflow-hidden rounded-[22px] bg-nuit p-[clamp(18px,3vw,32px)] text-blanc shadow-lg"
-        style={FOND}
-      >
-        <div className="grid gap-2">
-          <h1 className="m-0 text-[clamp(26px,3vw,36px)] leading-[1.1] text-blanc">
-            Projets publiés
-          </h1>
-          <p className="m-0 text-[clamp(17px,1.8vw,21px)] font-semibold text-blanc">
-            {n ? (
-              <>
-                <span className="text-accent-300">
-                  {n} projet{n > 1 ? 's' : ''} ouvert{n > 1 ? 's' : ''}
-                </span>{' '}
-                {secteur ? 'dans votre secteur' : 'en France'} attendent votre devis.
-              </>
-            ) : (
-              'Aucun projet ouvert pour l’instant : vous serez prévenu dès le prochain.'
-            )}
-          </p>
-        </div>
-        <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-          {GARANTIES.map((g) => (
-            <li
-              key={g}
-              className="flex items-center gap-1.5 rounded-pill border border-blanc/20 bg-blanc/10 px-3 py-1.5 text-[14px] font-semibold"
+      <BandeauPro
+        titre="Projets publiés"
+        accroche={
+          n ? (
+            <>
+              <span className="text-accent-300">
+                {n} projet{n > 1 ? 's' : ''} ouvert{n > 1 ? 's' : ''}
+              </span>{' '}
+              {secteur ? 'dans votre secteur' : 'en France'} attendent votre devis.
+            </>
+          ) : (
+            'Aucun projet ouvert pour l’instant : vous serez prévenu dès le prochain.'
+          )
+        }
+        garanties={GARANTIES}
+        actions={
+          n ? (
+            <a
+              href={secteur ? '#secteur' : '#ailleurs'}
+              className={cn(bouton, 'bg-accent-action text-blanc hover:bg-accent-700')}
             >
-              <CheckIcon size={14} weight="bold" aria-hidden="true" className="text-accent-300" />
-              {g}
-            </li>
-          ))}
-        </ul>
-        {n ? (
-          <a
-            href={secteur ? '#secteur' : '#ailleurs'}
-            className={cn(bouton, 'w-fit bg-accent-action text-blanc hover:bg-accent-700')}
-          >
-            {secteur ? 'Voir les projets de mon secteur' : 'Voir les projets'}
-            <ArrowDownIcon size={16} weight="bold" aria-hidden="true" />
-          </a>
-        ) : null}
-      </section>
+              {secteur ? 'Voir les projets de mon secteur' : 'Voir les projets'}
+              <ArrowDownIcon size={16} weight="bold" aria-hidden="true" />
+            </a>
+          ) : null
+        }
+      />
 
       <div className="grid gap-4 md:grid-cols-2">
         <section className="relative grid content-start gap-3 overflow-hidden rounded-[18px] border border-accent-300 bg-blanc p-5 shadow-sm">

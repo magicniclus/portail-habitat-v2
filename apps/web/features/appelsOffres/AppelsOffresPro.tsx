@@ -2,7 +2,8 @@
 
 import { EncartPremium } from '@/features/offres/EncartPremium';
 import type { AppelsOffresPro as Donnees } from '@ph/firebase/matching';
-import { Banner, EmptyState, bouton } from '@ph/ui';
+import { Banner, bouton } from '@ph/ui';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { routes } from '@/lib/routes';
@@ -15,11 +16,14 @@ export function AppelsOffresPro({
   peutDebloquer,
   peutAcheterPack,
   paiementsOuverts,
+  projetsOuverts = false,
 }: {
   d: Donnees;
   peutDebloquer: boolean;
   peutAcheterPack: boolean;
   paiementsOuverts: boolean;
+  /** Projets publiés ouverts (flag) : lien proposé quand aucune demande ne correspond. */
+  projetsOuverts?: boolean;
 }) {
   const [filtre, setFiltre] = useState('tous');
   const [ouvert, setOuvert] = useState<string | null>(null);
@@ -62,10 +66,12 @@ export function AppelsOffresPro({
           ))}
         </div>
       ) : null}
-      <p className="m-0 text-sm text-neutre-800" aria-live="polite">
-        {affichees.length} chantier{affichees.length > 1 ? 's' : ''} affiché
-        {affichees.length > 1 ? 's' : ''}
-      </p>
+      {affichees.length ? (
+        <p className="m-0 text-sm text-neutre-800" aria-live="polite">
+          {affichees.length} chantier{affichees.length > 1 ? 's' : ''} affiché
+          {affichees.length > 1 ? 's' : ''}
+        </p>
+      ) : null}
       {affichees.length ? (
         <ul aria-label="Demandes clients" className="m-0 grid list-none gap-3 p-0">
           {affichees.map((c) => (
@@ -78,13 +84,27 @@ export function AppelsOffresPro({
           ))}
         </ul>
       ) : (
-        <EmptyState titre="Rien qui vous corresponde pour l’instant ?">
-          Élargissez votre rayon d’intervention ou ajoutez des prestations à votre fiche pour
-          recevoir plus de demandes clients.{' '}
-          <Link href={routes.proFiche} className={bouton({ variant: 'fantome' })}>
-            Modifier mes prestations
-          </Link>
-        </EmptyState>
+        <section className="grid justify-items-center gap-3 rounded-[20px] border border-trait bg-blanc px-5 py-10 text-center shadow-sm">
+          <span className="flex size-14 items-center justify-center rounded-full bg-accent-100 text-accent-700">
+            <MagnifyingGlassIcon size={28} weight="bold" aria-hidden="true" />
+          </span>
+          <h2 className="m-0 text-[20px]">Rien qui vous corresponde pour l’instant</h2>
+          <p className="m-0 max-w-[52ch] text-[15.5px] leading-[24px] text-neutre-800">
+            Les nouvelles demandes arrivent chaque jour. Élargissez votre rayon d’intervention ou
+            ajoutez des prestations à votre fiche pour en recevoir davantage : vous êtes prévenu par
+            email dès qu’une demande vous correspond.
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link href={routes.proFiche} className={bouton()}>
+              Élargir ma zone et mes prestations
+            </Link>
+            {projetsOuverts ? (
+              <Link href={routes.proProjets} className={bouton({ variant: 'secondaire' })}>
+                Voir les projets publiés
+              </Link>
+            ) : null}
+          </div>
+        </section>
       )}
       {choisie ? (
         <FeuilleDeblocage
