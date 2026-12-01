@@ -12,7 +12,7 @@ import { flagActif } from '@/server/flags';
 import { lireEspaceProjets } from '@/server/projetsEspace';
 import { sessionPro } from '@/server/sessionPro';
 
-export const metadata: Metadata = { title: 'Projets à chiffrer', robots: { index: false } };
+export const metadata: Metadata = { title: 'Projets publiés', robots: { index: false } };
 
 type Params = Promise<Record<string, string | undefined>>;
 

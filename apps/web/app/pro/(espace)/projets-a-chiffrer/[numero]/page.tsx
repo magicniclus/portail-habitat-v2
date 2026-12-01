@@ -46,7 +46,7 @@ export default async function PageProposer({ params, searchParams }: Props) {
   return (
     <main className="grid max-w-[880px] gap-6 px-[clamp(16px,3vw,32px)] pt-[clamp(20px,3vw,32px)] pb-12">
       <Link href={routes.proProjets} className="text-[15px] font-semibold text-accent-700">
-        ← Projets à chiffrer
+        ← Projets publiés
       </Link>
       {bienvenue ? (
         <AccueilProjet

@@ -30,7 +30,7 @@ const bouton =
   'inline-flex min-h-11 items-center gap-2 rounded-control px-4 font-semibold no-underline';
 
 /**
- * En-tête de « Projets à chiffrer » (espace pro) : le nombre de projets ouverts dans son secteur et
+ * En-tête de « Projets publiés » (espace pro) : le nombre de projets ouverts dans son secteur et
  * l'accès direct, puis deux portes d'entrée : les chantiers en direct (appels d'offres,
  * 3 artisans au plus) et « Confier un projet ».
  */
@@ -44,7 +44,7 @@ export function EnTeteProjetsPro({ secteur, autres }: { secteur: number; autres:
       >
         <div className="grid gap-2">
           <h1 className="m-0 text-[clamp(26px,3vw,36px)] leading-[1.1] text-blanc">
-            Projets à chiffrer
+            Projets publiés
           </h1>
           <p className="m-0 text-[clamp(17px,1.8vw,21px)] font-semibold text-blanc">
             {n ? (

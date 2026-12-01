@@ -59,7 +59,7 @@ export function SuiviProposition({
         <>
           <ConseilsFiche conseils={conseils} />
           <Link href={'/pro/projets' as Route} className="w-fit font-semibold text-accent-700">
-            Voir les autres projets à chiffrer
+            Voir les autres projets publiés
           </Link>
         </>
       ) : null}
