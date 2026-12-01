@@ -1,0 +1,212 @@
+/* Animations de la maison en coupe (page projet). Toutes coupées si l'utilisateur réduit les
+   animations. Les parties du projet seulement : les classes ne sont posées que sur elles. */
+
+.nuage {
+  animation: nuage 14s ease-in-out infinite alternate;
+}
+.nuageLent {
+  animation: nuage 20s ease-in-out infinite alternate-reverse;
+}
+@keyframes nuage {
+  to {
+    transform: translateX(40px);
+  }
+}
+
+.soleil {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: soleil 6s ease-in-out infinite;
+}
+@keyframes soleil {
+  50% {
+    transform: scale(1.08);
+    opacity: 0.75;
+  }
+}
+
+.arbre {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: arbre 7s ease-in-out infinite alternate;
+}
+@keyframes arbre {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+
+.fumee {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fumee 4.5s ease-out infinite;
+  opacity: 0;
+}
+@keyframes fumee {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  25% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18px, -60px) scale(1.6);
+  }
+}
+
+.tourne {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tourne 2.4s linear infinite;
+}
+@keyframes tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.chaleur {
+  animation: chaleur 2.6s ease-in-out infinite;
+  opacity: 0;
+}
+@keyframes chaleur {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px);
+  }
+}
+
+.lueur {
+  animation: lueur 2.2s ease-in-out infinite;
+}
+@keyframes lueur {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.rouleau {
+  animation: rouleau 2.8s ease-in-out infinite alternate;
+}
+@keyframes rouleau {
+  to {
+    transform: translateY(58px);
+  }
+}
+
+.coulee {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: coulee 2.8s ease-in-out infinite alternate;
+}
+@keyframes coulee {
+  from {
+    transform: scaleY(0.05);
+  }
+}
+
+.reflet {
+  animation: reflet 3.6s ease-in-out infinite;
+}
+@keyframes reflet {
+  0% {
+    transform: translateX(-120px);
+    opacity: 0;
+  }
+  30%,
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateX(420px);
+    opacity: 0;
+  }
+}
+
+.trace {
+  stroke-dasharray: 14 10;
+  animation: trace 1.6s linear infinite;
+}
+@keyframes trace {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.souffle {
+  animation: souffle 2.4s ease-out infinite;
+  opacity: 0;
+}
+@keyframes souffle {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+}
+
+.repere {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: repere 2s ease-out infinite;
+}
+@keyframes repere {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
+.retard1 {
+  animation-delay: 0.8s;
+}
+.retard2 {
+  animation-delay: 1.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nuage,
+  .nuageLent,
+  .soleil,
+  .arbre,
+  .fumee,
+  .tourne,
+  .chaleur,
+  .lueur,
+  .rouleau,
+  .coulee,
+  .reflet,
+  .trace,
+  .souffle,
+  .repere {
+    animation: none;
+  }
+  .fumee,
+  .chaleur,
+  .souffle,
+  .reflet {
+    opacity: 0;
+  }
+}
