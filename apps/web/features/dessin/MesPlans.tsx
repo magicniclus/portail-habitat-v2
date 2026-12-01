@@ -1,12 +1,13 @@
 'use client';
 
-import { ArrowUUpLeftIcon, PlusIcon } from '@phosphor-icons/react';
+import { PlusIcon, TrashIcon } from '@phosphor-icons/react';
 import { Banner, Button, EmptyState, Field, Input, Select, Skeleton } from '@ph/ui';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { routes } from '@/lib/routes';
 import { actionPlan, creerPlan, listerPlans, type EspaceDessin, type PlanListe } from './api';
 import { CartePlan } from './CartePlan';
+import { CorbeillePlans } from './CorbeillePlans';
 import { NouveauPlan } from './NouveauPlan';
 import { useRepriseEssai } from './useRepriseEssai';
 
@@ -16,7 +17,7 @@ const normaliser = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLo
 type Etat =
   | { etat: 'chargement' }
   | { etat: 'erreur'; message: string }
-  | { etat: 'pret'; plans: PlanListe[] };
+  | { etat: 'pret'; plans: PlanListe[]; maintenant: number };
 
 /** Mes plans (DES-02) : aperçus, recherche, tri, création, copie, corbeille de 30 jours. */
 export function MesPlans({ espace }: { espace: EspaceDessin }) {
@@ -31,12 +32,13 @@ export function MesPlans({ espace }: { espace: EspaceDessin }) {
   const [recherche, setRecherche] = useState('');
   const [tri, setTri] = useState<'date' | 'titre'>('date');
   const [version, setVersion] = useState(0);
+  const [vue, setVue] = useState<'plans' | 'corbeille'>('plans');
   const recharger = () => setVersion((v) => v + 1);
   useEffect(() => {
     let actif = true;
     void listerPlans(espace).then((r) => {
       if (!actif) return;
-      if (r.ok) setE({ etat: 'pret', plans: r.data });
+      if (r.ok) setE({ etat: 'pret', plans: r.data, maintenant: Date.now() });
       else if (r.code === 'NON_AUTHENTIFIE')
         router.replace(routes.connexionSuite(window.location.pathname + window.location.search));
       else setE({ etat: 'erreur', message: r.message });
@@ -89,7 +91,39 @@ export function MesPlans({ espace }: { espace: EspaceDessin }) {
       </div>
       {reprise ? <Banner tone="attention">{reprise}</Banner> : null}
       {message ? <Banner tone="attention">{message}</Banner> : null}
-      {actifs.length === 0 ? (
+      {corbeille.length || vue === 'corbeille' ? (
+        <div
+          role="tablist"
+          aria-label="Plans"
+          className="flex w-fit gap-1 rounded-[14px] bg-neutre-100 p-1"
+        >
+          {(
+            [
+              ['plans', `Mes plans (${actifs.length})`],
+              ['corbeille', `Corbeille (${corbeille.length})`],
+            ] as const
+          ).map(([v, libelle]) => (
+            <button
+              key={v}
+              type="button"
+              role="tab"
+              aria-selected={vue === v}
+              onClick={() => setVue(v)}
+              className="flex min-h-11 items-center gap-2 rounded-[10px] px-4 text-sm font-semibold text-neutre-800 aria-selected:bg-blanc aria-selected:text-texte aria-selected:shadow-sm"
+            >
+              {v === 'corbeille' ? <TrashIcon size={16} aria-hidden="true" /> : null}
+              {libelle}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {vue === 'corbeille' ? (
+        <CorbeillePlans
+          plans={corbeille}
+          maintenant={e.maintenant}
+          restaurer={(id) => void agir('restaurer', id)}
+        />
+      ) : actifs.length === 0 ? (
         <EmptyState
           titre="Aucun plan pour l’instant"
           action={<Button onClick={() => setNouveau(true)}>Créer mon premier plan</Button>}
@@ -128,27 +162,6 @@ export function MesPlans({ espace }: { espace: EspaceDessin }) {
           </ul>
         </>
       )}
-      {corbeille.length > 0 ? (
-        <details className="rounded-card border border-trait p-4">
-          <summary className="cursor-pointer font-semibold">
-            Corbeille ({corbeille.length}) : supprimés définitivement après 30 jours
-          </summary>
-          <ul className="m-0 mt-3 grid list-none gap-2 p-0">
-            {corbeille.map((p) => (
-              <li key={p.planId} className="flex items-center gap-2">
-                <span className="flex-1">{p.titre}</span>
-                <Button
-                  taille="sm"
-                  variant="secondaire"
-                  onClick={() => void agir('restaurer', p.planId)}
-                >
-                  <ArrowUUpLeftIcon aria-hidden="true" /> Restaurer
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
       <NouveauPlan
         ouvert={nouveau}
         fermer={() => setNouveau(false)}

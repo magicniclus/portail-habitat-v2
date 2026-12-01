@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apercuPlan, TAILLE_APERCU } from './apercu';
+import { apercuPlan, joursAvantEffacement, JOURS_CORBEILLE, TAILLE_APERCU } from './apercu';
 import { contexteTest, niveauMaquette } from './aidesTest';
 import { nouvelleScene } from './migrations';
 
@@ -26,5 +26,16 @@ describe('aperçu de Mes plans (DES-02)', () => {
     const d = apercuPlan({ niveaux: [{ ...n, murs }] });
     expect(d.length).toBeLessThanOrEqual(4_000);
     expect(d.endsWith('Z')).toBe(true);
+  });
+});
+
+describe('corbeille des plans', () => {
+  it('jours restants avant la suppression définitive, jamais négatifs', () => {
+    const jour = 24 * 3600 * 1000;
+    const t0 = Date.UTC(2026, 11, 1);
+    expect(JOURS_CORBEILLE).toBe(30);
+    expect(joursAvantEffacement(t0, t0)).toBe(30);
+    expect(joursAvantEffacement(t0, t0 + 4.5 * jour)).toBe(26);
+    expect(joursAvantEffacement(t0, t0 + 31 * jour)).toBe(0);
   });
 });

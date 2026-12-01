@@ -1,6 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { apercuPlan, migrerScene, nouvelleScene, type Scene } from '@ph/core/dessin';
+import {
+  apercuPlan,
+  JOURS_CORBEILLE,
+  migrerScene,
+  nouvelleScene,
+  type Scene,
+} from '@ph/core/dessin';
 import { peut, type Membre } from '@ph/core/equipe';
 import { ErreurMetier } from '@ph/core/erreurs';
 import { Timestamp, type Firestore, type Transaction } from 'firebase-admin/firestore';
@@ -32,7 +38,7 @@ const INTERVALLE_VERSION_AUTO = 10 * 60 * 1000;
 const VERSIONS_GARDEES = 50;
 const JOUR = 24 * 60 * 60 * 1000;
 const JOURS_HISTORIQUE = 30;
-export const JOURS_CORBEILLE = 30;
+export { JOURS_CORBEILLE };
 
 export interface PlanLu {
   planId: string;

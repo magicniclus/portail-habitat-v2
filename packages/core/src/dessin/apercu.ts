@@ -41,3 +41,12 @@ export function apercuPlan(s: Pick<Scene, 'niveaux'>): string {
   }
   return d;
 }
+
+/** Un plan mis à la corbeille est supprimé définitivement après ce délai (DES-02). */
+export const JOURS_CORBEILLE = 30;
+
+/** Jours restants avant la suppression définitive d'un plan de la corbeille (0 au plus tôt). */
+export function joursAvantEffacement(supprimeLe: number, maintenant: number): number {
+  const fin = supprimeLe + JOURS_CORBEILLE * 24 * 3600 * 1000;
+  return Math.max(0, Math.ceil((fin - maintenant) / (24 * 3600 * 1000)));
+}
