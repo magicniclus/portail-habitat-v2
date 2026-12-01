@@ -53,7 +53,7 @@ export function SidebarPro({
                 <Link
                   key={l.cle}
                   href={href}
-                  title={ouvert ? undefined : l.libelle}
+                  title={l.libelle}
                   aria-current={actif ? 'page' : undefined}
                   className={cn(
                     'relative flex min-h-11 items-center gap-3 rounded-[10px] border text-[15px] no-underline',
@@ -71,7 +71,7 @@ export function SidebarPro({
                     aria-hidden="true"
                     className={cn('flex-none', l.enAvant && 'text-accent-700')}
                   />
-                  <span className={ouvert ? '' : 'sr-only'}>{l.libelle}</span>
+                  <span className={ouvert ? 'min-w-0 truncate' : 'sr-only'}>{l.libelle}</span>
                   {l.enAvant && !actif && !l.badge ? (
                     <span
                       aria-hidden="true"
