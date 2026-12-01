@@ -30,32 +30,49 @@ const droit =
   (m) =>
     actions.some((a) => peut(m, a));
 
+/**
+ * Menu de l'espace pro, dans l'ordre de ce que l'artisan vient faire (décision du propriétaire,
+ * 01/12/2026) : trouver des clients (ses demandes, puis les chantiers à places limitées, mis en
+ * avant, puis les projets à chiffrer), gérer ses chantiers, soigner sa visibilité.
+ */
 const SECTIONS: { titre: string; liens: { cle: PagePro; libelle: string; visible?: Visible }[] }[] =
   [
     {
-      titre: "Vue d'ensemble",
+      titre: '',
+      liens: [{ cle: 'tableauDeBord', libelle: 'Tableau de bord', visible: pas('comptable') }],
+    },
+    {
+      titre: 'Trouver des clients',
       liens: [
-        { cle: 'tableauDeBord', libelle: 'Tableau de bord', visible: pas('comptable') },
-        { cle: 'fiche', libelle: 'Ma fiche', visible: pas('comptable') },
         { cle: 'demandes', libelle: 'Mes demandes', visible: droit('demandes.repondre') },
+        {
+          cle: 'appelsOffres',
+          libelle: 'Chantiers à places limitées',
+          visible: droit('demandes.repondre'),
+        },
+        // Projets à chiffrer (D95) : affiché seulement quand le flag `projetsGratuits` est actif.
+        { cle: 'projets', libelle: 'Projets à chiffrer', visible: droit('demandes.repondre') },
+      ],
+    },
+    {
+      titre: 'Gérer mes chantiers',
+      liens: [
         {
           cle: 'devis',
           libelle: 'Devis & factures',
           visible: droit('devis.gerer', 'factures.emettre'),
         },
+        // Plans (outil Dessin) : affiché seulement quand le flag `dessin` est actif (option de menuPro).
+        { cle: 'dessin', libelle: 'Plans', visible: droit('dessin.gerer') },
       ],
     },
     {
-      titre: 'Gestion',
+      titre: 'Ma visibilité',
       liens: [
-        // Projets à chiffrer (D95) : affiché seulement quand le flag `projetsGratuits` est actif.
-        { cle: 'projets', libelle: 'Projets à chiffrer', visible: droit('demandes.repondre') },
-        { cle: 'appelsOffres', libelle: "Appels d'offres", visible: droit('demandes.repondre') },
+        { cle: 'fiche', libelle: 'Ma fiche', visible: pas('comptable') },
         { cle: 'avis', libelle: 'Mes avis', visible: pas('comptable') },
         { cle: 'site', libelle: 'Mon site internet', visible: droit('site.gerer') },
         { cle: 'statistiques', libelle: 'Statistiques', visible: droit('statistiques.voir') },
-        // Plans (outil Dessin) : affiché seulement quand le flag `dessin` est actif (option de menuPro).
-        { cle: 'dessin', libelle: 'Plans', visible: droit('dessin.gerer') },
       ],
     },
   ];

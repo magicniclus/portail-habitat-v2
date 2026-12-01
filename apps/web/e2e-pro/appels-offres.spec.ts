@@ -30,9 +30,9 @@ test('PRO-05 : crédits insuffisants → carte ou pack ; avec des crédits → d
   const { titre } = await appelOffresInvite(artisanId);
   await connecter(page, COMPTES.proprio, '/pro/appels-d-offres');
   await carte(page, titre)
-    .getByRole('button', { name: /Répondre à cet appel d’offres/ })
+    .getByRole('button', { name: /Répondre à ce chantier/ })
     .click();
-  const feuille = page.getByRole('dialog', { name: 'Répondre à cet appel d’offres' });
+  const feuille = page.getByRole('dialog', { name: 'Répondre à ce chantier' });
   await expect(feuille.getByText('Crédits insuffisants')).toBeVisible();
   await expect(feuille.getByRole('button', { name: /par carte/ })).toBeVisible();
   await expect(
@@ -43,7 +43,7 @@ test('PRO-05 : crédits insuffisants → carte ou pack ; avec des crédits → d
   await soldeCredits(artisanId, 5);
   await page.reload();
   await carte(page, titre)
-    .getByRole('button', { name: /Répondre à cet appel d’offres/ })
+    .getByRole('button', { name: /Répondre à ce chantier/ })
     .click();
   await feuille.getByRole('button', { name: 'Utiliser 2 crédits' }).click();
   await expect(feuille.getByText('Coordonnées débloquées')).toBeVisible();
@@ -63,10 +63,10 @@ test('PRO-06 : la dernière place est prise entre-temps → « Complet », rien 
   await connecter(page, COMPTES.proprio, '/pro/appels-d-offres');
   await expect(carte(page, titre).getByText('Plus qu’une place')).toBeVisible();
   await carte(page, titre)
-    .getByRole('button', { name: /Répondre à cet appel d’offres/ })
+    .getByRole('button', { name: /Répondre à ce chantier/ })
     .click();
   await completerAppelOffres(id);
-  const feuille = page.getByRole('dialog', { name: 'Répondre à cet appel d’offres' });
+  const feuille = page.getByRole('dialog', { name: 'Répondre à ce chantier' });
   await feuille.getByRole('button', { name: 'Utiliser 2 crédits' }).click();
   await expect(feuille.getByText(/Complet/)).toBeVisible();
   expect(await soldeCredits(artisanId)).toBe(5);

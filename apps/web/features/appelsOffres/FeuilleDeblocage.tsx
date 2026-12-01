@@ -66,7 +66,7 @@ export function FeuilleDeblocage({
     <Feuille
       open
       onOpenChange={(o) => (o ? undefined : fermer())}
-      titre="Répondre à cet appel d’offres"
+      titre="Répondre à ce chantier"
       description={`${carte.titre} · ${carte.lieu}`}
     >
       <div className="grid gap-4">

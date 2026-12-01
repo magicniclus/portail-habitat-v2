@@ -40,8 +40,8 @@ export function SidebarPro({
       </Link>
       <nav aria-label="Espace pro" className="grid gap-0.5">
         {menu.map((s) => (
-          <div key={s.titre} className="grid gap-0.5">
-            {ouvert ? (
+          <div key={s.titre || 'accueil'} className="grid gap-0.5">
+            {ouvert && s.titre ? (
               <p className="m-0 px-3 pt-4 pb-1.5 text-xs font-semibold tracking-[0.08em] text-neutre-700 uppercase">
                 {s.titre}
               </p>

@@ -66,7 +66,7 @@ export function CarteAppelOffresPro({
           <>
             <FenetreOffre
               formule="tout_inclus"
-              raison="Cet appel d’offres est réservé quelques heures aux comptes Tout inclus."
+              raison="Ce chantier est réservé quelques heures aux comptes Tout inclus."
               className={bouton({})}
             >
               <LockSimpleIcon aria-hidden="true" /> Débloquer avec Tout inclus
@@ -77,7 +77,7 @@ export function CarteAppelOffresPro({
           </>
         ) : null}
         {c.etat === 'ouvert' && peutDebloquer ? (
-          <Button onClick={ouvrir}>Répondre à cet appel d’offres · {c.textePrix}</Button>
+          <Button onClick={ouvrir}>Répondre à ce chantier · {c.textePrix}</Button>
         ) : null}
         {c.etat === 'ouvert' && !peutDebloquer ? (
           <p className="m-0 text-sm text-neutre-700">
