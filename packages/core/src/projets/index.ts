@@ -269,6 +269,9 @@ export interface ContenuFicheProjets {
   nbAvis: number;
 }
 
+/** Nombre de points vérifiés par `conseilsFicheProjets` (progression de la fiche). */
+export const POINTS_FICHE_PROJETS = 5;
+
 /** Ce qui manque à la fiche pour obtenir plus de réponses, du plus important au moins important. */
 export function conseilsFicheProjets(f: ContenuFicheProjets) {
   const conseils = [
