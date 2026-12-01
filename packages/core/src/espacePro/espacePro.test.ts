@@ -29,16 +29,11 @@ describe('menuPro (D63 : la barre latérale = les outils)', () => {
 
   it('le propriétaire voit tous les outils : clients, chantiers, visibilité', () => {
     const m = menuPro(membre('proprietaire'));
-    expect(m.map((s) => s.titre)).toEqual([
-      '',
-      'Trouver des clients',
-      'Gérer mes chantiers',
-      'Ma visibilité',
-    ]);
+    expect(m.map((s) => s.titre)).toEqual(['', 'Trouver des clients', 'Gestion', 'Ma visibilité']);
     expect(cles(m)).toEqual([
       'tableauDeBord',
-      'demandes',
       'appelsOffres',
+      'demandes',
       'devis',
       'fiche',
       'avis',
@@ -48,9 +43,9 @@ describe('menuPro (D63 : la barre latérale = les outils)', () => {
     // Projets à chiffrer et Plans, avec leur option : après les chantiers en direct.
     expect(cles(menuPro(membre('proprietaire'), {}, {}, { projets: true, dessin: true }))).toEqual([
       'tableauDeBord',
-      'demandes',
       'appelsOffres',
       'projets',
+      'demandes',
       'devis',
       'dessin',
       'fiche',

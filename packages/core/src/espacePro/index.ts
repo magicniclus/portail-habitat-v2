@@ -32,8 +32,8 @@ const droit =
 
 /**
  * Menu de l'espace pro, dans l'ordre de ce que l'artisan vient faire (décision du propriétaire,
- * 01/12/2026) : trouver des clients (ses demandes, puis les chantiers en direct, mis en
- * avant, puis les projets publiés), gérer ses chantiers, soigner sa visibilité.
+ * 01/12/2026) : trouver des clients (chantiers en direct, mis en avant, puis projets publiés),
+ * gestion (ses demandes, devis et factures, plans), visibilité.
  */
 const SECTIONS: { titre: string; liens: { cle: PagePro; libelle: string; visible?: Visible }[] }[] =
   [
@@ -44,7 +44,6 @@ const SECTIONS: { titre: string; liens: { cle: PagePro; libelle: string; visible
     {
       titre: 'Trouver des clients',
       liens: [
-        { cle: 'demandes', libelle: 'Mes demandes', visible: droit('demandes.repondre') },
         {
           cle: 'appelsOffres',
           libelle: 'Chantiers en direct',
@@ -55,8 +54,9 @@ const SECTIONS: { titre: string; liens: { cle: PagePro; libelle: string; visible
       ],
     },
     {
-      titre: 'Gérer mes chantiers',
+      titre: 'Gestion',
       liens: [
+        { cle: 'demandes', libelle: 'Mes demandes', visible: droit('demandes.repondre') },
         {
           cle: 'devis',
           libelle: 'Devis & factures',
