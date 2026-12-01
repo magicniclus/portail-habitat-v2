@@ -11,7 +11,7 @@ import { flagActif } from '@/server/flags';
 import { sessionPro } from '@/server/sessionPro';
 
 export const metadata: Metadata = {
-  title: 'Chantiers en direct',
+  title: 'Demandes clients',
   robots: { index: false },
 };
 
@@ -28,9 +28,7 @@ export default async function PageAppelsOffres() {
     <main className="grid gap-5 px-[clamp(16px,3vw,32px)] pt-[clamp(20px,3vw,32px)] pb-12">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="m-0 mb-1.5 text-[clamp(26px,3vw,34px)] leading-[1.1]">
-            Chantiers en direct
-          </h1>
+          <h1 className="m-0 mb-1.5 text-[clamp(26px,3vw,34px)] leading-[1.1]">Demandes clients</h1>
           <p className="m-0 text-base text-neutre-800">
             {d.cartes.length} chantier{d.cartes.length > 1 ? 's' : ''} ouvert
             {d.cartes.length > 1 ? 's' : ''}

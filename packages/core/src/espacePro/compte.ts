@@ -30,7 +30,7 @@ export const LIGNES_NOTIFS: readonly {
   {
     cle: 'activite',
     libelle: 'Activité',
-    description: 'Messages des clients, chantiers en direct de la zone, rapport hebdomadaire',
+    description: 'Messages et nouvelles demandes clients de la zone, rapport hebdomadaire',
     canaux: ['email', 'sms', 'inapp'],
   },
   {

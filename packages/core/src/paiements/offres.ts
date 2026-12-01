@@ -63,14 +63,14 @@ export const CONTENU_OFFRES: Record<FormulePayante, ContenuOffre> = {
   tout_inclus: {
     promesse: 'Tout Portail Travaux, avec une longueur d’avance',
     accroche:
-      'Le maximum d’occasions de chantiers : en tête de votre secteur, un site optimisé par l’IA et les chantiers en direct avant les autres.',
+      'Le maximum d’occasions de chantiers : en tête de votre secteur, un site optimisé par l’IA et les demandes clients avant les autres.',
     avantages: [
       'Mis en avant sur Portail Travaux : en tête de votre secteur',
       `Label « ${LABEL_PREMIUM} » sur votre fiche et dans l’annuaire`,
       'Votre téléphone et votre site affichés : on peut aussi vous appeler',
       'Site internet optimisé pour Google par l’IA, nom de domaine inclus',
-      'Chantiers en direct visibles 12 h avant les autres artisans',
-      '−15 % sur chaque chantier en direct',
+      'Demandes clients visibles 12 h avant les autres artisans',
+      '−15 % sur chaque demande client',
       'Blog : 15 articles IA par mois, en pilote automatique',
       'Quotas IA doublés et support prioritaire',
     ],

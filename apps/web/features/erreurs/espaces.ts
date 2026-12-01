@@ -32,7 +32,7 @@ export const ESPACES_ERREUR: Record<
     liens: [
       { libelle: 'Mon tableau de bord', href: routes.proTableauDeBord },
       { libelle: 'Mes demandes', href: routes.proDemandes },
-      { libelle: 'Chantiers en direct', href: routes.proAppelsOffres },
+      { libelle: 'Demandes clients', href: routes.proAppelsOffres },
       { libelle: 'Aide', href: routes.proAide },
     ],
   },
