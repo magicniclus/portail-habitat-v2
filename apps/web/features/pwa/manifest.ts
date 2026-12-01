@@ -40,7 +40,7 @@ export function manifestPro() {
       { src: PWA_PRO.icone('maskable'), sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [
-      { name: 'Mes demandes', url: '/pro/demandes' },
+      { name: 'CRM', url: '/pro/demandes' },
       { name: 'Tableau de bord', url: '/pro/tableau-de-bord' },
     ],
   };

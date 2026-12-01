@@ -68,7 +68,7 @@ test.describe('Espace pro : tableau de bord', () => {
     await connecter(page, COMPTES.compta, '/pro/abonnement');
     await page.goto('/pro/tableau-de-bord');
     await expect(page).toHaveURL(/\/pro\/abonnement$/);
-    await expect(page.getByRole('link', { name: /Mes demandes|^demandes$/i })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^CRM$|Mes demandes|^demandes$/i })).toHaveCount(0);
   });
 
   test('MOB-01 à 03 sur les pages de l’espace pro', async ({ page }) => {

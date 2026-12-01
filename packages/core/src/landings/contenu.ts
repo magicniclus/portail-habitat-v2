@@ -190,7 +190,7 @@ const CONTENU: Record<OutilLanding, Brut> = {
         capture: capture(
           'mes-demandes',
           'portailtravaux.fr/pro/demandes',
-          '« Mes demandes » : chaque contact suivi jusqu’au devis.',
+          'Le CRM : chaque contact suivi jusqu’au devis.',
         ),
       },
     ],
@@ -209,7 +209,7 @@ const CONTENU: Record<OutilLanding, Brut> = {
         'portailtravaux.fr/pro',
         'Le tableau de bord : nouvelles demandes, rappels et activité.',
       ),
-      tel: capture('mes-demandes', '', '« Mes demandes » sur téléphone.'),
+      tel: capture('mes-demandes', '', 'Le CRM sur téléphone.'),
     },
     etapes: [
       {
@@ -311,7 +311,7 @@ const CONTENU: Record<OutilLanding, Brut> = {
         icone: 'demandes',
         titre: 'Votre site travaille pendant que vous êtes sur le chantier',
         texte:
-          'Chaque demande de devis arrive dans « Mes demandes » avec le nom, le téléphone et l’adresse du client. Zéro commission, elle est à vous.',
+          'Chaque demande de devis arrive dans votre CRM avec le nom, le téléphone et l’adresse du client. Zéro commission, elle est à vous.',
         points: [
           'Nom et téléphone du prospect',
           'Adresse du chantier',

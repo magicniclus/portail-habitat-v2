@@ -548,7 +548,7 @@ test.describe('Site internet artisan', () => {
       .getByRole('radiogroup', { name: 'Affichage' })
       .getByRole('radio', { name: 'Fenêtre' })
       .click();
-    await expect(page.getByText('Les demandes arrivent dans « Mes demandes ».')).toBeVisible();
+    await expect(page.getByText('Les demandes arrivent dans votre CRM.')).toBeVisible();
 
     await page.getByRole('button', { name: 'Aperçu', exact: true }).click();
     const apercu = page.frameLocator('iframe[title="Aperçu de la page"]');

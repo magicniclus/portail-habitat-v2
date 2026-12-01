@@ -145,7 +145,7 @@ export function ChampAction({
             ]}
             onChange={(formulaire) => maj({ formulaire })}
           />
-          <Info>Les demandes arrivent dans « Mes demandes ».</Info>
+          <Info>Les demandes arrivent dans votre CRM.</Info>
         </>
       ) : null}
       {a.type === 'fichier' ? (

@@ -84,7 +84,7 @@ export function TelephoneDemandes({
             </span>
           </div>
           <div className="flex flex-none items-center justify-between border-b border-trait bg-blanc px-4 pt-1 pb-3">
-            <b className="text-[17px] whitespace-nowrap">Mes demandes</b>
+            <b className="text-[17px] whitespace-nowrap">CRM</b>
             <span className="rounded-pill bg-accent-100 px-2.5 py-0.5 text-[12px] font-bold whitespace-nowrap text-accent-800 tabular-nums">
               {n} nouvelle{n > 1 ? 's' : ''}
             </span>

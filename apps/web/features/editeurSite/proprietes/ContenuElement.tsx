@@ -131,7 +131,7 @@ export function ContenuElement({ el, c }: { el: Element; c: ContexteReglages }) 
           <Info>
             Les champs se règlent dans le tableau de bord du site, onglet{' '}
             <Link href={`${routes.proSite}?onglet=formulaire`}>Formulaire</Link>. Chaque envoi
-            arrive dans « Mes demandes ».
+            arrive dans votre CRM.
           </Info>
         </>
       );

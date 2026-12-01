@@ -9,7 +9,7 @@ import { routes } from '@/lib/routes';
 import { servicesDemandesPro } from '@/server/demandesPro';
 import { sessionPro } from '@/server/sessionPro';
 
-export const metadata: Metadata = { title: 'Mes demandes', robots: { index: false } };
+export const metadata: Metadata = { title: 'CRM', robots: { index: false } };
 
 /** Maquette Mes Demandes : demandes reçues, en temps réel (PRO-01 à 03). */
 export default async function PageMesDemandes() {
@@ -30,7 +30,7 @@ export default async function PageMesDemandes() {
     <main className="grid gap-5 px-[clamp(16px,3vw,32px)] pt-[clamp(20px,3vw,32px)] pb-12">
       <ConfigFirebase />
       <div>
-        <h1 className="m-0 mb-1.5 text-[clamp(26px,3vw,34px)] leading-[1.1]">Mes demandes</h1>
+        <h1 className="m-0 mb-1.5 text-[clamp(26px,3vw,34px)] leading-[1.1]">CRM</h1>
         <p className="m-0 text-base text-neutre-800">
           Les demandes de devis des particuliers de votre zone. Acceptez-en une pour voir les
           coordonnées du particulier.

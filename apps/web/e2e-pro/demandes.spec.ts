@@ -11,7 +11,7 @@ test.describe('Mes demandes', () => {
     const erreurs: string[] = [];
     page.on('pageerror', (e) => erreurs.push(`${e.name}: ${e.message}`));
     await connecter(page, COMPTES.proprio, '/pro/demandes');
-    await expect(page.getByRole('heading', { level: 1, name: 'Mes demandes' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'CRM' })).toBeVisible();
     // Laisse l'écoute s'installer avant l'arrivée de la demande.
     await page.waitForTimeout(1500);
     const { reference } = await proposerDemande(await entrepriseDe(COMPTES.proprio));

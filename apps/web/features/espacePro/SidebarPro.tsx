@@ -60,11 +60,30 @@ export function SidebarPro({
                     ouvert ? 'px-3' : 'justify-center px-0',
                     actif
                       ? 'border-accent-300 bg-accent-100 font-bold text-accent-800'
-                      : 'border-transparent font-medium text-neutre-800 hover:bg-neutre-100',
+                      : l.enAvant
+                        ? 'border-transparent font-bold text-accent-700 hover:bg-accent-100'
+                        : 'border-transparent font-medium text-neutre-800 hover:bg-neutre-100',
                   )}
                 >
-                  <Icone size={20} aria-hidden="true" className="flex-none" />
+                  <Icone
+                    size={20}
+                    weight={l.enAvant ? 'bold' : 'regular'}
+                    aria-hidden="true"
+                    className={cn('flex-none', l.enAvant && 'text-accent-700')}
+                  />
                   <span className={ouvert ? '' : 'sr-only'}>{l.libelle}</span>
+                  {l.enAvant && !actif && !l.badge ? (
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'relative flex size-2.5',
+                        ouvert ? 'ml-auto' : 'absolute top-1.5 right-1.5',
+                      )}
+                    >
+                      <span className="absolute inline-flex size-full rounded-full bg-accent opacity-60 motion-safe:animate-ping" />
+                      <span className="relative inline-flex size-2.5 rounded-full bg-accent" />
+                    </span>
+                  ) : null}
                   <ChargementLien className={ouvert ? 'ml-auto' : 'absolute top-1 right-1'} />
                   {l.badge ? (
                     <span

@@ -277,7 +277,7 @@ export const SECTIONS_PRETES: readonly SectionPrete[] = [
   {
     cle: 'contact',
     nom: 'Contact et devis',
-    description: 'Formulaire relié à « Mes demandes »',
+    description: 'Formulaire relié à votre CRM',
     vignette: { fond: 'blanc', largeurs: [5, 7] },
     section: section(
       'Contact et devis',

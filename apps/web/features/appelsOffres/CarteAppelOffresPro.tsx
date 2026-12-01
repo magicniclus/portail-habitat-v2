@@ -56,7 +56,7 @@ export function CarteAppelOffresPro({
       <div className="flex flex-wrap items-center gap-2">
         {c.etat === 'debloque' ? (
           <Link href={routes.proDemandes} className={bouton({ variant: 'secondaire' })}>
-            Voir les coordonnées dans Mes demandes
+            Voir les coordonnées dans le CRM
           </Link>
         ) : null}
         {c.etat === 'complet' ? (

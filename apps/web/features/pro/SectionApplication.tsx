@@ -9,7 +9,7 @@ const conteneur = 'mx-auto w-full max-w-[1240px] px-[clamp(20px,4vw,44px)]';
 const DEMANDES: CaptureLanding = {
   image: 'mes-demandes',
   url: '',
-  legende: 'Mes demandes, sur téléphone.',
+  legende: 'Le CRM, sur téléphone.',
 };
 const DEVIS: CaptureLanding = {
   image: 'devis-liste',

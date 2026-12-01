@@ -6,7 +6,7 @@ export const conteneurPro = 'mx-auto w-full max-w-[1240px] px-[clamp(20px,4vw,44
 const titre2 = 'm-0 mb-3 text-[clamp(28px,3.4vw,38px)] leading-[1.12]';
 const bande = 'py-[clamp(48px,6vw,80px)]';
 
-const ECRAN_DEMANDES = { image: 'mes-demandes', url: '', legende: 'Mes demandes, sur téléphone.' };
+const ECRAN_DEMANDES = { image: 'mes-demandes', url: '', legende: 'Le CRM, sur téléphone.' };
 
 /**
  * « Votre espace artisan » : le vrai tableau de bord dans un navigateur, « Mes demandes » sur un

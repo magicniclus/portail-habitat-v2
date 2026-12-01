@@ -55,6 +55,11 @@ describe('menuPro (D63 : la barre latérale = les outils)', () => {
     ]);
   });
 
+  it('« Demandes clients » est le seul lien mis en avant', () => {
+    const liens = menuPro(membre('proprietaire')).flatMap((s) => s.liens);
+    expect(liens.filter((l) => l.enAvant).map((l) => l.cle)).toEqual(['appelsOffres']);
+  });
+
   it('le comptable n’a aucun outil : il passe par Mon compte', () => {
     expect(menuPro(membre('comptable'))).toEqual([]);
   });

@@ -50,7 +50,7 @@ test('PRO-05 : crédits insuffisants → carte ou pack ; avec des crédits → d
   expect(await soldeCredits(artisanId)).toBe(3);
   await page.keyboard.press('Escape');
   await expect(
-    carte(page, titre).getByRole('link', { name: 'Voir les coordonnées dans Mes demandes' }),
+    carte(page, titre).getByRole('link', { name: 'Voir les coordonnées dans le CRM' }),
   ).toBeVisible();
 });
 

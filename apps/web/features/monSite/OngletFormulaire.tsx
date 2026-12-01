@@ -24,8 +24,7 @@ export function OngletFormulaire({
   return (
     <section aria-label="Formulaire de contact" className="grid gap-5">
       <EnTeteOnglet titre="Formulaire de contact">
-        Chaque envoi arrive dans « Mes demandes », avec les coordonnées complètes. Il ne vous coûte
-        rien.
+        Chaque envoi arrive dans votre CRM, avec les coordonnées complètes. Il ne vous coûte rien.
       </EnTeteOnglet>
       {sitePro ? (
         <ConstructeurFormulaire initial={champs ?? [...FORMULAIRE_GRATUIT]} />

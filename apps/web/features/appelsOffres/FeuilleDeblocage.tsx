@@ -72,9 +72,9 @@ export function FeuilleDeblocage({
       <div className="grid gap-4">
         {debloque ? (
           <Banner tone="succes" titre="Coordonnées débloquées">
-            Le chantier est dans Mes demandes : contactez le particulier rapidement.{' '}
+            Le chantier est dans votre CRM : contactez le particulier rapidement.{' '}
             <Link href={routes.proDemandes} className={bouton({ variant: 'fantome' })}>
-              Ouvrir Mes demandes
+              Ouvrir le CRM
             </Link>
           </Banner>
         ) : (

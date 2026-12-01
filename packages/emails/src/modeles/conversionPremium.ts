@@ -215,7 +215,7 @@ export const modelesConversionPremium = {
     blocs: (d) => [
       titre('Vos demandes du mois'),
       para(`${bonjour(d.prenom)}vous avez reçu ${d.demandesMois} demandes ce mois-ci.`),
-      bouton('Voir mes demandes', d.lien),
+      bouton('Ouvrir mon CRM', d.lien),
     ],
     exemple: { ...EX_BASE, demandesMois: 4, lien: 'https://portailtravaux.fr/pro/demandes' },
   }),

@@ -33,49 +33,53 @@ const droit =
 /**
  * Menu de l'espace pro, dans l'ordre de ce que l'artisan vient faire (décision du propriétaire,
  * 01/12/2026) : trouver des clients (demandes clients, mises en avant, puis projets publiés),
- * gestion (ses demandes, devis et factures, plans), visibilité.
+ * gestion (CRM, devis et factures, plans), visibilité.
  */
-const SECTIONS: { titre: string; liens: { cle: PagePro; libelle: string; visible?: Visible }[] }[] =
-  [
-    {
-      titre: '',
-      liens: [{ cle: 'tableauDeBord', libelle: 'Tableau de bord', visible: pas('comptable') }],
-    },
-    {
-      titre: 'Trouver des clients',
-      liens: [
-        {
-          cle: 'appelsOffres',
-          libelle: 'Demandes clients',
-          visible: droit('demandes.repondre'),
-        },
-        // Projets à chiffrer (D95) : affiché seulement quand le flag `projetsGratuits` est actif.
-        { cle: 'projets', libelle: 'Projets publiés', visible: droit('demandes.repondre') },
-      ],
-    },
-    {
-      titre: 'Gestion',
-      liens: [
-        { cle: 'demandes', libelle: 'Mes demandes', visible: droit('demandes.repondre') },
-        {
-          cle: 'devis',
-          libelle: 'Devis & factures',
-          visible: droit('devis.gerer', 'factures.emettre'),
-        },
-        // Plans (outil Dessin) : affiché seulement quand le flag `dessin` est actif (option de menuPro).
-        { cle: 'dessin', libelle: 'Plans', visible: droit('dessin.gerer') },
-      ],
-    },
-    {
-      titre: 'Ma visibilité',
-      liens: [
-        { cle: 'fiche', libelle: 'Ma fiche', visible: pas('comptable') },
-        { cle: 'avis', libelle: 'Mes avis', visible: pas('comptable') },
-        { cle: 'site', libelle: 'Mon site internet', visible: droit('site.gerer') },
-        { cle: 'statistiques', libelle: 'Statistiques', visible: droit('statistiques.voir') },
-      ],
-    },
-  ];
+const SECTIONS: {
+  titre: string;
+  liens: { cle: PagePro; libelle: string; visible?: Visible; enAvant?: boolean }[];
+}[] = [
+  {
+    titre: '',
+    liens: [{ cle: 'tableauDeBord', libelle: 'Tableau de bord', visible: pas('comptable') }],
+  },
+  {
+    titre: 'Trouver des clients',
+    liens: [
+      {
+        cle: 'appelsOffres',
+        libelle: 'Demandes clients',
+        visible: droit('demandes.repondre'),
+        // Ce que la plateforme veut vendre : couleur différente dans le menu.
+        enAvant: true,
+      },
+      // Projets à chiffrer (D95) : affiché seulement quand le flag `projetsGratuits` est actif.
+      { cle: 'projets', libelle: 'Projets publiés', visible: droit('demandes.repondre') },
+    ],
+  },
+  {
+    titre: 'Gestion',
+    liens: [
+      { cle: 'demandes', libelle: 'CRM', visible: droit('demandes.repondre') },
+      {
+        cle: 'devis',
+        libelle: 'Devis & factures',
+        visible: droit('devis.gerer', 'factures.emettre'),
+      },
+      // Plans (outil Dessin) : affiché seulement quand le flag `dessin` est actif (option de menuPro).
+      { cle: 'dessin', libelle: 'Plans', visible: droit('dessin.gerer') },
+    ],
+  },
+  {
+    titre: 'Ma visibilité',
+    liens: [
+      { cle: 'fiche', libelle: 'Ma fiche', visible: pas('comptable') },
+      { cle: 'avis', libelle: 'Mes avis', visible: pas('comptable') },
+      { cle: 'site', libelle: 'Mon site internet', visible: droit('site.gerer') },
+      { cle: 'statistiques', libelle: 'Statistiques', visible: droit('statistiques.voir') },
+    ],
+  },
+];
 
 export interface LienPro {
   cle: PagePro;
@@ -83,6 +87,8 @@ export interface LienPro {
   badge?: number;
   /** Pastille incitative (« À compléter ») : action attendue sur cette page. */
   alerte?: string;
+  /** Lien mis en avant (couleur d'accent même hors de la page). */
+  enAvant?: boolean;
 }
 
 /**
@@ -105,6 +111,7 @@ export function menuPro(
       .map((l) => ({
         cle: l.cle,
         libelle: l.libelle,
+        ...(l.enAvant ? { enAvant: true } : {}),
         ...(badges[l.cle] ? { badge: badges[l.cle] } : {}),
         ...(alertes[l.cle] ? { alerte: alertes[l.cle] } : {}),
       })),

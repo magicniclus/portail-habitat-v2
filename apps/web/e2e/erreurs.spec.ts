@@ -17,7 +17,7 @@ test.describe('pages d’erreur', () => {
     const reponse = await page.goto('/pro/inconnue');
     expect(reponse?.status()).toBe(404);
     await expect(page.getByText('PRO', { exact: true }).first()).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Mes demandes' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'CRM' })).toBeVisible();
   });
 
   test('ERR-02 : une erreur serveur affiche la 500 avec un identifiant d’incident', async ({
