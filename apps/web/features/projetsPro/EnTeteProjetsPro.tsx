@@ -31,7 +31,7 @@ const bouton =
 
 /**
  * En-tête de « Projets à chiffrer » (espace pro) : le nombre de projets ouverts dans son secteur et
- * l'accès direct, puis deux portes d'entrée : les chantiers à places limitées (appels d'offres,
+ * l'accès direct, puis deux portes d'entrée : les chantiers en direct (appels d'offres,
  * 3 artisans au plus) et « Confier un projet ».
  */
 export function EnTeteProjetsPro({ secteur, autres }: { secteur: number; autres: number }) {
@@ -89,7 +89,7 @@ export function EnTeteProjetsPro({ secteur, autres }: { secteur: number; autres:
           <span className="flex size-11 items-center justify-center rounded-[12px] bg-accent-100 text-accent-700">
             <UsersThreeIcon size={24} weight="bold" aria-hidden="true" />
           </span>
-          <h2 className="m-0 pr-20 text-[19px] leading-[1.25]">Chantiers à places limitées</h2>
+          <h2 className="m-0 pr-20 text-[19px] leading-[1.25]">Chantiers en direct</h2>
           <p className="m-0 text-[15px] leading-[23px] text-neutre-800">
             Des particuliers de votre secteur cherchent un artisan maintenant. Trois artisans au
             plus par chantier : les premiers à se positionner obtiennent le contact.

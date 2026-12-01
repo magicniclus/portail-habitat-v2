@@ -32,7 +32,7 @@ const droit =
 
 /**
  * Menu de l'espace pro, dans l'ordre de ce que l'artisan vient faire (décision du propriétaire,
- * 01/12/2026) : trouver des clients (ses demandes, puis les chantiers à places limitées, mis en
+ * 01/12/2026) : trouver des clients (ses demandes, puis les chantiers en direct, mis en
  * avant, puis les projets à chiffrer), gérer ses chantiers, soigner sa visibilité.
  */
 const SECTIONS: { titre: string; liens: { cle: PagePro; libelle: string; visible?: Visible }[] }[] =
@@ -47,7 +47,7 @@ const SECTIONS: { titre: string; liens: { cle: PagePro; libelle: string; visible
         { cle: 'demandes', libelle: 'Mes demandes', visible: droit('demandes.repondre') },
         {
           cle: 'appelsOffres',
-          libelle: 'Chantiers à places limitées',
+          libelle: 'Chantiers en direct',
           visible: droit('demandes.repondre'),
         },
         // Projets à chiffrer (D95) : affiché seulement quand le flag `projetsGratuits` est actif.

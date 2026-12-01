@@ -45,7 +45,7 @@ describe('menuPro (D63 : la barre latérale = les outils)', () => {
       'site',
       'statistiques',
     ]);
-    // Projets à chiffrer et Plans, avec leur option : après les chantiers à places limitées.
+    // Projets à chiffrer et Plans, avec leur option : après les chantiers en direct.
     expect(cles(menuPro(membre('proprietaire'), {}, {}, { projets: true, dessin: true }))).toEqual([
       'tableauDeBord',
       'demandes',

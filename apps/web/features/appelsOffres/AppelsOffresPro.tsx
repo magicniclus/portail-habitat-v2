@@ -33,18 +33,18 @@ export function AppelsOffresPro({
           formule="tout_inclus"
           titre="Avec Tout inclus, vous voyez ces chantiers 12 h avant les autres"
           cta="Voir Tout inclus"
-          raison="L’accès anticipé aux chantiers à places limitées est inclus dans Tout inclus."
+          raison="L’accès anticipé aux chantiers en direct est inclus dans Tout inclus."
           icone="chantiers"
         >
-          Sur les {d.cartes.length} chantiers à places limitées de votre zone, {d.nbReserves}{' '}
+          Sur les {d.cartes.length} chantiers en direct de votre zone, {d.nbReserves}{' '}
           {d.nbReserves > 1 ? 'sont encore réservés' : 'est encore réservé'} aux comptes Tout inclus
           : répondez avant que les places partent.
         </EncartPremium>
       ) : null}
       {!paiementsOuverts ? (
         <Banner tone="info">
-          Le déblocage des chantiers à places limitées ouvre bientôt : vous pouvez déjà consulter
-          les chantiers.
+          Le déblocage des chantiers en direct ouvre bientôt : vous pouvez déjà consulter les
+          chantiers.
         </Banner>
       ) : null}
       {d.filtres.length > 2 ? (
@@ -67,7 +67,7 @@ export function AppelsOffresPro({
         {affichees.length > 1 ? 's' : ''}
       </p>
       {affichees.length ? (
-        <ul aria-label="Chantiers à places limitées" className="m-0 grid list-none gap-3 p-0">
+        <ul aria-label="Chantiers en direct" className="m-0 grid list-none gap-3 p-0">
           {affichees.map((c) => (
             <CarteAppelOffresPro
               key={c.id}
@@ -80,7 +80,7 @@ export function AppelsOffresPro({
       ) : (
         <EmptyState titre="Rien qui vous corresponde pour l’instant ?">
           Élargissez votre rayon d’intervention ou ajoutez des prestations à votre fiche pour
-          recevoir plus de chantiers à places limitées.{' '}
+          recevoir plus de chantiers en direct.{' '}
           <Link href={routes.proFiche} className={bouton({ variant: 'fantome' })}>
             Modifier mes prestations
           </Link>

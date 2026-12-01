@@ -11,7 +11,7 @@ import { flagActif } from '@/server/flags';
 import { sessionPro } from '@/server/sessionPro';
 
 export const metadata: Metadata = {
-  title: 'Chantiers à places limitées',
+  title: 'Chantiers en direct',
   robots: { index: false },
 };
 
@@ -29,7 +29,7 @@ export default async function PageAppelsOffres() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="m-0 mb-1.5 text-[clamp(26px,3vw,34px)] leading-[1.1]">
-            Chantiers à places limitées
+            Chantiers en direct
           </h1>
           <p className="m-0 text-base text-neutre-800">
             {d.cartes.length} chantier{d.cartes.length > 1 ? 's' : ''} ouvert
