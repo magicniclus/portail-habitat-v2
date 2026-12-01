@@ -4,6 +4,7 @@ import {
   ArrowRightIcon,
   CheckIcon,
   HandshakeIcon,
+  TrendUpIcon,
   UsersThreeIcon,
 } from '@phosphor-icons/react/ssr';
 import type { Route } from 'next';
@@ -92,6 +93,15 @@ export function EnTeteProjetsPro({ secteur, autres }: { secteur: number; autres:
           <p className="m-0 text-[15px] leading-[23px] text-neutre-800">
             Des particuliers de votre secteur cherchent un artisan maintenant. Trois artisans au
             plus par chantier : les premiers à se positionner obtiennent le contact.
+          </p>
+          <p className="m-0 flex items-center gap-2 rounded-[12px] bg-succes-fond px-3 py-2 text-[14.5px] font-semibold text-texte">
+            <TrendUpIcon
+              size={18}
+              weight="bold"
+              aria-hidden="true"
+              className="flex-none text-succes"
+            />
+            Moins de concurrence, plus de chances de signer : face à 2 autres artisans seulement.
           </p>
           <Link
             href={routes.proAppelsOffres}
