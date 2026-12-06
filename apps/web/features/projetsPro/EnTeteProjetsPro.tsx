@@ -66,8 +66,8 @@ export function EnTeteProjetsPro({ secteur, autres }: { secteur: number; autres:
           </span>
           <h2 className="m-0 pr-20 text-[19px] leading-[1.25]">Demandes clients</h2>
           <p className="m-0 text-[15px] leading-[23px] text-neutre-800">
-            Des particuliers de votre secteur cherchent un artisan maintenant. Trois artisans au
-            plus par chantier : les premiers à se positionner obtiennent le contact.
+            Des particuliers de votre secteur cherchent un artisan maintenant : positionnez-vous
+            vite pour obtenir le contact.
           </p>
           <p className="m-0 flex items-center gap-2 rounded-[12px] bg-succes-fond px-3 py-2 text-[14.5px] font-semibold text-texte">
             <TrendUpIcon
@@ -76,7 +76,7 @@ export function EnTeteProjetsPro({ secteur, autres }: { secteur: number; autres:
               aria-hidden="true"
               className="flex-none text-succes"
             />
-            Moins de concurrence, plus de chances de signer : face à 2 autres artisans seulement.
+            Vos devis ont bien plus de chances d’être acceptés.
           </p>
           <Link
             href={routes.proAppelsOffres}
