@@ -60,7 +60,7 @@ export const VSL_DEVIS: VideoVsl = {
  * Film de vente (voix, sous-titres incrustés) ouvert depuis chaque tuile d'outil : `{base}.mp4`
  * (16:9) et `{base}-vertical.mp4` (9:16), affiches `{affiche}.webp` et `{affiche}-vertical.webp`.
  * Chantiers : la version de 30 s ; site et devis : le film de leur landing ; fiche, avis et suivi :
- * leur film court (30 s environ).
+ * leur film court (30 s environ) ; plans : le film de la 7e tuile (flag `dessin`).
  */
 export const VSL_OUTILS: Record<string, { base: string; affiche?: string } | undefined> = {
   chantiers: {
@@ -72,6 +72,15 @@ export const VSL_OUTILS: Record<string, { base: string; affiche?: string } | und
   avis: { base: '/landing/videos/vsl/avis' },
   devis: { base: '/landing/videos/vsl/devis' },
   suivi: { base: '/landing/videos/vsl/suivi' },
+  plans: { base: '/landing/videos/vsl/plans' },
+};
+
+/** Film « Plans 2D et 3D » côté particuliers (gratuit pour eux aussi) : 16:9 et 9:16. */
+export const VSL_PLANS_PARTICULIERS: VideoVsl = {
+  base: '/landing/videos/vsl/plans-particuliers',
+  duree: 34,
+  accroche: 'Votre plan 2D et 3D, gratuit',
+  vertical: true,
 };
 
 export const cheminVideoOutil = (id: string) => `/landing/videos/outils/${id}`;

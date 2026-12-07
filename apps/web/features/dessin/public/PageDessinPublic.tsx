@@ -19,6 +19,7 @@ import { faqPage } from '@/features/vitrine/seo';
 import { routes } from '@/lib/routes';
 import { ETAPES_PLANS, FAQ_PLANS, FONCTIONS_PLANS } from './contenu';
 import { Curseur2D3D } from './Curseur2D3D';
+import { FilmPlans } from './FilmPlans';
 
 const ICONES = {
   murs: WallIcon,
@@ -81,6 +82,8 @@ export function PageDessinPublic() {
           </div>
           <Curseur2D3D />
         </section>
+
+        <FilmPlans />
 
         <Section etiquette="Ce que vous pouvez faire" fond="bg-neutre-100">
           <h2 className="m-0 mb-7 text-[clamp(25px,3vw,34px)] leading-[1.14]">

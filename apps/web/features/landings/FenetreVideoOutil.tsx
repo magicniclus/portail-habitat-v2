@@ -1,11 +1,15 @@
 'use client';
 
-import type { OUTILS_INCLUS } from '@ph/core/landings';
 import { cn, Modal } from '@ph/ui';
 import { useMediaQuery } from '@/lib/useMediaQuery';
 import { cheminVideoOutil, VSL_OUTILS } from './videosOutils';
 
-type Outil = (typeof OUTILS_INCLUS)[number];
+/** Ce que la fenêtre lit d’un outil (les outils inclus, et la tuile Plans). */
+export interface OutilFilme {
+  id: string;
+  titre: string;
+  texte: string;
+}
 
 /**
  * Fenêtre de la vidéo d'un outil : lecture automatique, puis l'appel à créer son espace ou à voir
@@ -19,8 +23,8 @@ export function FenetreVideoOutil({
   onFermer,
   onSuivant,
 }: {
-  outil: Outil | null;
-  suivant: Outil | null;
+  outil: OutilFilme | null;
+  suivant: OutilFilme | null;
   onFermer: () => void;
   onSuivant: () => void;
 }) {

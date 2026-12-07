@@ -4,7 +4,7 @@ import { evenementLanding, OUTILS_INCLUS, type OutilLanding } from '@ph/core/lan
 import { CubeIcon, PlayIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { pousserEvenement } from '@/lib/dataLayer';
-import { FenetreVideoOutil } from './FenetreVideoOutil';
+import { FenetreVideoOutil, type OutilFilme } from './FenetreVideoOutil';
 
 /** Les 6 outils du bloc final, chacun relié à son film (`public/landing/videos/outils/{id}.mp4`). */
 const TUILES = [
@@ -48,7 +48,16 @@ const TUILES = [
     d: 'M4 4h16v16H4zM4 9h16M9 4v16',
   },
 ];
-const outils = TUILES.map((t) => OUTILS_INCLUS.find((o) => o.id === t.id)!);
+const outils: OutilFilme[] = TUILES.map((t) => OUTILS_INCLUS.find((o) => o.id === t.id)!);
+const PLANS: OutilFilme = {
+  id: 'plans',
+  titre: 'Plans 2D et 3D',
+  texte:
+    'Le plan du logement en quelques minutes, la visite en 3D, le métré et un PDF à l’échelle.',
+};
+
+const lecture =
+  'absolute top-3 right-3 flex size-11 cursor-pointer items-center justify-center rounded-full border border-blanc/30 bg-blanc/10 text-blanc transition-colors hover:border-blanc hover:bg-blanc hover:text-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blanc';
 
 /**
  * Tuiles des outils (bloc final des landings, fond nuit) : un bouton lecture en haut à droite de
@@ -59,13 +68,14 @@ export function TuilesOutils({
   plans = false,
 }: {
   outil: OutilLanding | 'pro';
-  /** Outil Plans ouvert (flag `dessin`) : 7e tuile, sans film pour l'instant. */
+  /** Outil Plans ouvert (flag `dessin`) : 7e tuile, avec son film. */
   plans?: boolean;
 }) {
   const [ouvert, setOuvert] = useState<number | null>(null);
+  const films = plans ? [...outils, PLANS] : outils;
   const ouvrir = (i: number) => {
     setOuvert(i);
-    pousserEvenement(evenementLanding('outil_video_played', outil, { outil: outils[i]!.id }));
+    pousserEvenement(evenementLanding('outil_video_played', outil, { outil: films[i]!.id }));
   };
   return (
     <>
@@ -95,7 +105,7 @@ export function TuilesOutils({
               onClick={() => ouvrir(i)}
               aria-haspopup="dialog"
               aria-label={`Voir la vidéo : ${t.titre}`}
-              className="absolute top-3 right-3 flex size-11 cursor-pointer items-center justify-center rounded-full border border-blanc/30 bg-blanc/10 text-blanc transition-colors hover:border-blanc hover:bg-blanc hover:text-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blanc"
+              className={lecture}
             >
               <PlayIcon size={18} weight="fill" aria-hidden="true" />
             </button>
@@ -111,19 +121,25 @@ export function TuilesOutils({
             <span className="flex size-10 items-center justify-center rounded-[10px] bg-accent">
               <CubeIcon size={20} weight="bold" aria-hidden="true" />
             </span>
-            <span className="text-[17px] leading-[1.25] font-bold">Plans 2D et 3D</span>
-            <span className="text-[14.5px] leading-[21px] text-blanc/80">
-              Le plan du logement en quelques minutes, la visite en 3D, le métré et un PDF à
-              l’échelle.
-            </span>
+            <button
+              type="button"
+              onClick={() => ouvrir(outils.length)}
+              aria-haspopup="dialog"
+              aria-label={`Voir la vidéo : ${PLANS.titre}`}
+              className={lecture}
+            >
+              <PlayIcon size={18} weight="fill" aria-hidden="true" />
+            </button>
+            <span className="pr-12 text-[17px] leading-[1.25] font-bold">{PLANS.titre}</span>
+            <span className="text-[14.5px] leading-[21px] text-blanc/80">{PLANS.texte}</span>
           </li>
         ) : null}
       </ul>
       <FenetreVideoOutil
-        outil={ouvert === null ? null : outils[ouvert]!}
-        suivant={ouvert === null ? null : outils[(ouvert + 1) % outils.length]!}
+        outil={ouvert === null ? null : films[ouvert]!}
+        suivant={ouvert === null ? null : films[(ouvert + 1) % films.length]!}
         onFermer={() => setOuvert(null)}
-        onSuivant={() => ouvert !== null && ouvrir((ouvert + 1) % outils.length)}
+        onSuivant={() => ouvert !== null && ouvrir((ouvert + 1) % films.length)}
       />
     </>
   );

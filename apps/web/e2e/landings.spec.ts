@@ -235,7 +235,8 @@ test.describe('Landings par outil', () => {
     await suivreDataLayer(page);
     await page.goto('/pro/site-internet-artisan');
     const lire = page.getByRole('button', { name: 'Voir la vidéo : Site internet' });
-    await expect(page.getByRole('button', { name: /^Voir la vidéo : / })).toHaveCount(6);
+    // La 7e tuile (Plans, flag `dessin`) a aussi son film ; elle est comptée à part.
+    await expect(page.getByRole('button', { name: /^Voir la vidéo : (?!Plans)/ })).toHaveCount(6);
     await lire.scrollIntoViewIfNeeded();
     await lire.click();
     const fenetre = page.getByRole('dialog');

@@ -9,6 +9,7 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { FONCTIONS_PLANS } from '@/features/dessin/public/contenu';
+import { FilmPlans } from '@/features/dessin/public/FilmPlans';
 import { EnTetePublic } from '@/features/vitrine/EnTetePublic';
 import { JsonLd } from '@/features/vitrine/JsonLd';
 import { enTeteParticuliersPour, piedParticuliersPour } from '@/features/vitrine/navigation';
@@ -78,6 +79,8 @@ export function PagePlanMaison() {
         </nav>
 
         <PartieTexte id={PARTIES_LANDING[0]!.id} partie={PARTIES_LANDING[0]!} />
+
+        <FilmPlans />
 
         <Section id="fonctions" etiquette="Ce que vous pouvez dessiner" fond="bg-neutre-100">
           <h2 className={titreH2}>Ce que vous pouvez dessiner</h2>
