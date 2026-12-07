@@ -114,6 +114,8 @@ export const statsProspection = z.object({
   publiees: z.number().int().nonnegative().optional(),
   indexables: z.number().int().nonnegative().optional(),
   retirees: z.number().int().nonnegative().optional(),
+  /** Entreprises de la liste dont l'artisan a repris la fiche (une par SIREN). */
+  validees: z.number().int().nonnegative().optional(),
   /** Sur `total` : dernier plan de site entamé et nombre d'adresses qu'il contient. */
   sitemapCourant: z.number().int().nonnegative().optional(),
   sitemapPlaces: z.number().int().nonnegative().optional(),

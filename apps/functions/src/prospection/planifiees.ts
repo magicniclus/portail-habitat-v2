@@ -1,7 +1,9 @@
 import { appAdmin } from '@ph/firebase/admin';
-import { publierEntreprises } from '@ph/firebase/prospection';
+import { chemins } from '@ph/firebase/chemins';
+import { marquerEntrepriseInscrite, publierEntreprises } from '@ph/firebase/prospection';
 import { getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
+import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { REGION } from '../callable';
 
@@ -16,5 +18,21 @@ export const prospectionPublier = onSchedule(
   async () => {
     const bilan = await publierEntreprises(getFirestore(appAdmin()), Date.now());
     logger.info('Fiches d’entreprises mises en ligne', { ...bilan });
+  },
+);
+
+/**
+ * `prospectionInscription` : une entreprise obtient sa fiche (`sirenIndex/{siren}` créé, une
+ * fois par entreprise) → ses fiches à revendiquer lui sont rattachées et quittent les plans de site.
+ */
+export const prospectionInscription = onDocumentCreated(
+  { document: 'sirenIndex/{siren}', region: REGION, retry: true },
+  async (e) => {
+    const artisanId = e.data?.get('artisanId') as string | undefined;
+    if (!artisanId) return;
+    const db = getFirestore(appAdmin());
+    const validee = (await db.doc(chemins.artisan(artisanId)).get()).get('revendiquee') === true;
+    const n = await marquerEntrepriseInscrite(db, e.params.siren, artisanId, validee, Date.now());
+    if (n > 0) logger.info('Fiche à revendiquer rattachée', { artisanId, fiches: n, validee });
   },
 );

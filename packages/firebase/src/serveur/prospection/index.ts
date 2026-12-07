@@ -18,3 +18,4 @@ export {
   reglerProspectionAdmin,
   type ReglagesProspection,
 } from './admin';
+export { marquerEntrepriseInscrite } from './inscription';
