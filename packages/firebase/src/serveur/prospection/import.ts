@@ -7,8 +7,9 @@ import {
   type VerificationRepertoire,
 } from '@ph/core/prospection';
 import { SCHEMA_VERSION } from '@ph/core/schemas';
-import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { chemins } from '../../chemins';
+import { rangPremierContact } from './rang';
 
 export interface BilanImportProspection {
   creees: number;
@@ -96,8 +97,22 @@ export async function importerEntreprisesProspect(
         bilan.inchangees += 1;
         return;
       }
+      const publiee = (d.publication as { etat?: string } | undefined)?.etat === 'publiee';
       ecritures.update(refs[j]!, {
         ...champs,
+        // File du premier contact : on en sort dès que l'entreprise n'est plus contactable, on y
+        // entre si elle le devient alors que sa fiche est déjà en ligne.
+        ...(contact !== 'contactable' && d.aContacterLe
+          ? { aContacterLe: FieldValue.delete() }
+          : {}),
+        ...(contact === 'contactable' &&
+        d.contact !== 'contactable' &&
+        publiee &&
+        champs.email &&
+        !d.sequence &&
+        !d.artisanId
+          ? { aContacterLe: rangPremierContact(prioritePublication(e)) }
+          : {}),
         sources,
         updatedAt: date,
         ...(v ? { verifieLe: date } : {}),

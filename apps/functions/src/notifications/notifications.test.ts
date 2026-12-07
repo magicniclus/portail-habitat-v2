@@ -183,6 +183,52 @@ describe('traiterEnvoi', () => {
     expect(await traiterEnvoi(config, 'e1')).toBe('annule');
     expect(emails).toHaveLength(0);
   });
+  const prospect = () =>
+    envoi({
+      modele: 'prospection-fiche',
+      categorie: 'prospection',
+      artisanId: undefined,
+      refObjet: 'entreprisesProspect/55210055400013',
+      donnees: {
+        nom: 'Bertrand Rénovation',
+        metier: 'plombier',
+        ville: 'Bordeaux',
+        lien: '/entreprises/x',
+      },
+    });
+  const portes = (ouvert: boolean) => {
+    const partis: (typeof emails)[number][] = [];
+    return {
+      partis,
+      prospection: {
+        email: { envoyer: async (m: (typeof emails)[number]) => (partis.push(m), { id: 'pr_1' }) },
+        de: 'Portail Travaux <bonjour@prospection.fr>',
+        autoriser: async () => ouvert,
+      },
+    };
+  };
+  it('prospection sans expéditeur dédié : annulé, rien ne part', async () => {
+    stockage.envoi = prospect();
+    expect(await traiterEnvoi(config, 'e1')).toBe('annule');
+    expect(emails).toHaveLength(0);
+    expect(stockage.annules).toEqual(['e1']);
+  });
+  it('prospection, interrupteur sur arrêt au moment du départ : annulé, rien ne part', async () => {
+    stockage.envoi = prospect();
+    const p = portes(false);
+    expect(await traiterEnvoi({ ...config, prospection: p.prospection }, 'e1')).toBe('annule');
+    expect([...emails, ...p.partis]).toHaveLength(0);
+  });
+  it('prospection autorisée : part de l’expéditeur dédié, avec désabonnement en un clic', async () => {
+    stockage.envoi = prospect();
+    const p = portes(true);
+    expect(await traiterEnvoi({ ...config, prospection: p.prospection }, 'e1')).toBe('envoye');
+    expect(emails).toHaveLength(0);
+    expect(p.partis[0]!.de).toBe('Portail Travaux <bonjour@prospection.fr>');
+    expect(p.partis[0]!.entetes!['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
+    expect(p.partis[0]!.html).toContain('répertoires publics');
+    expect(p.partis[0]!.html).toContain('https://portailtravaux.fr/entreprises/x');
+  });
   it('déjà traité : ignoré', async () => {
     expect(await traiterEnvoi(config, 'e1')).toBe('ignore');
   });

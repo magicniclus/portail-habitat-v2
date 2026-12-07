@@ -55,6 +55,11 @@ export const RAISONS: Record<Categorie, { raison: string; desabonnable: boolean 
     raison: 'Vous recevez cet email car votre démarche n’est pas terminée. 3 relances au maximum.',
     desabonnable: true,
   },
+  prospection: {
+    raison:
+      'Vous recevez cet email car votre entreprise figure dans les répertoires publics des entreprises du bâtiment (Insee, ADEME). Désabonnement en un clic : nous ne vous écrirons plus.',
+    desabonnable: true,
+  },
   offres_pro: {
     raison:
       'Vous recevez cet email en tant que professionnel du bâtiment ayant utilisé Portail Travaux Pro. Désabonnement en un clic.',

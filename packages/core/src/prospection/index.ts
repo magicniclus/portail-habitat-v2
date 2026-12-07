@@ -44,3 +44,10 @@ export {
   type FicheEntreprisePublique,
   type PublicationEntreprise,
 } from './fichePublique';
+export {
+  ETAPES_PROSPECTION,
+  creneauEnvoi,
+  etapeProspection,
+  tailleLot,
+  type ModeleProspection,
+} from './sequence';

@@ -37,6 +37,7 @@ export async function marquerEntrepriseInscrite(
         ...(validee ? { valideLe: date } : {}),
         'publication.indexable': false,
         'publication.sitemap': FieldValue.delete(),
+        aContacterLe: FieldValue.delete(),
         updatedAt: date,
       });
       if (n !== undefined) {

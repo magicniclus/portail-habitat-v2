@@ -71,6 +71,19 @@ export const entrepriseProspect = z.object({
   /** Fiche validée par l'artisan : l'entreprise compte parmi les « actifs ». */
   artisanId: id.optional(),
   valideLe: horodatage.optional(),
+  /**
+   * File d'envoi : présent seulement si un email est dû. Avant 2020 = rang d'attente du premier
+   * contact ; ensuite = échéance d'une relance. Absent = plus rien à envoyer.
+   */
+  aContacterLe: horodatage.optional(),
+  /** Avancement de la séquence (1 email + 2 relances). */
+  sequence: z
+    .object({
+      etape: z.number().int().min(0).max(9),
+      dernierLe: horodatage,
+      premierLe: horodatage,
+    })
+    .optional(),
   /** Mise en ligne progressive de la fiche publique (jamais avant sa vague). */
   publication: z.object({
     etat: z.enum(['attente', 'publiee', 'retiree']),
@@ -116,6 +129,15 @@ export const statsProspection = z.object({
   retirees: z.number().int().nonnegative().optional(),
   /** Entreprises de la liste dont l'artisan a repris la fiche (une par SIREN). */
   validees: z.number().int().nonnegative().optional(),
+  /** Emails : mis en file, partis, puis retours du fournisseur. */
+  planifies: z.number().int().nonnegative().optional(),
+  contactees: z.number().int().nonnegative().optional(),
+  envoyes: z.number().int().nonnegative().optional(),
+  delivres: z.number().int().nonnegative().optional(),
+  ouverts: z.number().int().nonnegative().optional(),
+  clics: z.number().int().nonnegative().optional(),
+  rebonds: z.number().int().nonnegative().optional(),
+  plaintes: z.number().int().nonnegative().optional(),
   /** Sur `total` : dernier plan de site entamé et nombre d'adresses qu'il contient. */
   sitemapCourant: z.number().int().nonnegative().optional(),
   sitemapPlaces: z.number().int().nonnegative().optional(),

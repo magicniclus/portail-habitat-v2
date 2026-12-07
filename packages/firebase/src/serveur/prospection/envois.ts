@@ -1,0 +1,306 @@
+import { casseVille } from '@ph/core/format';
+import {
+  creneauEnvoi,
+  deciderEnvoiProspection,
+  etapeProspection,
+  plafondDuJour,
+  slugEntreprise,
+  tailleLot,
+  type CompteursProspection,
+  type DecisionEnvoiProspection,
+} from '@ph/core/prospection';
+import {
+  FieldValue,
+  Timestamp,
+  type DocumentSnapshot,
+  type Firestore,
+  type QueryDocumentSnapshot,
+} from 'firebase-admin/firestore';
+import { chemins, collections } from '../../chemins';
+import type { Notifier } from '../comptes/services';
+import { lireConfigProspection } from './admin';
+
+const SCHEMA_VERSION = 1;
+const J = 86_400_000;
+const jourDe = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+/** Avant cette date, `aContacterLe` est un rang d'attente (premier contact), pas une échéance. */
+const DEBUT_ECHEANCES = Date.UTC(2020, 0, 1);
+
+const refsSemaine = (db: Firestore, maintenant: number) =>
+  Array.from({ length: 7 }, (_, i) => db.doc(chemins.statsProspection(jourDe(maintenant - i * J))));
+
+function compter(jours: readonly DocumentSnapshot[]): CompteursProspection {
+  const somme = (champ: string) =>
+    jours.reduce((n, d) => n + ((d.get(champ) as number | undefined) ?? 0), 0);
+  return {
+    envoyesAujourdHui: (jours[0]?.get('envoyes') as number | undefined) ?? 0,
+    envoyes7j: somme('envoyes'),
+    rebonds7j: somme('rebonds'),
+    plaintes7j: somme('plaintes'),
+  };
+}
+
+/** Vrai seulement si le propriétaire a allumé les envois et qu'aucun arrêt automatique n'est posé. */
+export async function prospectionAllumee(db: Firestore): Promise<boolean> {
+  const c = await lireConfigProspection(db);
+  return c.actif === true && typeof c.allumeLe === 'number' && !c.arretAuto;
+}
+
+/**
+ * Dernière porte avant un envoi de prospection : relit l'interrupteur, le plafond du jour et les
+ * taux de rebond et de plainte, puis réserve une place dans le compteur du jour. Un seuil dépassé
+ * éteint la machine (arrêt automatique) : seul le propriétaire peut la rallumer.
+ */
+export async function reserverEnvoiProspection(
+  db: Firestore,
+  maintenant: number,
+): Promise<DecisionEnvoiProspection> {
+  const refConfig = db.doc(chemins.configProspection());
+  const date = Timestamp.fromMillis(maintenant);
+  return db.runTransaction(async (t) => {
+    // Lu dans la transaction : un arrêt posé à l'instant bloque cet envoi.
+    await t.get(refConfig);
+    const config = await lireConfigProspection(db);
+    const refs = refsSemaine(db, maintenant);
+    const decision = deciderEnvoiProspection(config, compter(await t.getAll(...refs)), maintenant);
+    if (decision.autorise) {
+      t.set(
+        refs[0]!,
+        { schemaVersion: SCHEMA_VERSION, envoyes: FieldValue.increment(1), updatedAt: date },
+        { merge: true },
+      );
+    } else if (decision.raison === 'rebonds' || decision.raison === 'plaintes') {
+      t.set(
+        refConfig,
+        { actif: false, arretAuto: { le: date, motif: decision.raison }, updatedAt: date },
+        { merge: true },
+      );
+    }
+    return decision;
+  });
+}
+
+const siretDeRef = (refObjet: string) =>
+  refObjet.startsWith(`${collections.entreprisesProspect}/`) ? refObjet.split('/')[1] : undefined;
+
+/** L'entreprise peut-elle encore recevoir un email (ni inscrite, ni opposée, ni retirée) ? */
+export async function prospectContactable(db: Firestore, refObjet: string): Promise<boolean> {
+  const siret = siretDeRef(refObjet);
+  if (!siret) return false;
+  const d = await db.doc(chemins.entrepriseProspect(siret)).get();
+  return (
+    d.exists &&
+    d.get('contact') === 'contactable' &&
+    !d.get('artisanId') &&
+    d.get('publication.etat') === 'publiee'
+  );
+}
+
+/**
+ * Porte du départ d'un email de prospection (tâche d'envoi) : entreprise toujours contactable,
+ * interrupteur allumé, plafond du jour et taux respectés. Une nouvelle tentative après une panne
+ * du fournisseur ne compte pas deux fois.
+ */
+export async function autoriserEnvoiProspection(
+  db: Firestore,
+  envoi: { id: string; refObjet: string; reserveProspection?: boolean },
+  maintenant: number,
+): Promise<boolean> {
+  if (!(await prospectContactable(db, envoi.refObjet))) return false;
+  if (envoi.reserveProspection) return prospectionAllumee(db);
+  if (!(await reserverEnvoiProspection(db, maintenant)).autorise) return false;
+  await db.collection(collections.emails).doc(envoi.id).update({ reserveProspection: true });
+  return true;
+}
+
+const CHAMP_EVENEMENT = {
+  delivre: 'delivres',
+  ouvert: 'ouverts',
+  clic: 'clics',
+  rebond: 'rebonds',
+  plainte: 'plaintes',
+} as const;
+
+/**
+ * Retour du fournisseur sur un email de prospection : compteurs du jour ; une adresse en erreur ou
+ * un signalement arrêtent la séquence de l'entreprise, et la machine si un seuil est dépassé.
+ */
+export async function suivreEvenementProspection(
+  db: Firestore,
+  envoi: { refObjet: string; dejaCompte: boolean },
+  type: keyof typeof CHAMP_EVENEMENT,
+  maintenant: number,
+): Promise<void> {
+  const date = Timestamp.fromMillis(maintenant);
+  if (!envoi.dejaCompte) {
+    await db.doc(chemins.statsProspection(jourDe(maintenant))).set(
+      {
+        schemaVersion: SCHEMA_VERSION,
+        [CHAMP_EVENEMENT[type]]: FieldValue.increment(1),
+        updatedAt: date,
+      },
+      { merge: true },
+    );
+  }
+  if (type !== 'rebond' && type !== 'plainte') return;
+  const siret = siretDeRef(envoi.refObjet);
+  if (siret) {
+    await db
+      .doc(chemins.entrepriseProspect(siret))
+      .update({
+        contact: type === 'rebond' ? 'rebond' : 'desinscrit',
+        aContacterLe: FieldValue.delete(),
+        updatedAt: date,
+      })
+      .catch(() => undefined);
+  }
+  const config = await lireConfigProspection(db);
+  if (!config.actif) return;
+  const compteurs = compter(await db.getAll(...refsSemaine(db, maintenant)));
+  // Plafond mis de côté : seuls les taux comptent ici.
+  const d = deciderEnvoiProspection(config, { ...compteurs, envoyesAujourdHui: 0 }, maintenant);
+  if (!d.autorise && (d.raison === 'rebonds' || d.raison === 'plaintes')) {
+    await db
+      .doc(chemins.configProspection())
+      .set(
+        { actif: false, arretAuto: { le: date, motif: d.raison }, updatedAt: date },
+        { merge: true },
+      );
+  }
+}
+
+export interface BilanPlanification {
+  planifies: number;
+  /** Séquences arrêtées en route (désabonnement, entreprise inscrite ou opposée entre-temps). */
+  arretes: number;
+  raison?: 'arret' | 'arret_auto' | 'rebonds' | 'plaintes' | 'plafond' | 'hors_creneau';
+}
+
+interface ServicesPlanification {
+  db: Firestore;
+  horloge: () => number;
+  notifier: Notifier;
+  nomMetier: (id: string) => string | undefined;
+}
+
+/**
+ * Passage horaire : met en file les emails de prospection dus, relances d'abord, puis premiers
+ * contacts, dans la limite du plafond du jour réparti sur les heures de bureau. Ne fait rien tant
+ * que l'interrupteur est sur arrêt. Chaque envoi repasse par `reserverEnvoiProspection` au départ.
+ */
+export async function planifierProspection(s: ServicesPlanification): Promise<BilanPlanification> {
+  const maintenant = s.horloge();
+  const bilan: BilanPlanification = { planifies: 0, arretes: 0 };
+  const config = await lireConfigProspection(s.db);
+  const refJour = s.db.doc(chemins.statsProspection(jourDe(maintenant)));
+  const jours = await s.db.getAll(...refsSemaine(s.db, maintenant));
+  const decision = deciderEnvoiProspection(config, compter(jours), maintenant);
+  if (!decision.autorise) return { ...bilan, raison: decision.raison };
+  const creneau = creneauEnvoi(maintenant);
+  if (!creneau.ouvert) return { ...bilan, raison: 'hors_creneau' };
+  const dejaPlanifies = (jours[0]!.get('planifies') as number | undefined) ?? 0;
+  let reste = tailleLot(
+    plafondDuJour(config, maintenant) - dejaPlanifies,
+    creneau.passagesRestants,
+  );
+  if (reste === 0) return { ...bilan, raison: 'plafond' };
+
+  const date = Timestamp.fromMillis(maintenant);
+  const base = s.db.collection(collections.entreprisesProspect);
+  const debut = Timestamp.fromMillis(DEBUT_ECHEANCES);
+  const requetes = [
+    // Relances arrivées à échéance : elles passent avant les nouveaux contacts.
+    base.where('aContacterLe', '>=', debut).where('aContacterLe', '<=', date),
+    base.where('aContacterLe', '<', debut),
+  ];
+  let premiers = 0;
+  for (const requete of requetes) {
+    if (reste <= 0) break;
+    const lot = await requete.orderBy('aContacterLe').limit(reste).get();
+    for (const d of lot.docs) {
+      const issue = await contacter(s, d, maintenant);
+      if (issue === 'planifie') {
+        bilan.planifies += 1;
+        reste -= 1;
+        if (!d.get('sequence')) premiers += 1;
+      } else bilan.arretes += 1;
+    }
+  }
+  if (bilan.planifies > 0) {
+    const compteurs = {
+      schemaVersion: SCHEMA_VERSION,
+      planifies: FieldValue.increment(bilan.planifies),
+      contactees: FieldValue.increment(premiers),
+      updatedAt: date,
+    };
+    const ecritures = s.db.batch();
+    ecritures.set(refJour, compteurs, { merge: true });
+    ecritures.set(
+      s.db.doc(chemins.statsProspection('total')),
+      {
+        schemaVersion: SCHEMA_VERSION,
+        contactees: FieldValue.increment(premiers),
+        updatedAt: date,
+      },
+      { merge: true },
+    );
+    await ecritures.commit();
+  }
+  return bilan;
+}
+
+async function contacter(
+  s: ServicesPlanification,
+  d: QueryDocumentSnapshot,
+  maintenant: number,
+): Promise<'planifie' | 'arrete'> {
+  const date = Timestamp.fromMillis(maintenant);
+  const etape = (d.get('sequence.etape') as number | undefined) ?? 0;
+  const suite = etapeProspection(etape, maintenant);
+  const email = d.get('email') as string | undefined;
+  const arreter = (contact?: string) =>
+    d.ref
+      .update({
+        aContacterLe: FieldValue.delete(),
+        ...(contact ? { contact } : {}),
+        updatedAt: date,
+      })
+      .then(() => 'arrete' as const);
+  if (
+    !suite ||
+    !email ||
+    d.get('contact') !== 'contactable' ||
+    d.get('artisanId') ||
+    d.get('publication.etat') !== 'publiee'
+  )
+    return arreter();
+
+  const metier = d.get('metierPrincipal') as string;
+  const res = (await s.notifier({
+    modele: suite.modele,
+    destinataire: { email },
+    refObjet: d.ref.path,
+    donnees: {
+      nom: d.get('nom') as string,
+      metier: (s.nomMetier(metier) ?? metier).toLowerCase(),
+      ville: casseVille(d.get('commune') as string),
+      lien: `/entreprises/${slugEntreprise(d.data() as { siret: string; nom: string; commune: string })}`,
+      ...(d.get('rge') ? { rge: true } : {}),
+    },
+  })) as { email?: string; ignores?: Record<string, string> } | undefined;
+  if (!res?.email) {
+    // Adresse désabonnée ou en erreur : plus jamais contactée. Autre refus : on n'insiste pas.
+    return arreter(res?.ignores?.email === 'bloque_suppression' ? 'desinscrit' : undefined);
+  }
+  await d.ref.update({
+    sequence: {
+      etape: etape + 1,
+      dernierLe: date,
+      premierLe: (d.get('sequence.premierLe') as Timestamp | undefined) ?? date,
+    },
+    aContacterLe:
+      suite.suivantLe !== undefined ? Timestamp.fromMillis(suite.suivantLe) : FieldValue.delete(),
+    updatedAt: date,
+  });
+  return 'planifie';
+}

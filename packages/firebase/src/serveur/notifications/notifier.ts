@@ -10,6 +10,7 @@ import {
 import { createHash } from 'node:crypto';
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { chemins, collections } from '../../chemins';
+import { prospectionAllumee } from '../prospection/envois';
 import type { Pousser } from './push';
 
 /** Planifie l'envoi (Cloud Task `envoyerEnvoi`) ; les secrets ne passent que par la tâche. */
@@ -100,6 +101,10 @@ async function historique(s: ServicesNotifications, uid: string | undefined, mai
 export async function notifier(s: ServicesNotifications, e: Envoi): Promise<ResultatNotifier> {
   const maintenant = s.horloge();
   const def = definition(e.modele);
+  // Prospection : rien n'entre en file tant que le propriétaire n'a pas allumé l'interrupteur.
+  // (Seconde porte au départ de chaque envoi : `reserverEnvoiProspection`.)
+  if (def.categorie === 'prospection' && !(await prospectionAllumee(s.db)))
+    return { ignores: { email: 'prospection_arretee' } };
   const profil: Profil = e.destinataire.uid
     ? (((await s.db.doc(chemins.user(e.destinataire.uid)).get()).data() as Profil | undefined) ??
       {})

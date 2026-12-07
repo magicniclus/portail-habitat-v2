@@ -9,6 +9,9 @@ export const CATEGORIES = [
   'relance',
   'offres_pro',
   'marketing',
+  // Premier contact d'une entreprise des listes publiques, sans compte : bloqué par l'interrupteur
+  // de la prospection (`config/prospection`), jamais par une préférence de compte.
+  'prospection',
   'interne',
 ] as const;
 export type Categorie = (typeof CATEGORIES)[number];
@@ -169,6 +172,22 @@ export const MODELES = {
   'abonnement-termine': { categorie: 'transactionnel', charte: 'pro', complet: true },
   'pack-achete': { categorie: 'transactionnel', charte: 'pro', complet: true },
   'moyen-paiement-expire': { categorie: 'transactionnel', charte: 'pro', differe: true },
+
+  // Prospection des entreprises des listes publiques (un email, deux relances) : rien ne part
+  // tant que l'interrupteur de l'admin est sur arrêt.
+  'prospection-fiche': { categorie: 'prospection', charte: 'pro', differe: true, complet: true },
+  'prospection-relance-1': {
+    categorie: 'prospection',
+    charte: 'pro',
+    differe: true,
+    complet: true,
+  },
+  'prospection-relance-2': {
+    categorie: 'prospection',
+    charte: 'pro',
+    differe: true,
+    complet: true,
+  },
 
   // 4.7 Conversion (CONVERSION.md)
   'prospect-estimation': { categorie: 'offres_pro', charte: 'pro', differe: true, complet: true },

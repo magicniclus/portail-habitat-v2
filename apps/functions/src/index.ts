@@ -9,7 +9,11 @@ export * from './comptes/appelables';
 export { expirerInvitations, syncClaims } from './comptes/declencheurs';
 export { projeterArtisan } from './annuaire/declencheurs';
 export { pagesSecteurNuit, suivrePagesSecteur, textePageSecteur } from './annuaire/pagesSecteur';
-export { prospectionInscription, prospectionPublier } from './prospection/planifiees';
+export {
+  prospectionEnvoyer,
+  prospectionInscription,
+  prospectionPublier,
+} from './prospection/planifiees';
 export { attribuerNouvelleDemande, matchingRelance, scoresNuit } from './matching/declencheurs';
 export { projetsEcheance, projetsSansReponse } from './projets/planifiees';
 export {

@@ -19,3 +19,12 @@ export {
   type ReglagesProspection,
 } from './admin';
 export { marquerEntrepriseInscrite } from './inscription';
+export {
+  autoriserEnvoiProspection,
+  planifierProspection,
+  prospectContactable,
+  prospectionAllumee,
+  reserverEnvoiProspection,
+  suivreEvenementProspection,
+  type BilanPlanification,
+} from './envois';

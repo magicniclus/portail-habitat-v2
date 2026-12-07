@@ -1,0 +1,232 @@
+import type { EntrepriseListe } from '@ph/core/prospection';
+import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { appAdmin, PROJET_EMULATEUR } from '../src/admin';
+import { chemins, collections } from '../src/chemins';
+import { appliquerEvenement } from '../src/serveur/notifications';
+import { empreinteEmail, notifier, type Envoi } from '../src/serveur/notifications/notifier';
+import {
+  importerEntreprisesProspect,
+  lancerProspectionAdmin,
+  lireConfigProspection,
+  planifierProspection,
+  prospectContactable,
+  publierEntreprises,
+  reserverEnvoiProspection,
+  retirerFicheEntreprise,
+} from '../src/serveur/prospection';
+
+/**
+ * Envois de prospection : rien n'entre en file ni ne part tant que l'interrupteur est sur arrêt ;
+ * plafond du jour, séquence d'un email et deux relances, arrêt automatique sur les rebonds.
+ */
+let db: Firestore;
+const J = 86_400_000;
+// Mardi 8 décembre 2026, 10 h à Paris.
+const T = Date.UTC(2026, 11, 8, 9);
+const RGE = '73282932000074';
+const SOCIETE = '55210055400013';
+const EI = '40483304800022';
+const SANS_EMAIL = '54205118000066';
+
+const e = (siret: string, s: Partial<EntrepriseListe> = {}): EntrepriseListe => ({
+  siret,
+  siren: siret.slice(0, 9),
+  nom: `ENTREPRISE ${siret.slice(0, 4)}`,
+  codePostal: '33000',
+  commune: 'BORDEAUX',
+  departement: '33',
+  metiers: ['plombier'],
+  metierPrincipal: 'plombier',
+  sources: ['sirene'],
+  entrepreneurIndividuel: false,
+  contact: 'a_verifier',
+  email: `contact@e${siret.slice(0, 4)}.test`,
+  ...s,
+});
+
+const planifiees: string[] = [];
+const services = (maintenant: number) => {
+  const s = {
+    db,
+    horloge: () => maintenant,
+    planifier: async (x: { envoiId: string }) => void planifiees.push(x.envoiId),
+  };
+  return {
+    db,
+    horloge: () => maintenant,
+    notifier: (n: Envoi) => notifier(s, n),
+    nomMetier: () => 'Plombier',
+  };
+};
+const fiche = async (siret: string) =>
+  (await db.doc(chemins.entrepriseProspect(siret)).get()).data()!;
+const envois = async () =>
+  (await db.collection(collections.emails).get()).docs.map((d) => d.data());
+
+beforeAll(() => {
+  db = getFirestore(appAdmin());
+});
+beforeEach(async () => {
+  planifiees.length = 0;
+  await fetch(
+    `http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJET_EMULATEUR}/databases/(default)/documents`,
+    { method: 'DELETE' },
+  );
+  const verifs = new Map([RGE, SOCIETE, EI].map((s) => [s, { verdict: 'contactable' as const }]));
+  await importerEntreprisesProspect(
+    db,
+    [
+      e(RGE, {
+        sources: ['rge'],
+        rge: { domaines: ['Isolation'], organismes: ['qualibat'], valideJusquau: '2027-12-31' },
+      }),
+      e(SOCIETE),
+      e(EI, { entrepreneurIndividuel: true }),
+      e(SANS_EMAIL, { contact: 'sans_email', email: undefined }),
+    ],
+    verifs,
+    T - J,
+  );
+  await db.doc(chemins.configProspection()).set({
+    actif: false,
+    plafondJour: 200,
+    monteeProgressive: false,
+    publication: { actif: true, parJour: 100, departements: [], indexerJusqua: 3 },
+  });
+  await publierEntreprises(db, T - J);
+});
+
+describe('envois de prospection', () => {
+  it('livrée éteinte : aucun email en file, ni par le passage horaire ni par notifier()', async () => {
+    expect(await planifierProspection(services(T))).toEqual({
+      planifies: 0,
+      arretes: 0,
+      raison: 'arret',
+    });
+    const res = await notifier(
+      { db, horloge: () => T, planifier: async (x) => void planifiees.push(x.envoiId) },
+      {
+        modele: 'prospection-fiche',
+        destinataire: { email: 'contact@e7328.test' },
+        refObjet: chemins.entrepriseProspect(RGE),
+        donnees: {},
+      },
+    );
+    expect(res).toEqual({ ignores: { email: 'prospection_arretee' } });
+    expect(await envois()).toHaveLength(0);
+    expect(planifiees).toHaveLength(0);
+    expect(await reserverEnvoiProspection(db, T)).toEqual({ autorise: false, raison: 'arret' });
+  });
+
+  it('`actif: true` écrit à la main, sans allumage par le propriétaire : toujours rien', async () => {
+    await db.doc(chemins.configProspection()).set({ actif: true }, { merge: true });
+    expect((await planifierProspection(services(T))).raison).toBe('arret');
+    expect(await envois()).toHaveLength(0);
+  });
+
+  it('allumée : premiers contacts des entreprises contactables et en ligne, les plus complètes d’abord', async () => {
+    await lancerProspectionAdmin(
+      { db, horloge: () => T - 1000 },
+      { acteurUid: 'proprio', motif: 'Lancement' },
+    );
+    const bilan = await planifierProspection(services(T));
+    // Plafond 200 sur 7 passages restants : 29 places, 3 entreprises contactables.
+    expect(bilan).toEqual({ planifies: 3, arretes: 0 });
+    const file = await envois();
+    expect(file.map((x) => x.modele)).toEqual(Array(3).fill('prospection-fiche'));
+    expect(file.every((x) => x.categorie === 'prospection' && x.statut === 'en_file')).toBe(true);
+    expect(file.find((x) => x.refObjet.endsWith(RGE))!.donnees).toMatchObject({
+      metier: 'plombier',
+      ville: 'Bordeaux',
+      rge: true,
+      lien: `/entreprises/entreprise-7328-bordeaux-${RGE}`,
+    });
+    const f = await fiche(RGE);
+    expect(f.sequence.etape).toBe(1);
+    expect(f.aContacterLe.toMillis()).toBe(T + 5 * J);
+    expect((await fiche(SANS_EMAIL)).aContacterLe).toBeUndefined();
+    const jour = await db.doc(chemins.statsProspection('2026-12-08')).get();
+    expect(jour.data()).toMatchObject({ planifies: 3, contactees: 3 });
+    // Rejoué dans l'heure : personne n'est contacté deux fois.
+    expect((await planifierProspection(services(T + 60_000))).planifies).toBe(0);
+    expect(await envois()).toHaveLength(3);
+  });
+
+  it('séquence : relance à J+5, dernière à J+12, puis plus rien', async () => {
+    await lancerProspectionAdmin(
+      { db, horloge: () => T - 1000 },
+      { acteurUid: 'proprio', motif: 'Lancement' },
+    );
+    await planifierProspection(services(T));
+    expect((await planifierProspection(services(T + 2 * J))).planifies).toBe(0);
+    // J+5 tombe un dimanche : la relance part le lundi.
+    expect((await planifierProspection(services(T + 5 * J))).raison).toBe('hors_creneau');
+    expect((await planifierProspection(services(T + 6 * J))).planifies).toBe(3);
+    expect((await planifierProspection(services(T + 13 * J))).planifies).toBe(3);
+    expect((await planifierProspection(services(T + 30 * J))).planifies).toBe(0);
+    const modeles = (await envois()).filter((x) => x.refObjet.endsWith(RGE)).map((x) => x.modele);
+    expect(modeles.sort()).toEqual([
+      'prospection-fiche',
+      'prospection-relance-1',
+      'prospection-relance-2',
+    ]);
+    expect((await fiche(RGE)).aContacterLe).toBeUndefined();
+  });
+
+  it('en cours de séquence : fiche supprimée ou adresse désabonnée, la suite ne part pas', async () => {
+    await lancerProspectionAdmin(
+      { db, horloge: () => T - 1000 },
+      { acteurUid: 'proprio', motif: 'Lancement' },
+    );
+    await planifierProspection(services(T));
+    await retirerFicheEntreprise(db, RGE, T + J);
+    await db
+      .collection(collections.suppressions)
+      .doc(empreinteEmail('contact@e5521.test'))
+      .set({ motif: 'demande' });
+    expect(await prospectContactable(db, chemins.entrepriseProspect(RGE))).toBe(false);
+    const bilan = await planifierProspection(services(T + 6 * J));
+    expect(bilan).toEqual({ planifies: 1, arretes: 1 });
+    expect((await fiche(SOCIETE)).contact).toBe('desinscrit');
+    expect((await envois()).filter((x) => x.modele === 'prospection-relance-1')).toHaveLength(1);
+  });
+
+  it('plafond du jour : réparti sur les heures, jamais dépassé au départ', async () => {
+    await db.doc(chemins.configProspection()).set({ plafondJour: 2 }, { merge: true });
+    await lancerProspectionAdmin(
+      { db, horloge: () => T - 1000 },
+      { acteurUid: 'proprio', motif: 'Lancement' },
+    );
+    expect((await planifierProspection(services(T))).planifies).toBe(1);
+    expect((await planifierProspection(services(T + 3_600_000))).planifies).toBe(1);
+    expect((await planifierProspection(services(T + 7_200_000))).raison).toBe('plafond');
+    expect(await reserverEnvoiProspection(db, T)).toEqual({ autorise: true });
+    expect(await reserverEnvoiProspection(db, T)).toEqual({ autorise: true });
+    expect(await reserverEnvoiProspection(db, T)).toEqual({ autorise: false, raison: 'plafond' });
+  });
+
+  it('trop d’adresses en erreur : la machine s’éteint seule et le reste de la file ne part pas', async () => {
+    await lancerProspectionAdmin(
+      { db, horloge: () => T - 1000 },
+      { acteurUid: 'proprio', motif: 'Lancement' },
+    );
+    await planifierProspection(services(T));
+    const file = await db.collection(collections.emails).get();
+    await file.docs[0]!.ref.update({ fournisseurId: 'f-1', statut: 'envoye' });
+    await db
+      .doc(chemins.statsProspection('2026-12-08'))
+      .set({ envoyes: 40, rebonds: 9 }, { merge: true });
+    await appliquerEvenement({ db, horloge: () => T + 1000 }, 'f-1', 'rebond', empreinteEmail);
+    const config = await lireConfigProspection(db);
+    expect(config.actif).toBe(false);
+    expect(config.arretAuto).toMatchObject({ motif: 'rebonds' });
+    const siret = (file.docs[0]!.get('refObjet') as string).split('/')[1]!;
+    expect((await fiche(siret)).contact).toBe('rebond');
+    expect(await reserverEnvoiProspection(db, T + 2000)).toEqual({
+      autorise: false,
+      raison: 'arret',
+    });
+    expect((await planifierProspection(services(T + 3_600_000))).raison).toBe('arret');
+  });
+});

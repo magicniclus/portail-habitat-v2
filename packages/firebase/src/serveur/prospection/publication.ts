@@ -11,6 +11,7 @@ import {
 import { SCHEMA_VERSION } from '@ph/core/schemas';
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { chemins, collections } from '../../chemins';
+import { rangPremierContact } from './rang';
 
 /** Adresses par plan de site : bien en dessous de la limite (50 000) et du mébioctet par document. */
 export const PLACES_PAR_SITEMAP = 5000;
@@ -91,6 +92,11 @@ export async function publierEntreprises(
         'publication.le': date,
         'publication.indexable': indexable,
         ...(indexable ? { 'publication.sitemap': sitemap } : {}),
+        // Fiche en ligne et entreprise contactable : elle entre dans la file du premier contact
+        // (rien ne part tant que l'interrupteur des envois est sur arrêt).
+        ...(d.get('contact') === 'contactable' && d.get('email') && !d.get('sequence')
+          ? { aContacterLe: rangPremierContact(e.publication.priorite) }
+          : {}),
         updatedAt: date,
       });
     }
@@ -161,6 +167,7 @@ export async function retirerFicheEntreprise(
       'publication.le': date,
       'publication.indexable': false,
       contact: 'desinscrit',
+      aContacterLe: FieldValue.delete(),
       updatedAt: date,
     });
     if (n !== undefined) {

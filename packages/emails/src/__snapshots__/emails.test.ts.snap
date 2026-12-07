@@ -1491,6 +1491,92 @@ Mes préférences https://portailtravaux.fr/preferences?t=exemple · Se désabon
 Portail Travaux · Raison sociale · Adresse postale"
 `;
 
+exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > prospection-fiche : version texte 1`] = `
+"La fiche de Bertrand Rénovation sur Portail Travaux
+Elle est gratuite. Vous pouvez la reprendre ou la faire supprimer.
+
+PORTAIL TRAVAUX PRO
+
+
+BERTRAND RÉNOVATION A UNE FICHE SUR PORTAIL TRAVAUX
+
+Bonjour, Portail Travaux met en relation des particuliers qui ont un projet de travaux avec des artisans de leur secteur. Nous avons créé une fiche pour votre entreprise à partir des répertoires publics.
+
+Entreprise : Bertrand Rénovation
+
+Activité : plombier
+
+Commune : Bordeaux
+
+Qualification : RGE
+
+Elle n’affiche ni téléphone ni adresse. En la reprenant, vous choisissez ce qui s’affiche, vous ajoutez vos réalisations et vous recevez les demandes de particuliers de votre secteur. C’est gratuit.
+
+Voir ma fiche https://portailtravaux.fr/entreprises/bertrand-renovation-bordeaux-55210055400013
+
+Pourquoi ce message : Bertrand Rénovation figure dans la liste publique des entreprises RGE (ADEME) et le répertoire public des entreprises (Insee). Portail Travaux y a trouvé cette adresse professionnelle. Pour ne plus rien recevoir, utilisez le lien de désabonnement ci-dessous ; pour faire supprimer la fiche, le lien « Faire supprimer cette fiche » se trouve sur la page.
+
+L’équipe Portail Travaux Pro
+
+Vous recevez cet email car votre entreprise figure dans les répertoires publics des entreprises du bâtiment (Insee, ADEME). Désabonnement en un clic : nous ne vous écrirons plus.
+
+Mes préférences https://portailtravaux.fr/preferences?t=exemple · Se désabonner de ces emails https://portailtravaux.fr/api/desabonnement?t=exemple · Aide https://portailtravaux.fr/aide
+
+Portail Travaux · Raison sociale · Adresse postale"
+`;
+
+exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > prospection-relance-1 : version texte 1`] = `
+"Bertrand Rénovation : votre fiche attend votre accord
+Trois minutes pour la reprendre, un clic pour la supprimer.
+
+PORTAIL TRAVAUX PRO
+
+
+VOTRE FICHE EST TOUJOURS SANS PROPRIÉTAIRE
+
+Bonjour, la fiche de Bertrand Rénovation (plombier à Bordeaux) est en ligne sur Portail Travaux, mais personne de votre entreprise ne l’a encore reprise.
+
+La reprendre prend trois minutes : votre numéro SIREN, votre zone d’intervention, vos métiers. Vous recevez ensuite les demandes de particuliers près de chez vous, sans abonnement.
+
+Reprendre ma fiche gratuitement https://portailtravaux.fr/entreprises/bertrand-renovation-bordeaux-55210055400013
+
+Pourquoi ce message : Bertrand Rénovation figure dans la liste publique des entreprises RGE (ADEME) et le répertoire public des entreprises (Insee). Portail Travaux y a trouvé cette adresse professionnelle. Pour ne plus rien recevoir, utilisez le lien de désabonnement ci-dessous ; pour faire supprimer la fiche, le lien « Faire supprimer cette fiche » se trouve sur la page.
+
+L’équipe Portail Travaux Pro
+
+Vous recevez cet email car votre entreprise figure dans les répertoires publics des entreprises du bâtiment (Insee, ADEME). Désabonnement en un clic : nous ne vous écrirons plus.
+
+Mes préférences https://portailtravaux.fr/preferences?t=exemple · Se désabonner de ces emails https://portailtravaux.fr/api/desabonnement?t=exemple · Aide https://portailtravaux.fr/aide
+
+Portail Travaux · Raison sociale · Adresse postale"
+`;
+
+exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > prospection-relance-2 : version texte 1`] = `
+"Dernier message au sujet de votre fiche
+Nous ne vous écrirons plus ensuite.
+
+PORTAIL TRAVAUX PRO
+
+
+DERNIER MESSAGE DE NOTRE PART
+
+Bonjour, c’est notre dernier message au sujet de la fiche de Bertrand Rénovation. Nous ne vous écrirons plus ensuite.
+
+Elle reste en ligne, sans coordonnées. Vous pouvez la reprendre quand vous voulez, ou la faire supprimer depuis la page.
+
+Voir ma fiche https://portailtravaux.fr/entreprises/bertrand-renovation-bordeaux-55210055400013
+
+Pourquoi ce message : Bertrand Rénovation figure dans la liste publique des entreprises RGE (ADEME) et le répertoire public des entreprises (Insee). Portail Travaux y a trouvé cette adresse professionnelle. Pour ne plus rien recevoir, utilisez le lien de désabonnement ci-dessous ; pour faire supprimer la fiche, le lien « Faire supprimer cette fiche » se trouve sur la page.
+
+L’équipe Portail Travaux Pro
+
+Vous recevez cet email car votre entreprise figure dans les répertoires publics des entreprises du bâtiment (Insee, ADEME). Désabonnement en un clic : nous ne vous écrirons plus.
+
+Mes préférences https://portailtravaux.fr/preferences?t=exemple · Se désabonner de ces emails https://portailtravaux.fr/api/desabonnement?t=exemple · Aide https://portailtravaux.fr/aide
+
+Portail Travaux · Raison sociale · Adresse postale"
+`;
+
 exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > reconquete-1 : version texte 1`] = `
 "Julien, 11 demandes sont parties ailleurs depuis
 Revenez avec −30 % sur votre premier mois.

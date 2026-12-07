@@ -2,6 +2,7 @@ import { CATEGORIES_OBLIGATOIRES, type Categorie } from '@ph/core/notifications'
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { chemins, collections } from '../../chemins';
 import { lireConfigCycle } from '../cycle/moteur';
+import { suivreEvenementProspection } from '../prospection/envois';
 import type { ContenuJeton } from './jetons';
 import type { ServicesNotifications } from './notifier';
 
@@ -19,6 +20,8 @@ export interface EnvoiEnFile {
   refObjet: string;
   donnees: Record<string, unknown>;
   tentatives: number;
+  /** Prospection : place déjà réservée dans le plafond du jour (nouvelle tentative d'envoi). */
+  reserveProspection?: boolean;
 }
 
 type Services = Pick<ServicesNotifications, 'db' | 'horloge'>;
@@ -101,6 +104,17 @@ export async function appliquerEvenement(
     updatedAt: t0,
   });
   await suivreOffrePro(s, doc, type, t0);
+  if (doc.get('categorie') === 'prospection') {
+    // Un même email n'est compté qu'une fois par type de retour (le fournisseur peut répéter).
+    const vus = (doc.get('retours') as string[] | undefined) ?? [];
+    await suivreEvenementProspection(
+      s.db,
+      { refObjet: doc.get('refObjet') as string, dejaCompte: vus.includes(type) },
+      type,
+      s.horloge(),
+    );
+    if (!vus.includes(type)) await doc.ref.update({ retours: FieldValue.arrayUnion(type) });
+  }
   if (type === 'rebond' || type === 'plainte') {
     await s.db
       .collection(collections.suppressions)

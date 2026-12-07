@@ -28,6 +28,7 @@ const PAR_DEFAUT: Record<string, Record<Canal, boolean>> = {
   relance: { email: true, sms: false, inapp: true },
   offres_pro: { email: true, sms: false, inapp: true },
   marketing: { email: false, sms: false, inapp: false },
+  prospection: { email: true, sms: false, inapp: false },
 };
 
 /**

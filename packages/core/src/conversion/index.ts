@@ -74,7 +74,14 @@ export function dansGroupeTemoin(artisanId: string, taille: number): boolean {
 }
 
 export type CategorieEnvoi =
-  'securite' | 'transactionnel' | 'activite' | 'relance' | 'offres_pro' | 'marketing' | 'interne';
+  | 'securite'
+  | 'transactionnel'
+  | 'activite'
+  | 'relance'
+  | 'offres_pro'
+  | 'marketing'
+  | 'prospection'
+  | 'interne';
 const NON_LIMITEES: readonly CategorieEnvoi[] = ['securite', 'transactionnel', 'interne'];
 
 export type DecisionPression =
