@@ -47,6 +47,21 @@ const rge = (s: Partial<EntrepriseRge> = {}): EntrepriseRge => ({
 });
 
 describe('fusion des sources par SIRET', () => {
+  it('email relevé sur le site : pris seulement si aucune liste n’en donne, et à vérifier', () => {
+    const site = { email: 'contact@dupont-plomberie.fr', site: 'https://dupont-plomberie.fr' };
+    expect(fusionnerSources(sirene(), undefined, site)).toMatchObject({
+      email: 'contact@dupont-plomberie.fr',
+      siteWeb: 'https://dupont-plomberie.fr',
+      sources: ['sirene', 'site'],
+      contact: 'a_verifier',
+    });
+    expect(fusionnerSources(sirene(), rge(), site)).toMatchObject({
+      email: 'contact@dupont.fr',
+      sources: ['sirene', 'rge'],
+    });
+    expect(fusionnerSources(sirene(), undefined, { site: 'https://x.fr' })).toEqual(sirene());
+  });
+
   it('Sirene seul : fiche sans contact', () => {
     expect(fusionnerSources(sirene(), undefined)).toEqual(sirene());
   });

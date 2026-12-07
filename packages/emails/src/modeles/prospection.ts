@@ -16,6 +16,8 @@ interface Fiche {
   rge?: boolean;
   /** L'adresse vient des listes RGE publiées par l'ADEME (en cours ou passées). */
   sourceAdeme?: boolean;
+  /** L'adresse a été relevée sur le site internet de l'entreprise. */
+  sourceSite?: boolean;
 }
 
 const EX: Fiche = {
@@ -29,7 +31,7 @@ const EX: Fiche = {
 
 const origine = (d: Fiche): Bloc =>
   note(
-    `Pourquoi ce message : ${d.nom} figure dans ${d.sourceAdeme ? 'les listes publiques des entreprises RGE (ADEME) et ' : ''}le répertoire public des entreprises (Insee). Portail Travaux y a trouvé cette adresse professionnelle. Pour ne plus rien recevoir, utilisez le lien de désabonnement ci-dessous ; pour faire supprimer la fiche, le lien « Faire supprimer cette fiche » se trouve sur la page.`,
+    `Pourquoi ce message : ${d.nom} figure dans ${d.sourceAdeme ? 'les listes publiques des entreprises RGE (ADEME) et ' : ''}le répertoire public des entreprises (Insee). ${d.sourceSite ? 'Portail Travaux a relevé cette adresse professionnelle sur le site internet de l’entreprise.' : 'Portail Travaux y a trouvé cette adresse professionnelle.'} Pour ne plus rien recevoir, utilisez le lien de désabonnement ci-dessous ; pour faire supprimer la fiche, le lien « Faire supprimer cette fiche » se trouve sur la page.`,
   );
 
 export const modelesProspection = {

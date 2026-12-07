@@ -27,6 +27,8 @@
     "prospection:fusion": "tsx scripts/prospectionFusion.ts",
     "prospection:verifier": "tsx scripts/prospectionVerifier.ts",
     "prospection:oppositions": "tsx scripts/prospectionOppositions.ts",
+    "prospection:emails-sites": "tsx scripts/prospectionEmailsSites.ts",
+    "prospection:export": "tsx scripts/prospectionExport.ts",
     "prospection:charger": "tsx scripts/prospectionCharger.ts",
     "pages-secteur:rattraper": "tsx scripts/pagesSecteur.ts",
     "email:dev": "pnpm --filter @ph/emails dev",

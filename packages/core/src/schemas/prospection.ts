@@ -15,7 +15,8 @@ import {
   telephoneE164,
 } from './commun';
 
-export const SOURCES_PROSPECTION = ['rge', 'sirene'] as const;
+/** `site` : l'adresse email a été relevée sur le site internet de l'entreprise (SIREN vérifié). */
+export const SOURCES_PROSPECTION = ['rge', 'sirene', 'site'] as const;
 
 /** État du contact par email. Seul `contactable` autorise un envoi de prospection. */
 export const CONTACTS_PROSPECTION = [

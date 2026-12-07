@@ -16,7 +16,7 @@ export interface EntrepriseListe {
   siteWeb?: string;
   metiers: string[];
   metierPrincipal: string;
-  sources: ('sirene' | 'rge')[];
+  sources: ('sirene' | 'rge' | 'site')[];
   rge?: EntrepriseRge['rge'];
   codeNaf?: string;
   codeNaf25?: string;
@@ -31,6 +31,29 @@ export interface EntrepriseListe {
  * plus précis que le code d'activité.
  */
 export function fusionnerSources(
+  sirene: EntrepriseSirene | undefined,
+  rge: EntrepriseRge | undefined,
+  site?: EmailDuSite,
+): EntrepriseListe | null {
+  const e = fusionnerListes(sirene, rge);
+  // Adresse relevée sur le site de l'entreprise : seulement si aucune liste publique n'en donne.
+  if (!e || e.email || !site?.email) return e;
+  return {
+    ...e,
+    email: site.email,
+    ...(e.siteWeb ? {} : { siteWeb: site.site }),
+    sources: [...e.sources, 'site'],
+    contact: 'a_verifier',
+  };
+}
+
+/** Résultat de la recherche sur le site de l'entreprise (SIREN retrouvé dans ses pages). */
+export interface EmailDuSite {
+  email?: string;
+  site: string;
+}
+
+function fusionnerListes(
   sirene: EntrepriseSirene | undefined,
   rge: EntrepriseRge | undefined,
 ): EntrepriseListe | null {

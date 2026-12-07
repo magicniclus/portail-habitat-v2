@@ -14,11 +14,18 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { fusionnerSources, type EntrepriseRge, type EntrepriseSirene } from '@ph/core/prospection';
+import {
+  fusionnerSources,
+  type EmailDuSite,
+  type EntrepriseRge,
+  type EntrepriseSirene,
+} from '@ph/core/prospection';
 
 const SIRENE = '.prospection/entreprises-sirene.jsonl';
 /** Du plus fiable au moins fiable : la première source qui connaît un SIRET l'emporte. */
 const RGE = ['.prospection/entreprises-rge.jsonl', '.prospection/entreprises-rge-historique.jsonl'];
+/** Adresses relevées sur les sites des entreprises (`pnpm prospection:emails-sites`). */
+const SITES = '.prospection/emails-sites.jsonl';
 const SORTIE = '.prospection/entreprises.jsonl';
 const BILAN = '.prospection/bilan.json';
 
@@ -31,10 +38,20 @@ async function main(): Promise<void> {
       if (!rge.has(e.siret)) rge.set(e.siret, e);
     }
   }
+  // Par SIREN : le site est celui de l'entreprise, donc de tous ses établissements.
+  const sites = new Map<string, EmailDuSite>();
+  if (existsSync(SITES)) {
+    for (const l of readFileSync(SITES, 'utf8').split('\n')) {
+      if (!l) continue;
+      const s = JSON.parse(l) as { siret: string; issue: string; site?: string; email?: string };
+      if (s.issue === 'trouve' && s.site) sites.set(s.siret.slice(0, 9), s as EmailDuSite);
+    }
+  }
   const bilan = {
     date: new Date().toISOString().slice(0, 10),
     entreprises: 0,
     avecEmail: 0,
+    emailsDuSite: 0,
     emailAVerifier: 0,
     avecTelephone: 0,
     avecPortable: 0,
@@ -51,12 +68,13 @@ async function main(): Promise<void> {
     if (!l) continue;
     const s = JSON.parse(l) as EntrepriseSirene;
     const r = rge.get(s.siret);
-    const e = fusionnerSources(s, r);
+    const e = fusionnerSources(s, r, sites.get(s.siren));
     if (!e) continue;
     if (!flux.write(`${JSON.stringify(e)}\n`)) await new Promise((ok) => flux.once('drain', ok));
     bilan.entreprises += 1;
     if (r) bilan.rgeRetrouvees += 1;
     if (e.email) bilan.avecEmail += 1;
+    if (e.sources.includes('site')) bilan.emailsDuSite += 1;
     if (e.contact === 'a_verifier') bilan.emailAVerifier += 1;
     if (e.telephone) bilan.avecTelephone += 1;
     if (/^\+33[67]/.test(e.telephone ?? '')) bilan.avecPortable += 1;

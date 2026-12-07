@@ -332,6 +332,7 @@ async function contacter(
         ? { rge: true }
         : {}),
       ...((d.get('sources') as string[] | undefined)?.includes('rge') ? { sourceAdeme: true } : {}),
+      ...((d.get('sources') as string[] | undefined)?.includes('site') ? { sourceSite: true } : {}),
     },
   })) as { email?: string; ignores?: Record<string, string> } | undefined;
   if (res?.ignores?.email === 'prospection_arretee') return 'interrompu';

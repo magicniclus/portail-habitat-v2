@@ -31,7 +31,7 @@ export {
   type EtablissementSirene,
   type UniteLegaleSirene,
 } from './sirene';
-export { fusionnerSources, type EntrepriseListe } from './fusion';
+export { fusionnerSources, type EmailDuSite, type EntrepriseListe } from './fusion';
 export {
   PUBLICATION_DEFAUT,
   ficheEntreprisePublique,
@@ -51,3 +51,11 @@ export {
   tailleLot,
   type ModeleProspection,
 } from './sequence';
+export {
+  NOM_ROBOT,
+  domainesCandidats,
+  emailsDansPage,
+  liensUtiles,
+  robotsAutorise,
+  sirenDansPage,
+} from './emailsSites';
