@@ -49,12 +49,13 @@ async function main(): Promise<void> {
   mkdirSync('.prospection/rge', { recursive: true });
   const parSiret = new Map<string, Reduit>();
   let lues = 0;
-  for (let url: string | undefined = DEPART; url; ) {
+  for (let url: string | undefined = DEPART; url;) {
     const { results, next } = await page(url);
     for (const l of results) {
       const siret = String(l.siret ?? '');
       let r = parSiret.get(siret);
-      if (!r) parSiret.set(siret, (r = { derniere: l, domaines: new Set(), organismes: new Set() }));
+      if (!r)
+        parSiret.set(siret, (r = { derniere: l, domaines: new Set(), organismes: new Set() }));
       if ((l.date_fin ?? '') > (r.derniere.date_fin ?? '')) r.derniere = l;
       if (l.domaine) r.domaines.add(l.domaine);
       if (l.organisme) r.organismes.add(l.organisme);

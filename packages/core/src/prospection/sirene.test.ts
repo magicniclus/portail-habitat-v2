@@ -141,6 +141,16 @@ describe('une entreprise à partir du répertoire Sirene', () => {
     expect(entrepriseDepuisSirene(etablissement(), undefined)).toBeNull();
   });
 
+  it('activité hors liste mais métiers connus par une autre source : gardée avec ces métiers', () => {
+    const e = entrepriseDepuisSirene(
+      etablissement({ activitePrincipaleEtablissement: '47.52A' }),
+      unite(),
+      ['menuisier'],
+    )!;
+    expect(e.metiers).toEqual(['menuisier']);
+    expect(e.codeNaf).toBe('47.52A');
+  });
+
   it('nom masqué ou introuvable : écartée', () => {
     expect(
       entrepriseDepuisSirene(etablissement(), unite({ denominationUniteLegale: '[ND]' })),

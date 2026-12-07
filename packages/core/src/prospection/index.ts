@@ -31,3 +31,4 @@ export {
   type EtablissementSirene,
   type UniteLegaleSirene,
 } from './sirene';
+export { fusionnerSources, type EntrepriseListe } from './fusion';

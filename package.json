@@ -24,6 +24,7 @@
     "prospection:rge": "tsx scripts/prospectionRge.ts",
     "prospection:rge-historique": "tsx scripts/prospectionRgeHistorique.ts",
     "prospection:sirene": "tsx scripts/prospectionSirene.ts",
+    "prospection:fusion": "tsx scripts/prospectionFusion.ts",
     "prospection:verifier": "tsx scripts/prospectionVerifier.ts",
     "prospection:oppositions": "tsx scripts/prospectionOppositions.ts",
     "prospection:charger": "tsx scripts/prospectionCharger.ts",

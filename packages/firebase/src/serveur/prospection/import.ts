@@ -1,7 +1,7 @@
 import { encoderGeohash } from '@ph/core/geo';
 import {
   contactApresVerification,
-  type EntrepriseRge,
+  type EntrepriseListe,
   type EtatContact,
   type VerificationRepertoire,
 } from '@ph/core/prospection';
@@ -19,7 +19,7 @@ export interface BilanImportProspection {
 const LOT = 300;
 
 /** Champs issus des listes publiques : les seuls qu'un import (ré)écrit. */
-function champsImportes(e: EntrepriseRge, v: VerificationRepertoire | undefined) {
+function champsImportes(e: EntrepriseListe, v: VerificationRepertoire | undefined) {
   return {
     siret: e.siret,
     siren: e.siren,
@@ -34,11 +34,11 @@ function champsImportes(e: EntrepriseRge, v: VerificationRepertoire | undefined)
     ...(e.siteWeb ? { siteWeb: e.siteWeb } : {}),
     metiers: e.metiers,
     metierPrincipal: e.metierPrincipal,
-    rge: e.rge,
-    ...(v?.codeNaf ? { codeNaf: v.codeNaf } : {}),
-    ...(v?.codeNaf25 ? { codeNaf25: v.codeNaf25 } : {}),
-    ...(v?.entrepreneurIndividuel !== undefined
-      ? { entrepreneurIndividuel: v.entrepreneurIndividuel }
+    ...(e.rge ? { rge: e.rge } : {}),
+    ...((e.codeNaf ?? v?.codeNaf) ? { codeNaf: e.codeNaf ?? v?.codeNaf } : {}),
+    ...((e.codeNaf25 ?? v?.codeNaf25) ? { codeNaf25: e.codeNaf25 ?? v?.codeNaf25 } : {}),
+    ...((e.entrepreneurIndividuel ?? v?.entrepreneurIndividuel) !== undefined
+      ? { entrepreneurIndividuel: e.entrepreneurIndividuel ?? v?.entrepreneurIndividuel }
       : {}),
   };
 }
@@ -50,7 +50,7 @@ function champsImportes(e: EntrepriseRge, v: VerificationRepertoire | undefined)
  */
 export async function importerEntreprisesProspect(
   db: Firestore,
-  entreprises: readonly EntrepriseRge[],
+  entreprises: readonly EntrepriseListe[],
   verifications: ReadonlyMap<string, VerificationRepertoire>,
   maintenant: number,
   suivre?: (faites: number) => void,

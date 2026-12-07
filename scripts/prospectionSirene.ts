@@ -11,6 +11,8 @@
  */
 import {
   closeSync,
+  existsSync,
+  readFileSync,
   createReadStream,
   createWriteStream,
   openSync,
@@ -30,6 +32,11 @@ import {
 const DOSSIER = '.prospection/sirene';
 const SORTIE = '.prospection/entreprises-sirene.jsonl';
 const BILAN = '.prospection/bilan-sirene.json';
+/** Entreprises connues par une autre source : suivies même si leur code d'activité est hors liste. */
+const SUIVIES = [
+  '.prospection/entreprises-rge.jsonl',
+  '.prospection/entreprises-rge-historique.jsonl',
+];
 
 /** Flux des lignes du CSV contenu dans un zip à fichier unique. */
 function lignesDuZip(chemin: string): AsyncIterable<string> {
@@ -99,6 +106,15 @@ async function lire<T>(
 
 async function main(): Promise<void> {
   const nafs = new Set(Object.keys(METIERS_PAR_NAF));
+  const suivies = new Map<string, string[]>();
+  for (const f of SUIVIES.filter((x) => existsSync(x))) {
+    for (const l of readFileSync(f, 'utf8').split('\n')) {
+      if (!l) continue;
+      const e = JSON.parse(l) as { siret: string; metiers: string[] };
+      if (!suivies.has(e.siret)) suivies.set(e.siret, e.metiers);
+    }
+  }
+  console.log(`${suivies.size} entreprises suivies (autres sources)`);
   console.log('Établissements…');
   const etablissements = await lire<EtablissementSirene>(
     `${DOSSIER}/StockEtablissement.zip`,
@@ -118,7 +134,9 @@ async function main(): Promise<void> {
       'enseigne1Etablissement',
       'denominationUsuelleEtablissement',
     ],
-    (e) => e.etatAdministratifEtablissement === 'A' && nafs.has(e.activitePrincipaleEtablissement),
+    (e) =>
+      e.etatAdministratifEtablissement === 'A' &&
+      (nafs.has(e.activitePrincipaleEtablissement) || suivies.has(e.siret)),
   );
   console.log(`  ${etablissements.lues} lus, ${etablissements.gardees.length} actifs du bâtiment`);
 
@@ -157,7 +175,7 @@ async function main(): Promise<void> {
   const compter = (o: Record<string, number>, k: string) => (o[k] = (o[k] ?? 0) + 1);
   for (const e of etablissements.gardees) {
     const u = parSiren.get(e.siret.slice(0, 9));
-    const entreprise: EntrepriseSirene | null = entrepriseDepuisSirene(e, u);
+    const entreprise: EntrepriseSirene | null = entrepriseDepuisSirene(e, u, suivies.get(e.siret));
     if (!entreprise) {
       if (e.statutDiffusionEtablissement !== 'O' || (u && u.statutDiffusionUniteLegale !== 'O'))
         bilan.diffusionPartielle += 1;

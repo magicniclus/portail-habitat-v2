@@ -140,12 +140,15 @@ const lisible = (v: string | undefined): string => {
 export function entrepriseDepuisSirene(
   e: EtablissementSirene,
   u: UniteLegaleSirene | undefined,
+  /** Métiers connus par une autre source, quand le code d'activité n'est pas du bâtiment. */
+  metiersParDefaut: readonly string[] = [],
 ): EntrepriseSirene | null {
   if (!u || !estSiretValide(e.siret) || u.siren !== e.siret.slice(0, 9)) return null;
   if (e.etatAdministratifEtablissement !== 'A' || u.etatAdministratifUniteLegale !== 'A')
     return null;
   if (e.statutDiffusionEtablissement !== 'O' || u.statutDiffusionUniteLegale !== 'O') return null;
-  const metiers = metiersDuNaf(e.activitePrincipaleEtablissement);
+  const duNaf = metiersDuNaf(e.activitePrincipaleEtablissement);
+  const metiers = duNaf.length > 0 ? duNaf : [...metiersParDefaut];
   if (metiers.length === 0) return null;
 
   const codePostal = lisible(e.codePostalEtablissement);
