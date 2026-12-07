@@ -29,6 +29,13 @@ const SITES = '.prospection/emails-sites.jsonl';
 /** Diagnostiqueurs certifiés rapprochés (`pnpm prospection:diagnostiqueurs`), par SIRET. */
 const DIAGNOSTIQUEURS = '.prospection/emails-diagnostiqueurs.jsonl';
 const SORTIE = '.prospection/entreprises.jsonl';
+/** Entreprises avec un email pas encore vérifiées au répertoire (fermeture, opposition). */
+const A_VERIFIER = '.prospection/entreprises-emails.jsonl';
+const VERIFICATIONS = [
+  '.prospection/verification-rge.jsonl',
+  '.prospection/verification-emails.jsonl',
+  '.prospection/verification-tous.jsonl',
+];
 const BILAN = '.prospection/bilan.json';
 
 async function main(): Promise<void> {
@@ -62,6 +69,7 @@ async function main(): Promise<void> {
     entreprises: 0,
     avecEmail: 0,
     emailsDuSite: 0,
+    emailsNonVerifies: 0,
     emailsDiagnostiqueurs: 0,
     emailAVerifier: 0,
     avecTelephone: 0,
@@ -74,6 +82,12 @@ async function main(): Promise<void> {
     parDepartement: {} as Record<string, number>,
   };
   const compter = (o: Record<string, number>, k: string) => (o[k] = (o[k] ?? 0) + 1);
+  const verifiees = new Set<string>();
+  for (const f of VERIFICATIONS.filter((x) => existsSync(x))) {
+    for await (const l of createInterface({ input: createReadStream(f, 'utf8') }))
+      if (l) verifiees.add((JSON.parse(l) as { siret: string }).siret);
+  }
+  const aVerifier = createWriteStream(A_VERIFIER);
   const flux = createWriteStream(SORTIE);
   for await (const l of createInterface({ input: createReadStream(SIRENE, 'utf8') })) {
     if (!l) continue;
@@ -85,6 +99,10 @@ async function main(): Promise<void> {
     bilan.entreprises += 1;
     if (r) bilan.rgeRetrouvees += 1;
     if (e.email) bilan.avecEmail += 1;
+    if (e.email && !verifiees.has(e.siret)) {
+      bilan.emailsNonVerifies += 1;
+      aVerifier.write(`${JSON.stringify({ siret: e.siret })}\n`);
+    }
     if (e.sources.includes('site')) bilan.emailsDuSite += 1;
     if (e.sources.includes('diagnostiqueurs')) bilan.emailsDiagnostiqueurs += 1;
     if (e.contact === 'a_verifier') bilan.emailAVerifier += 1;
@@ -96,6 +114,7 @@ async function main(): Promise<void> {
     compter(bilan.parDepartement, e.departement);
   }
   await new Promise((fin) => flux.end(fin));
+  await new Promise((fin) => aVerifier.end(fin));
   writeFileSync(BILAN, `${JSON.stringify(bilan, null, 2)}\n`);
   console.log(JSON.stringify({ ...bilan, parDepartement: '(voir le fichier)' }, null, 2));
 }

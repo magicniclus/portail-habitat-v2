@@ -27,7 +27,7 @@
 | Historique RGE (ADEME) | coordonnées des anciennes entreprises RGE (jamais présentées comme RGE) | `prospection:rge-historique`, puis `prospection:rge --historique` |
 | Annuaire public des diagnostiqueurs immobiliers certifiés (ministère chargé du logement) | email et téléphone de 12 931 diagnostiqueurs, sans SIRET : rapprochés par nom et code postal (puis département si le nom y est unique), 3 167 retrouvés ; les autres portent un nom trop différent de celui du répertoire. Conditions de réutilisation de l'annuaire à vérifier (D96) | `prospection:diagnostiqueurs` |
 | API Recherche d'entreprises | fermeture et **opposition à la prospection** | `prospection:oppositions` |
-| Site internet de l'entreprise (outil maison) | email des sociétés qui n'en ont dans aucune liste : le site est deviné d'après le nom, et rien n'est retenu si le SIREN ne figure pas dans ses pages. robots.txt respecté, 4 pages au plus par site, aucun moteur de recherche interrogé. Essai en Gironde : 5 % d'adresses trouvées (estimation France entière : 15 000 à 25 000). Entrepreneurs individuels laissés de côté tant que D96 n'est pas tranchée (`--avec-ei`) | `prospection:emails-sites` |
+| Site internet de l'entreprise (outil maison) | email des sociétés qui n'en ont dans aucune liste : le site est deviné d'après le nom, et rien n'est retenu si le SIREN ne figure pas dans ses pages. robots.txt respecté, 4 pages au plus par site, aucun moteur de recherche interrogé. Essai en Gironde sur des sociétés récentes : 5 % ; sur les 55 000 premières sociétés France entière : 1 % (estimation à terme : environ 5 000 adresses). Entrepreneurs individuels laissés de côté tant que D96 n'est pas tranchée (`--avec-ei`) | `prospection:emails-sites` |
 
 `prospection:fusion` réunit le tout par SIRET : Sirene fait foi pour l'existence et l'identité, le RGE apporte les contacts, le site de l'entreprise complète (source `site`, dite dans l'email).
 
@@ -68,7 +68,7 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 
 ## 8. Reste à faire
 - Charger la liste complète en base de test et mesurer le coût réel.
-- Oppositions à la prospection pour toutes les entreprises : en cours (`prospection:oppositions --tous`, une dizaine d'heures, reprise possible).
+- Oppositions à la prospection : seules les entreprises avec un email sont vérifiées (`prospection:fusion` écrit `entreprises-emails.jsonl`, puis `prospection:verifier .prospection/entreprises-emails.jsonl` → `verification-emails.jsonl`) ; le passage sur toutes les entreprises (`--tous`, une trentaine d'heures) est abandonné : l'opposition ne sert qu'à décider d'un envoi.
 - Recherche d'emails sur les sites, France entière : en cours (`prospection:emails-sites`, une trentaine d'heures, reprise possible) ; puis `prospection:fusion`.
 - Architectes : 2 503 emails seulement sur 38 836 (aucune liste publique avec email trouvée ; la recherche sur les sites en apportera une partie).
 - Parcours Playwright de la fiche à revendiquer.

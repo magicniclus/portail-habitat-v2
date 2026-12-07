@@ -20,6 +20,7 @@ const ENTREPRISES = '.prospection/entreprises.jsonl';
 /** Le second, plus complet et plus récent, l'emporte quand il existe. */
 const VERIFICATIONS = [
   '.prospection/verification-rge.jsonl',
+  '.prospection/verification-emails.jsonl',
   '.prospection/verification-tous.jsonl',
 ];
 const PAQUET = 3000;

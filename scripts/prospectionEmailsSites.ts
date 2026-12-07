@@ -29,6 +29,7 @@ import {
 const ENTREPRISES = '.prospection/entreprises.jsonl';
 const VERIFICATIONS = [
   '.prospection/verification-rge.jsonl',
+  '.prospection/verification-emails.jsonl',
   '.prospection/verification-tous.jsonl',
 ];
 const SORTIE = '.prospection/emails-sites.jsonl';
@@ -60,9 +61,23 @@ async function lire(url: string): Promise<{ html: string; url: string } | null> 
       signal: AbortSignal.timeout(DELAI_MS),
       redirect: 'follow',
     });
-    if (!r.ok || !/text\/(html|plain)/.test(r.headers.get('content-type') ?? '')) return null;
-    const html = (await r.text()).slice(0, TAILLE_MAX);
-    return { html, url: r.url };
+    if (!r.ok || !r.body || !/text\/(html|plain)/.test(r.headers.get('content-type') ?? '')) {
+      // Réponse non lue : la fermer, sinon elle reste en mémoire.
+      await r.body?.cancel().catch(() => undefined);
+      return null;
+    }
+    // Lecture bornée : jamais plus de `TAILLE_MAX` octets, quelle que soit la taille de la page.
+    const lecteur = r.body.getReader();
+    const morceaux: Uint8Array[] = [];
+    let recu = 0;
+    while (recu < TAILLE_MAX) {
+      const { done, value } = await lecteur.read();
+      if (done) break;
+      morceaux.push(value);
+      recu += value.length;
+    }
+    await lecteur.cancel().catch(() => undefined);
+    return { html: Buffer.concat(morceaux).toString('utf8'), url: r.url };
   } catch {
     return null;
   }
@@ -94,7 +109,9 @@ async function explorer(
   return { site: base.origin, emails: emailsDansPage(emails.join(' '), base.host) };
 }
 
-async function chercher(e: EntrepriseListe): Promise<Ligne> {
+type AChercher = Pick<EntrepriseListe, 'siret' | 'siren' | 'nom' | 'siteWeb'>;
+
+async function chercher(e: AChercher): Promise<Ligne> {
   const departs = e.siteWeb ? [e.siteWeb] : domainesCandidats(e.nom).map((d) => `https://${d}/`);
   let site: string | undefined;
   for (const depart of departs) {
@@ -135,7 +152,7 @@ async function main(): Promise<void> {
       if (v.verdict !== 'contactable') ecartees.add(v.siret);
     }
   }
-  const aFaire: EntrepriseListe[] = [];
+  const aFaire: AChercher[] = [];
   const sirens = new Set<string>();
   for await (const l of createInterface({ input: createReadStream(ENTREPRISES, 'utf8') })) {
     if (!l || aFaire.length >= LIMITE) continue;
@@ -151,7 +168,13 @@ async function main(): Promise<void> {
     // Un seul établissement par entreprise : même nom, même site.
     if (sirens.has(e.siren)) continue;
     sirens.add(e.siren);
-    aFaire.push(e);
+    // Le strict nécessaire : un demi-million d'entreprises tiennent ainsi en mémoire.
+    aFaire.push({
+      siret: e.siret,
+      siren: e.siren,
+      nom: e.nom,
+      ...(e.siteWeb ? { siteWeb: e.siteWeb } : {}),
+    });
   }
   console.log(`${aFaire.length} entreprises à chercher (${DEPARTEMENT ?? 'France entière'})`);
   const bilan: Record<Issue, number> = { trouve: 0, site_sans_email: 0, aucun_site: 0 };

@@ -21,6 +21,7 @@ import { contactApresVerification, type EntrepriseListe } from '@ph/core/prospec
 const ENTREPRISES = '.prospection/entreprises.jsonl';
 const VERIFICATIONS = [
   '.prospection/verification-rge.jsonl',
+  '.prospection/verification-emails.jsonl',
   '.prospection/verification-tous.jsonl',
 ];
 const DOSSIER = '.prospection/export';
