@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { pagesDuSitemap, reglesRobots } from './indexation';
+import {
+  pagesDuSitemap,
+  reglesRobots,
+  xmlIndexEntreprises,
+  xmlPlanEntreprises,
+} from './indexation';
 
 describe('SEO : sitemap et robots', () => {
   const pages = pagesDuSitemap(new Date('2026-09-28'));
@@ -36,10 +41,29 @@ describe('SEO : sitemap et robots', () => {
   });
   it('production : espaces privés exclus, sitemap déclaré ; sinon tout est bloqué', () => {
     const r = reglesRobots(true);
-    expect(r.sitemap).toMatch(/\/sitemap\.xml$/);
+    expect(r.sitemap).toEqual([
+      expect.stringMatching(/\/sitemap\.xml$/),
+      expect.stringMatching(/\/sitemaps\/entreprises\.xml$/),
+    ]);
     expect(r.rules).toEqual([
       expect.objectContaining({ disallow: expect.arrayContaining(['/admin', '/pro/']) }),
     ]);
     expect(reglesRobots(false).rules).toEqual([{ userAgent: '*', disallow: '/' }]);
+  });
+
+  it('fiches d’entreprises : index vide tant que rien n’est indexable, puis un plan par tranche', () => {
+    expect(xmlIndexEntreprises(0)).not.toContain('<sitemap>');
+    const index = xmlIndexEntreprises(2);
+    expect(index.match(/<sitemap>/g)).toHaveLength(2);
+    expect(index).toContain('/sitemaps/entreprises/1</loc>');
+    const plan = xmlPlanEntreprises([
+      { slug: 'dupont-toiture-lyon-12345678900012', jour: '2026-12-07' },
+      { slug: 'a-b-paris-98765432100011', jour: '' },
+    ]);
+    expect(plan).toContain(
+      '/entreprises/dupont-toiture-lyon-12345678900012</loc><lastmod>2026-12-07</lastmod>',
+    );
+    expect(plan.match(/<url>/g)).toHaveLength(2);
+    expect(plan.match(/<lastmod>/g)).toHaveLength(1);
   });
 });

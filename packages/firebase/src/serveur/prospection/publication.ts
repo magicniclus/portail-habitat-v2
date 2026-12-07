@@ -202,3 +202,9 @@ export async function nombreSitemapsEntreprises(db: Firestore): Promise<number> 
     ? ((total.get('sitemapCourant') as number | undefined) ?? 0) + 1
     : 0;
 }
+
+/** Adresse de la fiche d'un artisan inscrit et en ligne (`null` sinon). */
+export async function slugFicheArtisan(db: Firestore, artisanId: string): Promise<string | null> {
+  const d = await db.doc(chemins.artisanPublic(artisanId)).get();
+  return d.get('enLigne') === true ? ((d.get('slug') as string | undefined) ?? null) : null;
+}

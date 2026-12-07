@@ -7,5 +7,6 @@ export {
   nombreSitemapsEntreprises,
   publierEntreprises,
   retirerFicheEntreprise,
+  slugFicheArtisan,
   type BilanPublication,
 } from './publication';
