@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { EnTeteParticuliers, PiedParticuliers } from '@/features/vitrine/CadreParticuliers';
+import { RetraitFiche } from '@/features/entreprises/RetraitFiche';
 import { JsonLd } from '@/features/vitrine/JsonLd';
 import { entrepriseLocale, filAriane } from '@/features/vitrine/seo';
 import { routes } from '@/lib/routes';
@@ -188,12 +189,7 @@ export default async function PageEntreprise({ params }: { params: Params }) {
               >
                 C’est mon entreprise
               </Link>
-              <Link
-                href={routes.aideSujet('fiche-entreprise')}
-                className="inline-flex min-h-11 items-center text-sm text-neutre-700"
-              >
-                Faire supprimer cette fiche
-              </Link>
+              <RetraitFiche slug={f.slug} />
             </div>
           </aside>
         </div>

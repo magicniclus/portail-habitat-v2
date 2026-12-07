@@ -1,4 +1,5 @@
 import { z } from '../zod';
+import { motifAdmin } from './entreesPro';
 import {
   codePostal,
   email,
@@ -128,3 +129,31 @@ export const sitemapEntreprises = z.object({
   urls: z.record(z.string(), z.string()),
   updatedAt: horodatage,
 });
+
+/** Demande de suppression d'une fiche à revendiquer (formulaire public de la fiche). */
+export const entreeRetraitFiche = z.strictObject({
+  slug: z.string().min(15).max(200),
+  /** « Je représente cette entreprise » : case obligatoire. */
+  confirme: z.literal(true),
+});
+
+/** Admin › Prospection : plafond des envois et rythme de mise en ligne (jamais l'interrupteur). */
+export const entreeReglagesProspection = z.strictObject({
+  plafondJour: z.number().int().min(0).max(20_000),
+  monteeProgressive: z.boolean(),
+  publication: z.strictObject({
+    actif: z.boolean(),
+    parJour: z.number().int().min(0).max(5000),
+    /** Vide = France entière ; 30 au plus (limite d'une requête de la base). */
+    departements: z.array(z.string().regex(/^(\d{2,3}|2[AB])$/)).max(30),
+    indexerJusqua: z.number().int().min(0).max(9),
+  }),
+  motif: motifAdmin,
+});
+
+/** Allumage des envois : le mot LANCER est tapé en toutes lettres par le propriétaire. */
+export const entreeLancerProspection = z.strictObject({
+  confirmation: z.literal('LANCER'),
+  motif: motifAdmin,
+});
+export const entreeArreterProspection = z.strictObject({ motif: motifAdmin });

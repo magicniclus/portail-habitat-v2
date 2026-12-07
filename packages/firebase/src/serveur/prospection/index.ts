@@ -10,3 +10,11 @@ export {
   slugFicheArtisan,
   type BilanPublication,
 } from './publication';
+export {
+  arreterProspectionAdmin,
+  lancerProspectionAdmin,
+  lireConfigProspection,
+  lireReglagesProspection,
+  reglerProspectionAdmin,
+  type ReglagesProspection,
+} from './admin';
