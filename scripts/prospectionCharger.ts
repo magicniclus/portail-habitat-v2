@@ -1,5 +1,5 @@
 /**
- * Prospection : charge les entreprises préparées (`.prospection/entreprises-rge.jsonl` et leur
+ * Prospection : charge les entreprises préparées (`.prospection/entreprises.jsonl` et leur
  * vérification) dans la collection `entreprisesProspect`. N'envoie aucun email.
  *
  *   pnpm prospection:charger                    émulateur (FIRESTORE_EMULATOR_HOST requis)
@@ -11,11 +11,11 @@
 import './env';
 import { appAdmin, estEmulateur } from '@ph/firebase/admin';
 import { importerEntreprisesProspect } from '@ph/firebase/prospection';
-import type { EntrepriseRge, VerificationRepertoire } from '@ph/core/prospection';
+import type { EntrepriseListe, VerificationRepertoire } from '@ph/core/prospection';
 import { getFirestore } from 'firebase-admin/firestore';
 import { existsSync, readFileSync } from 'node:fs';
 
-const ENTREPRISES = '.prospection/entreprises-rge.jsonl';
+const ENTREPRISES = '.prospection/entreprises.jsonl';
 const VERIFICATIONS = '.prospection/verification-rge.jsonl';
 
 const lignes = <T>(f: string): T[] =>
@@ -41,9 +41,9 @@ async function main(): Promise<void> {
       );
   }
 
-  let entreprises = lignes<EntrepriseRge>(ENTREPRISES);
+  let entreprises = lignes<EntrepriseListe>(ENTREPRISES);
   if (entreprises.length === 0)
-    throw new Error(`Rien à charger : lancez d'abord pnpm prospection:rge.`);
+    throw new Error(`Rien à charger : lancez d'abord pnpm prospection:fusion.`);
   const departement = option('--departement');
   if (departement) entreprises = entreprises.filter((e) => e.departement === departement);
   const limite = Number(option('--limite') ?? Infinity);

@@ -32,3 +32,15 @@ export {
   type UniteLegaleSirene,
 } from './sirene';
 export { fusionnerSources, type EntrepriseListe } from './fusion';
+export {
+  PUBLICATION_DEFAUT,
+  ficheEntreprisePublique,
+  prioritePublication,
+  quotaPublication,
+  siretDuSlug,
+  slugEntreprise,
+  type ConfigPublication,
+  type EntreprisePubliable,
+  type FicheEntreprisePublique,
+  type PublicationEntreprise,
+} from './fichePublique';

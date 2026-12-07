@@ -1464,41 +1464,106 @@
       "collectionGroup": "pagesSecteur",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "metier", "order": "ASCENDING" },
-        { "fieldPath": "indexable", "order": "ASCENDING" },
-        { "fieldPath": "commune.departement", "order": "ASCENDING" }
+        {
+          "fieldPath": "metier",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "indexable",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "commune.departement",
+          "order": "ASCENDING"
+        }
       ]
     },
     {
       "collectionGroup": "pagesSecteur",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "metier", "order": "ASCENDING" },
-        { "fieldPath": "texteEtat", "order": "ASCENDING" }
+        {
+          "fieldPath": "metier",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "texteEtat",
+          "order": "ASCENDING"
+        }
       ]
     },
     {
       "collectionGroup": "pagesSecteur",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "indexable", "order": "ASCENDING" },
-        { "fieldPath": "texteEtat", "order": "ASCENDING" }
+        {
+          "fieldPath": "indexable",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "texteEtat",
+          "order": "ASCENDING"
+        }
       ]
     },
     {
       "collectionGroup": "pagesSecteur",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "commune.slug", "order": "ASCENDING" },
-        { "fieldPath": "indexable", "order": "ASCENDING" }
+        {
+          "fieldPath": "commune.slug",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "indexable",
+          "order": "ASCENDING"
+        }
       ]
     },
     {
       "collectionGroup": "pagesSecteur",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "metier", "order": "ASCENDING" },
-        { "fieldPath": "indexable", "order": "ASCENDING" }
+        {
+          "fieldPath": "metier",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "indexable",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "entreprisesProspect",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "publication.etat",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "publication.priorite",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "entreprisesProspect",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "departement",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "publication.etat",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "publication.priorite",
+          "order": "ASCENDING"
+        }
       ]
     }
   ],
@@ -1507,9 +1572,18 @@
       "collectionGroup": "plans",
       "fieldPath": "supprimeLe",
       "indexes": [
-        { "order": "ASCENDING", "queryScope": "COLLECTION" },
-        { "order": "DESCENDING", "queryScope": "COLLECTION" },
-        { "order": "ASCENDING", "queryScope": "COLLECTION_GROUP" }
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "DESCENDING",
+          "queryScope": "COLLECTION"
+        },
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
       ]
     },
     {

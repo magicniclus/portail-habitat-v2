@@ -173,6 +173,8 @@ export const SCHEMAS = {
   'config/cycle': conversion.configCycle,
   'entreprisesProspect/{}': prospection.entrepriseProspect,
   'config/prospection': prospection.configProspection,
+  'prospectionStats/{}': prospection.statsProspection,
+  'sitemapsEntreprises/{}': prospection.sitemapEntreprises,
 
   'pagesSuivies/{}': comportement.pageSuivie,
   'comportementSessions/{}': comportement.sessionComportement,

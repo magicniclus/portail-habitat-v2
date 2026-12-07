@@ -123,6 +123,8 @@ const DOCUMENTS: Record<string, Record<string, unknown>> = {
   'prospects/pr1': { ...v, email: 'pro@exemple.fr' },
   'config/cycle': { ...v, actif: true },
   'config/prospection': { ...v, actif: false },
+  'prospectionStats/total': { ...v, publiees: 0 },
+  'sitemapsEntreprises/0': { ...v, urls: {} },
   'entreprisesProspect/73282932000074': { ...v, email: 'contact@exemple.fr' },
   'sourcesDemandes/src1': { ...v, nom: 'Simulateur aides' },
   'importsDemandes/imp1': { ...v, statut: 'creee' },

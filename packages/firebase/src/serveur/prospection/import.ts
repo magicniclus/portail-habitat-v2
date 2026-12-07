@@ -1,6 +1,7 @@
 import { encoderGeohash } from '@ph/core/geo';
 import {
   contactApresVerification,
+  prioritePublication,
   type EntrepriseListe,
   type EtatContact,
   type VerificationRepertoire,
@@ -79,6 +80,7 @@ export async function importerEntreprisesProspect(
           createdAt: date,
           sources: e.sources,
           ...champs,
+          publication: { etat: 'attente', priorite: prioritePublication(e) },
           ...(v ? { verifieLe: date } : {}),
         });
         bilan.creees += 1;

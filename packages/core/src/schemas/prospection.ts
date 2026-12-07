@@ -70,6 +70,16 @@ export const entrepriseProspect = z.object({
   /** Fiche validée par l'artisan : l'entreprise compte parmi les « actifs ». */
   artisanId: id.optional(),
   valideLe: horodatage.optional(),
+  /** Mise en ligne progressive de la fiche publique (jamais avant sa vague). */
+  publication: z.object({
+    etat: z.enum(['attente', 'publiee', 'retiree']),
+    /** 1 = d'abord (RGE), 2 = sociétés, 3 = entrepreneurs individuels. */
+    priorite: z.number().int().min(1).max(9),
+    le: horodatage.optional(),
+    indexable: z.boolean().optional(),
+    /** Numéro du plan de site qui la liste (pour l'en retirer). */
+    sitemap: z.number().int().nonnegative().optional(),
+  }),
 });
 
 /** `config/prospection` : interrupteur unique, plafond et seuils (écrit par l'admin seulement). */
@@ -82,5 +92,39 @@ export const configProspection = z.object({
   seuilRebondPct: z.number().min(0).max(100),
   seuilPlaintePct: z.number().min(0).max(100),
   arretAuto: z.object({ le: horodatage, motif: z.enum(['rebonds', 'plaintes']) }).optional(),
+  /** Mise en ligne progressive des fiches publiques : fermée par défaut. */
+  publication: z
+    .object({
+      actif: z.boolean(),
+      parJour: z.number().int().min(0).max(5000),
+      departements: z.array(z.string()),
+      indexerJusqua: z.number().int().min(0).max(9),
+    })
+    .optional(),
+  updatedAt: horodatage,
+});
+
+/**
+ * `prospectionStats/{jour}` et `prospectionStats/total` : compteurs lus par le tableau de bord
+ * et par les plafonds (aucune donnée personnelle).
+ */
+export const statsProspection = z.object({
+  schemaVersion,
+  publiees: z.number().int().nonnegative().optional(),
+  indexables: z.number().int().nonnegative().optional(),
+  retirees: z.number().int().nonnegative().optional(),
+  /** Sur `total` : dernier plan de site entamé et nombre d'adresses qu'il contient. */
+  sitemapCourant: z.number().int().nonnegative().optional(),
+  sitemapPlaces: z.number().int().nonnegative().optional(),
+  updatedAt: horodatage,
+});
+
+/**
+ * `sitemapsEntreprises/{n}` : adresses des fiches indexables, 5 000 au plus par document, pour
+ * servir les plans de site sans relire les fiches. `urls[siret] = « début-du-slug|AAAA-MM-JJ »`.
+ */
+export const sitemapEntreprises = z.object({
+  schemaVersion,
+  urls: z.record(z.string(), z.string()),
   updatedAt: horodatage,
 });

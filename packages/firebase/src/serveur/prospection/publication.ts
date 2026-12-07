@@ -1,0 +1,204 @@
+import {
+  PUBLICATION_DEFAUT,
+  ficheEntreprisePublique,
+  quotaPublication,
+  siretDuSlug,
+  slugEntreprise,
+  type ConfigPublication,
+  type EntreprisePubliable,
+  type FicheEntreprisePublique,
+} from '@ph/core/prospection';
+import { SCHEMA_VERSION } from '@ph/core/schemas';
+import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { chemins, collections } from '../../chemins';
+
+/** Adresses par plan de site : bien en dessous de la limite (50 000) et du mébioctet par document. */
+export const PLACES_PAR_SITEMAP = 5000;
+const LOT = 400;
+const TOTAL = 'total';
+
+const jourDe = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+export async function lireConfigPublication(db: Firestore): Promise<ConfigPublication> {
+  const d = (await db.doc(chemins.configProspection()).get()).get('publication') as
+    Partial<ConfigPublication> | undefined;
+  // Fermée tant que l'admin n'a pas écrit `actif: true` : aucune valeur par défaut n'ouvre.
+  return { ...PUBLICATION_DEFAUT, ...(d ?? {}), actif: d?.actif === true };
+}
+
+export interface BilanPublication {
+  publiees: number;
+  indexables: number;
+  /** Pourquoi rien (ou moins que le quota) n'a été mis en ligne. */
+  raison?: 'fermee' | 'quota_atteint' | 'plus_rien';
+}
+
+/**
+ * Met en ligne la vague du jour : au plus le quota restant, les fiches les plus riches d'abord,
+ * dans les départements ouverts. Les fiches indexables sont ajoutées aux plans de site.
+ * Rejouable : une seconde exécution le même jour ne dépasse jamais le quota.
+ */
+export async function publierEntreprises(
+  db: Firestore,
+  maintenant: number,
+): Promise<BilanPublication> {
+  const config = await lireConfigPublication(db);
+  const jour = jourDe(maintenant);
+  const refJour = db.doc(chemins.statsProspection(jour));
+  const refTotal = db.doc(chemins.statsProspection(TOTAL));
+  const [statsJour, total] = await Promise.all([refJour.get(), refTotal.get()]);
+  let quota = quotaPublication(config, (statsJour.get('publiees') as number | undefined) ?? 0);
+  const bilan: BilanPublication = { publiees: 0, indexables: 0 };
+  if (!config.actif) return { ...bilan, raison: 'fermee' };
+  if (quota === 0) return { ...bilan, raison: 'quota_atteint' };
+
+  let sitemap = (total.get('sitemapCourant') as number | undefined) ?? 0;
+  let places = (total.get('sitemapPlaces') as number | undefined) ?? 0;
+  const date = Timestamp.fromMillis(maintenant);
+
+  while (quota > 0) {
+    let requete = db
+      .collection(collections.entreprisesProspect)
+      .where('publication.etat', '==', 'attente');
+    if (config.departements.length > 0) {
+      requete = requete.where('departement', 'in', config.departements.slice(0, 30));
+    }
+    const lot = await requete.orderBy('publication.priorite').limit(Math.min(quota, LOT)).get();
+    if (lot.empty) {
+      bilan.raison = 'plus_rien';
+      break;
+    }
+    const ecritures = db.batch();
+    const parSitemap = new Map<number, Record<string, string>>();
+    let indexables = 0;
+    for (const d of lot.docs) {
+      const e = d.data() as EntreprisePubliable & { publication: { priorite: number } };
+      const indexable = e.publication.priorite <= config.indexerJusqua;
+      if (indexable) {
+        if (places >= PLACES_PAR_SITEMAP) {
+          sitemap += 1;
+          places = 0;
+        }
+        const slug = slugEntreprise(e);
+        const urls = parSitemap.get(sitemap) ?? {};
+        urls[e.siret] = `${slug.slice(0, -15)}|${jour}`;
+        parSitemap.set(sitemap, urls);
+        places += 1;
+        indexables += 1;
+      }
+      ecritures.update(d.ref, {
+        'publication.etat': 'publiee',
+        'publication.le': date,
+        'publication.indexable': indexable,
+        ...(indexable ? { 'publication.sitemap': sitemap } : {}),
+        updatedAt: date,
+      });
+    }
+    for (const [n, urls] of parSitemap) {
+      ecritures.set(
+        db.doc(chemins.sitemapEntreprises(n)),
+        { schemaVersion: SCHEMA_VERSION, urls, updatedAt: date },
+        { merge: true },
+      );
+    }
+    const compteurs = {
+      schemaVersion: SCHEMA_VERSION,
+      publiees: FieldValue.increment(lot.size),
+      indexables: FieldValue.increment(indexables),
+      updatedAt: date,
+    };
+    ecritures.set(refJour, compteurs, { merge: true });
+    ecritures.set(
+      refTotal,
+      { ...compteurs, sitemapCourant: sitemap, sitemapPlaces: places },
+      { merge: true },
+    );
+    await ecritures.commit();
+    bilan.publiees += lot.size;
+    bilan.indexables += indexables;
+    quota -= lot.size;
+  }
+  return bilan;
+}
+
+/** Fiche publique par son adresse : une lecture, par identifiant. `null` si elle n'est pas en ligne. */
+export async function lireFicheEntreprise(
+  db: Firestore,
+  slug: string,
+  maintenant: number,
+): Promise<
+  { fiche: FicheEntreprisePublique; artisanId?: undefined } | { artisanId: string } | null
+> {
+  const siret = siretDuSlug(slug);
+  if (!siret) return null;
+  const d = await db.doc(chemins.entrepriseProspect(siret)).get();
+  if (!d.exists) return null;
+  const e = d.data() as EntreprisePubliable;
+  // Entreprise inscrite depuis : la page renvoie vers sa vraie fiche.
+  if (e.artisanId) return { artisanId: e.artisanId };
+  const fiche = ficheEntreprisePublique(e, jourDe(maintenant));
+  return fiche ? { fiche } : null;
+}
+
+/**
+ * Retire une fiche à la demande de l'entreprise : hors ligne tout de suite, hors des plans de
+ * site, et plus jamais contactée. Un nouvel import ne la remet pas en ligne.
+ */
+export async function retirerFicheEntreprise(
+  db: Firestore,
+  siret: string,
+  maintenant: number,
+): Promise<boolean> {
+  const ref = db.doc(chemins.entrepriseProspect(siret));
+  return db.runTransaction(async (t) => {
+    const d = await t.get(ref);
+    if (!d.exists || d.get('publication.etat') === 'retiree') return false;
+    const date = Timestamp.fromMillis(maintenant);
+    const etaitEnLigne = d.get('publication.etat') === 'publiee';
+    const n = d.get('publication.sitemap') as number | undefined;
+    t.update(ref, {
+      'publication.etat': 'retiree',
+      'publication.le': date,
+      'publication.indexable': false,
+      contact: 'desinscrit',
+      updatedAt: date,
+    });
+    if (n !== undefined) {
+      t.update(db.doc(chemins.sitemapEntreprises(n)), {
+        [`urls.${siret}`]: FieldValue.delete(),
+        updatedAt: date,
+      });
+    }
+    if (etaitEnLigne) {
+      t.set(
+        db.doc(chemins.statsProspection(TOTAL)),
+        { schemaVersion: SCHEMA_VERSION, retirees: FieldValue.increment(1), updatedAt: date },
+        { merge: true },
+      );
+    }
+    return true;
+  });
+}
+
+/** Adresses d'un plan de site (une lecture). */
+export async function lireSitemapEntreprises(
+  db: Firestore,
+  n: number,
+): Promise<{ slug: string; jour: string }[]> {
+  const urls = ((await db.doc(chemins.sitemapEntreprises(n)).get()).get('urls') ?? {}) as Record<
+    string,
+    string
+  >;
+  return Object.entries(urls).map(([siret, v]) => {
+    const [debut, jour] = v.split('|');
+    return { slug: `${debut}-${siret}`, jour: jour ?? '' };
+  });
+}
+
+/** Nombre de plans de site entamés (0 tant que rien n'est indexable). */
+export async function nombreSitemapsEntreprises(db: Firestore): Promise<number> {
+  const total = await db.doc(chemins.statsProspection(TOTAL)).get();
+  return (total.get('indexables') as number | undefined)
+    ? ((total.get('sitemapCourant') as number | undefined) ?? 0) + 1
+    : 0;
+}

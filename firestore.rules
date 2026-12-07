@@ -207,6 +207,8 @@ service cloud.firestore {
     match /prospects/{id}       { allow read: if lit('cnv') && pii(); allow write: if false; }
     // prospection : entreprises des listes publiques (coordonnées = données personnelles possibles)
     match /entreprisesProspect/{siret} { allow read: if lit('cnv') && pii(); allow write: if false; }
+    match /prospectionStats/{id}       { allow read: if lit('cnv'); allow write: if false; }
+    // sitemapsEntreprises : réservé au serveur (refus par défaut)
     // demandes partenaires
     match /sourcesDemandes/{id}     { allow read: if lit('dem'); allow write: if false; }
     match /importsDemandes/{id}     { allow read: if lit('dem'); allow write: if false; }

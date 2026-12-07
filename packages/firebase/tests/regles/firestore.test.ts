@@ -632,6 +632,16 @@ const CAS: Cas[] = [
     autorises: [],
   },
   {
+    nom: 'lire les compteurs de la prospection',
+    op: { get: 'prospectionStats/total' },
+    autorises: staffAvec('cnv'),
+  },
+  {
+    nom: 'lire un plan de site des entreprises depuis un client',
+    op: { get: 'sitemapsEntreprises/0' },
+    autorises: [],
+  },
+  {
     nom: 'lire l’interrupteur de la prospection',
     op: { get: 'config/prospection' },
     autorises: staffAvec('cnv'),
