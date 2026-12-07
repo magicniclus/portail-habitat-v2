@@ -208,7 +208,14 @@ export async function plateau(format: Format): Promise<{
 }> {
   const f = FORMATS[format];
   const navigateur = await chromium.launch({
-    args: [`--force-device-scale-factor=${f.echelle}`, `--window-size=${f.largeur},${f.hauteur}`],
+    args: [
+      `--force-device-scale-factor=${f.echelle}`,
+      `--window-size=${f.largeur},${f.hauteur}`,
+      // Vues 3D (plans) : la carte graphique de la machine, sinon le rendu logiciel est trop lent.
+      ...(process.env.VSL_GPU
+        ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-webgl']
+        : []),
+    ],
   });
   const contexte = await navigateur.newContext({
     baseURL: BASE,
@@ -224,6 +231,18 @@ export async function plateau(format: Format): Promise<{
     },
   ]);
   await contexte.addInitScript({ path: join(__dirname, 'curseur.js') });
+  // Vues 3D animées par l'horloge (visite) : l'horloge de la page est ralentie comme le tournage,
+  // sinon le déplacement, filmé à quelques images par seconde, sauterait d'une image à l'autre.
+  const horloge = Number(process.env.VSL_HORLOGE ?? 1);
+  if (horloge > 1)
+    await contexte.addInitScript(`(() => {
+      const k = ${horloge};
+      const vrai = performance.now.bind(performance);
+      const t0 = vrai();
+      performance.now = () => t0 + (vrai() - t0) / k;
+      const raf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (f) => raf((t) => f(t0 + (t - t0) / k));
+    })()`);
   const page = await contexte.newPage();
   page.setDefaultTimeout(20_000);
   page.on('pageerror', (e) => console.error('[page]', e.message.slice(0, 160)));
@@ -231,9 +250,13 @@ export async function plateau(format: Format): Promise<{
 }
 
 /** Connexion du compte de démonstration du jeu de test. */
-export async function connecter(page: Page, suite = '/pro/tableau-de-bord') {
+export async function connecter(
+  page: Page,
+  suite = '/pro/tableau-de-bord',
+  email = 'proprio@test.local',
+) {
   await page.goto(`/connexion?espace=pro&suite=${encodeURIComponent(suite)}`);
-  await page.getByLabel(/^Email/).fill('proprio@test.local');
+  await page.getByLabel(/^Email/).fill(email);
   await page
     .getByLabel(/^Mot de passe/)
     .fill(process.env.SEED_MOT_DE_PASSE ?? 'MotDePasse-e2e-2026');

@@ -334,6 +334,22 @@
     u03: PLANS.s08,
     u04: PLANS.s08,
     u05: FIN_COURT,
+    // Film « plans 2D et 3D ».
+    n01: TEXTE,
+    n02: PLANS.s08,
+    n03: PLANS.s08,
+    n04: PLANS.s08,
+    n05: PLANS.s08,
+    n06: PLANS.s08,
+    n07: FIN_COURT,
+    // Film « plans 2D et 3D », côté particuliers.
+    g01: TEXTE,
+    g02: PLANS.s08,
+    g03: PLANS.s08,
+    g04: PLANS.s08,
+    g05: PLANS.s08,
+    g06: PLANS.s08,
+    g07: FIN_COURT,
   });
   /** Les six cartes d'outils sur deux colonnes. */
   function grille() {

@@ -23,6 +23,46 @@ async function ouvrir(page: Page, url: string, cacher: string[] = []) {
   await page.waitForTimeout(900);
 }
 
+/** Zone du plan ou de la 3D, panneaux repliés (fenêtre de 1280 × 720). */
+const FORMATS_VUE = { x: 640, y: 400 };
+/** Visite : [rotation en points (0 = aucune), durée du geste, pas en avant en ms]. */
+const GESTES_VISITE: [number, number, number][] = JSON.parse(
+  process.env.VSL_VISITE ?? '[[0,0,2000],[90,1500,1500],[-60,1200,0]]',
+) as [number, number, number][];
+
+/** Côté filmé par les scènes des plans : artisans (`n-…`) ou particuliers (`g-…`, compte de test). */
+const COTE = { prefixe: 'n', liste: '/pro/plans' };
+
+const DEPART_VISITE = Number(process.env.VSL_VISITE_DEPART ?? -260);
+
+/** Molette cran par cran, là où se trouve le curseur (zoom du plan ou de la 3D). */
+async function zoomer(p: Prise, page: Page, crans: number) {
+  for (let i = 0; i < crans; i++) {
+    await page.mouse.wheel(0, -120);
+    await p.attendre(170);
+  }
+}
+
+/** Crée la maison de démonstration (« Maison en L meublée ») et ouvre son plan, hors champ. */
+async function maisonDemo(page: Page) {
+  await ouvrir(page, COTE.liste, ['nextjs-portal']);
+  await page
+    .getByRole('button', { name: /Nouveau plan|Créer mon premier plan/ })
+    .locator('visible=true')
+    .first()
+    .click();
+  await page.getByRole('radio', { name: /Maison en L meublée/ }).check();
+  await page.getByRole('button', { name: 'Créer le plan' }).click();
+  const plan = page.getByTestId('plan-2d');
+  await plan
+    .getByRole('button', { name: /^Pièce / })
+    .nth(5)
+    .waitFor();
+  await masquer(page);
+  await page.waitForTimeout(2500);
+  return plan;
+}
+
 type Scene = { pro: boolean; jouer: (p: Prise, page: Page) => Promise<void> };
 
 const SCENES: Record<string, Scene> = {
@@ -531,7 +571,208 @@ const SCENES: Record<string, Scene> = {
       console.log(await p.coupez());
     },
   },
+  // N1 — Plans : un nouveau plan aux cotes saisies, puis une fenêtre posée sur un mur.
+  'n-dessiner': {
+    pro: true,
+    jouer: async (p, page) => {
+      await ouvrir(page, COTE.liste, ['nextjs-portal']);
+      await p.action(`${COTE.prefixe}-dessiner`);
+      await p.attendre(500);
+      await p.cliquer(
+        page
+          .getByRole('button', { name: /Nouveau plan|Créer mon premier plan/ })
+          .locator('visible=true')
+          .first(),
+        800,
+      );
+      const largeur = page.getByLabel('Largeur hors tout (cm)');
+      await largeur.waitFor();
+      await page.getByLabel('Profondeur hors tout (cm)').scrollIntoViewIfNeeded();
+      await p.attendre(600);
+      await p.photo(`${COTE.prefixe}-dessiner-fenetre`);
+      await p.cliquer(largeur, 600);
+      await largeur.fill('');
+      await largeur.pressSequentially('1060', { delay: 90 * p.tempo });
+      const profondeur = page.getByLabel('Profondeur hors tout (cm)');
+      await p.cliquer(profondeur, 500);
+      await profondeur.fill('');
+      await profondeur.pressSequentially('860', { delay: 90 * p.tempo });
+      await p.attendre(400);
+      await p.cliquer(page.getByRole('button', { name: 'Créer le plan' }), 700);
+      const plan = page.getByTestId('plan-2d');
+      await plan.getByText('83,6 m²').waitFor();
+      await masquer(page);
+      await p.attendre(1500);
+      await p.photo(`${COTE.prefixe}-dessiner-piece`);
+      const panneau = page.getByRole('region', { name: 'Structure' });
+      await p.cliquer(panneau.getByRole('button', { name: /^Portes & fenêtres/ }), 800);
+      await p.attendre(500);
+      await p.cliquer(panneau.getByRole('button', { name: /^Baie coulissante/ }), 800);
+      const piece = (await plan
+        .getByRole('button', { name: /^Pièce / })
+        .first()
+        .boundingBox())!;
+      await p.vers(piece.x + piece.width * 0.5, piece.y + piece.height, 900);
+      await p.attendre(400);
+      await page.mouse.dblclick(piece.x + piece.width * 0.5, piece.y + piece.height);
+      await p.attendre(1500);
+      await p.photo(`${COTE.prefixe}-dessiner`);
+      console.log(await p.coupez());
+    },
+  },
+  // N2 — Plans : la maison de démonstration en 2D, zoom puis une pièce sélectionnée (surface).
+  'n-plan': {
+    pro: true,
+    jouer: async (p, page) => {
+      const plan = await maisonDemo(page);
+      await page.getByRole('button', { name: 'Replier structure' }).click();
+      await page.waitForTimeout(600);
+      await page.getByRole('button', { name: 'Ajuster à l’écran' }).click();
+      await page.waitForTimeout(900);
+      await p.action(`${COTE.prefixe}-plan`);
+      await p.attendre(600);
+      const sejour = plan.getByRole('button', { name: /^Pièce Séjour/ }).first();
+      const b = (await sejour.boundingBox())!;
+      await p.vers(b.x + b.width / 2, b.y + b.height / 2, 800);
+      await zoomer(p, page, 4);
+      await p.attendre(700);
+      const c = (await sejour.boundingBox())!;
+      await p.vers(c.x + c.width * 0.62, c.y + c.height * 0.35, 600);
+      await p.attendre(300);
+      await page.mouse.down();
+      await p.attendre(70);
+      await page.mouse.up();
+      await p.attendre(2200);
+      await p.photo(`${COTE.prefixe}-plan`);
+      console.log(await p.coupez());
+    },
+  },
+  // N3 — Plans : passage en 3D, zoom et tour de la maison.
+  'n-3d': {
+    pro: true,
+    jouer: async (p, page) => {
+      await maisonDemo(page);
+      await page.getByRole('button', { name: 'Replier structure' }).click();
+      await page.getByRole('button', { name: 'Replier propriétés' }).click();
+      await page.waitForTimeout(600);
+      await page.getByRole('button', { name: 'Ajuster à l’écran' }).click();
+      await page.waitForTimeout(900);
+      const vues = page.getByRole('radiogroup', { name: 'Vue' });
+      // La 3D se charge une première fois hors champ : le passage filmé est immédiat.
+      await vues.getByRole('radio', { name: '3D' }).click();
+      const canvas = page.getByTestId('vue-3d').locator('canvas');
+      await canvas.waitFor();
+      await page.waitForTimeout(4000);
+      await vues.getByRole('radio', { name: 'Plan' }).click();
+      await page.waitForTimeout(1200);
+      await p.action(`${COTE.prefixe}-3d`);
+      await p.attendre(700);
+      await p.cliquer(vues.getByRole('radio', { name: '3D' }), 800);
+      await canvas.waitFor();
+      await p.attendre(1400);
+      const c = (await canvas.boundingBox())!;
+      const [cx, cy] = [c.x + c.width / 2, c.y + c.height * 0.55];
+      await p.vers(cx, cy, 700);
+      await zoomer(p, page, 6);
+      await p.attendre(400);
+      await p.photo(`${COTE.prefixe}-3d-zoom`);
+      // Clic droit + glisser : la vue tourne autour de la maison (le clic gauche la déplace).
+      await page.mouse.down({ button: 'right' });
+      await p.vers(cx - 300, cy - 30, 3800);
+      await page.mouse.up({ button: 'right' });
+      await p.attendre(900);
+      await p.photo(`${COTE.prefixe}-3d`);
+      console.log(await p.coupez());
+    },
+  },
+  // N4 — Plans : la visite à hauteur d'yeux (à tourner à vitesse réelle : VSL_TEMPO=1).
+  'n-visite': {
+    pro: true,
+    jouer: async (p, page) => {
+      await maisonDemo(page);
+      await page.getByRole('button', { name: 'Replier structure' }).click();
+      await page.getByRole('button', { name: 'Replier propriétés' }).click();
+      await page
+        .getByRole('radiogroup', { name: 'Vue' })
+        .getByRole('radio', { name: 'Visite' })
+        .click();
+      await page.waitForTimeout(5000);
+      const zone = FORMATS_VUE;
+      await p.vers(zone.x, zone.y, 300);
+      const tourner = async (dx: number, ms: number) => {
+        await page.mouse.down();
+        await p.vers(zone.x + dx, zone.y, ms);
+        await page.mouse.up();
+        await p.vers(zone.x, zone.y, 250);
+      };
+      const avancer = async (ms: number) => {
+        await page.keyboard.down('ArrowUp');
+        await p.attendre(ms);
+        await page.keyboard.up('ArrowUp');
+      };
+      // Hors champ : dos à l'escalier, face au séjour et à la baie.
+      await tourner(DEPART_VISITE, 600);
+      await p.attendre(300);
+      await p.action(`${COTE.prefixe}-visite`);
+      await p.attendre(500);
+      for (const [dx, ms, pas] of GESTES_VISITE) {
+        if (dx) await tourner(dx, ms);
+        if (pas) await avancer(pas);
+      }
+      await p.attendre(500);
+      await p.photo(`${COTE.prefixe}-visite`);
+      console.log(await p.coupez());
+    },
+  },
+  // N5 — Plans : le métré calculé depuis le plan, puis les exports (PDF à l'échelle).
+  'n-metre': {
+    pro: true,
+    jouer: async (p, page) => {
+      await maisonDemo(page);
+      await page.getByRole('button', { name: 'Replier propriétés' }).click();
+      await page.waitForTimeout(600);
+      await page.getByRole('button', { name: 'Ajuster à l’écran' }).click();
+      await page.waitForTimeout(900);
+      await p.action(`${COTE.prefixe}-metre`);
+      await p.attendre(500);
+      await p.cliquer(
+        page
+          .getByRole('navigation', { name: 'Menus du plan' })
+          .getByRole('button', { name: 'Chiffrer' }),
+        800,
+      );
+      await p.attendre(1300);
+      await p.photo(`${COTE.prefixe}-metre-haut`);
+      await p.vers(330, 420, 600);
+      // Artisans : le PDF à l'échelle ; particuliers : « Demander des devis ».
+      const pdf =
+        COTE.prefixe === 'g'
+          ? page.getByRole('link', { name: 'Demander des devis' })
+          : page.getByRole('button', { name: 'PDF à l’échelle' });
+      const y = (await pdf.boundingBox())!.y;
+      await p.defiler(y - 420, 3600);
+      await p.attendre(500);
+      await p.survoler(pdf, 800);
+      await p.attendre(1600);
+      await p.photo(`${COTE.prefixe}-metre`);
+      console.log(await p.coupez());
+    },
+  },
 };
+
+// Les mêmes scènes côté particuliers (`g-…`) : compte particulier du jeu de test, « Mes plans ».
+for (const nom of ['dessiner', 'plan', '3d', 'visite', 'metre']) {
+  const scene = SCENES[`n-${nom}`]!;
+  SCENES[`g-${nom}`] = {
+    pro: false,
+    jouer: async (p, page) => {
+      COTE.prefixe = 'g';
+      COTE.liste = '/mon-espace/plans';
+      await connecter(page, COTE.liste, 'particulier@test.local');
+      await scene.jouer(p, page);
+    },
+  };
+}
 
 async function main() {
   const args = process.argv.slice(2);

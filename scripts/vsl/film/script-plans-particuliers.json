@@ -1,0 +1,47 @@
+{
+  "note": "Film court de l’outil « Plans 2D et 3D », côté particuliers (gratuit pour eux aussi, D84). Images : vraies prises de l’éditeur avec le compte particulier du jeu de test. Aucun chiffre cité.",
+  "avant": {
+    "g01": 0.6
+  },
+  "apres": {
+    "g01": 0.4,
+    "g07": 3
+  },
+  "segments": [
+    {
+      "id": "g01",
+      "acte": 1,
+      "texte": "Des travaux en tête ? Sans plan, difficile d’imaginer le résultat."
+    },
+    {
+      "id": "g02",
+      "acte": 3,
+      "texte": "Sur Portail Travaux, dessinez le plan de votre logement : les murs, les portes, les fenêtres, les meubles."
+    },
+    {
+      "id": "g03",
+      "acte": 8,
+      "texte": "Les surfaces se calculent toutes seules."
+    },
+    {
+      "id": "g04",
+      "acte": 8,
+      "texte": "Passez en 3D, d’un simple clic."
+    },
+    {
+      "id": "g05",
+      "acte": 8,
+      "texte": "Et visitez votre futur intérieur, comme si vous y étiez."
+    },
+    {
+      "id": "g06",
+      "acte": 8,
+      "texte": "Votre plan est prêt ? Demandez vos devis, et joignez-le pour les artisans."
+    },
+    {
+      "id": "g07",
+      "acte": 11,
+      "texte": "C’est gratuit pour les particuliers aussi. Essayez tout de suite, sans inscription."
+    }
+  ]
+}

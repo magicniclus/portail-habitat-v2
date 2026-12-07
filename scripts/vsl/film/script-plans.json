@@ -1,0 +1,47 @@
+{
+  "note": "Film court de l’outil « Plans 2D et 3D ». Images : vraies prises de l’éditeur de plans sur le jeu de test (maison de démonstration). Aucun chiffre cité ; pas de devis prérempli depuis le plan (fonction abandonnée, DES-45).",
+  "avant": {
+    "n01": 0.6
+  },
+  "apres": {
+    "n01": 0.4,
+    "n07": 3
+  },
+  "segments": [
+    {
+      "id": "n01",
+      "acte": 1,
+      "texte": "Un croquis sur un coin de table… Difficile, pour votre client, d’imaginer le résultat."
+    },
+    {
+      "id": "n02",
+      "acte": 3,
+      "texte": "Avec Portail Travaux, vous dessinez le plan du logement en quelques minutes : vous donnez les cotes, vous posez les portes et les fenêtres."
+    },
+    {
+      "id": "n03",
+      "acte": 8,
+      "texte": "Les pièces, les meubles, les surfaces : tout est à l’échelle."
+    },
+    {
+      "id": "n04",
+      "acte": 8,
+      "texte": "Un clic, et votre client découvre son projet en 3D."
+    },
+    {
+      "id": "n05",
+      "acte": 8,
+      "texte": "Il peut même le visiter, comme s’il y était."
+    },
+    {
+      "id": "n06",
+      "acte": 8,
+      "texte": "Le métré se calcule tout seul, et le plan sort en PDF, à l’échelle."
+    },
+    {
+      "id": "n07",
+      "acte": 11,
+      "texte": "C’est gratuit. Créez votre espace : inscrivez-vous via le formulaire."
+    }
+  ]
+}
