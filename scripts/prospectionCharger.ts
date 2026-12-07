@@ -13,20 +13,17 @@ import { appAdmin, estEmulateur } from '@ph/firebase/admin';
 import { importerEntreprisesProspect } from '@ph/firebase/prospection';
 import type { EntrepriseListe, VerificationRepertoire } from '@ph/core/prospection';
 import { getFirestore } from 'firebase-admin/firestore';
-import { createReadStream, existsSync, readFileSync } from 'node:fs';
+import { createReadStream, existsSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 const ENTREPRISES = '.prospection/entreprises.jsonl';
-const VERIFICATIONS = '.prospection/verification-rge.jsonl';
+/** Le second, plus complet et plus récent, l'emporte quand il existe. */
+const VERIFICATIONS = [
+  '.prospection/verification-rge.jsonl',
+  '.prospection/verification-tous.jsonl',
+];
 const PAQUET = 3000;
 
-const lignes = <T>(f: string): T[] =>
-  existsSync(f)
-    ? readFileSync(f, 'utf8')
-        .split('\n')
-        .filter(Boolean)
-        .map((l) => JSON.parse(l) as T)
-    : [];
 const option = (nom: string) => {
   const i = process.argv.indexOf(nom);
   return i >= 0 ? process.argv[i + 1] : undefined;
@@ -49,8 +46,12 @@ async function main(): Promise<void> {
   const limite = Number(option('--limite') ?? Infinity);
 
   const verifications = new Map<string, VerificationRepertoire>();
-  for (const { siret, ...v } of lignes<{ siret: string } & VerificationRepertoire>(VERIFICATIONS)) {
-    verifications.set(siret, v);
+  for (const f of VERIFICATIONS.filter((x) => existsSync(x))) {
+    for await (const l of createInterface({ input: createReadStream(f, 'utf8') })) {
+      if (!l) continue;
+      const { siret, ...v } = JSON.parse(l) as { siret: string } & VerificationRepertoire;
+      verifications.set(siret, v);
+    }
   }
 
   console.log(
