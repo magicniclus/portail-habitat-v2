@@ -1,5 +1,6 @@
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { chemins, collections } from '../../chemins';
+import { repartition } from './rang';
 
 const SCHEMA_VERSION = 1;
 const jourDe = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -48,13 +49,31 @@ export async function marquerEntrepriseInscrite(
       }
     }
     if (validee && !dejaComptee) {
-      const plusUn = {
-        schemaVersion: SCHEMA_VERSION,
-        validees: FieldValue.increment(1),
-        updatedAt: date,
-      };
-      t.set(db.doc(chemins.statsProspection('total')), plusUn, { merge: true });
-      t.set(db.doc(chemins.statsProspection(jourDe(maintenant))), plusUn, { merge: true });
+      const base = { schemaVersion: SCHEMA_VERSION, updatedAt: date };
+      // Une entreprise = une validation, comptée dans le département et le métier de son siège.
+      const siege = aFaire[0]!;
+      t.set(
+        db.doc(chemins.statsProspection('total')),
+        {
+          ...base,
+          ...repartition('validees', [
+            {
+              departement: siege.get('departement'),
+              metierPrincipal: siege.get('metierPrincipal'),
+            },
+          ]),
+          // Validée après au moins un email de prospection.
+          ...(docs.some((d) => d.get('sequence'))
+            ? { valideesApresEmail: FieldValue.increment(1) }
+            : {}),
+        },
+        { merge: true },
+      );
+      t.set(
+        db.doc(chemins.statsProspection(jourDe(maintenant))),
+        { ...base, validees: FieldValue.increment(1) },
+        { merge: true },
+      );
     }
     return aFaire.length;
   });

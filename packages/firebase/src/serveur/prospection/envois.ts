@@ -19,6 +19,7 @@ import {
 import { chemins, collections } from '../../chemins';
 import type { Notifier } from '../comptes/services';
 import { lireConfigProspection } from './admin';
+import { repartition } from './rang';
 
 const SCHEMA_VERSION = 1;
 const J = 86_400_000;
@@ -213,7 +214,7 @@ export async function planifierProspection(s: ServicesPlanification): Promise<Bi
     base.where('aContacterLe', '>=', debut).where('aContacterLe', '<=', date),
     base.where('aContacterLe', '<', debut),
   ];
-  let premiers = 0;
+  const premiers: { departement?: unknown; metierPrincipal?: unknown }[] = [];
   for (const requete of requetes) {
     if (reste <= 0) break;
     const lot = await requete.orderBy('aContacterLe').limit(reste).get();
@@ -222,7 +223,11 @@ export async function planifierProspection(s: ServicesPlanification): Promise<Bi
       if (issue === 'planifie') {
         bilan.planifies += 1;
         reste -= 1;
-        if (!d.get('sequence')) premiers += 1;
+        if (!d.get('sequence'))
+          premiers.push({
+            departement: d.get('departement'),
+            metierPrincipal: d.get('metierPrincipal'),
+          });
       } else bilan.arretes += 1;
     }
   }
@@ -230,7 +235,7 @@ export async function planifierProspection(s: ServicesPlanification): Promise<Bi
     const compteurs = {
       schemaVersion: SCHEMA_VERSION,
       planifies: FieldValue.increment(bilan.planifies),
-      contactees: FieldValue.increment(premiers),
+      contactees: FieldValue.increment(premiers.length),
       updatedAt: date,
     };
     const ecritures = s.db.batch();
@@ -239,7 +244,7 @@ export async function planifierProspection(s: ServicesPlanification): Promise<Bi
       s.db.doc(chemins.statsProspection('total')),
       {
         schemaVersion: SCHEMA_VERSION,
-        contactees: FieldValue.increment(premiers),
+        ...repartition('contactees', premiers),
         updatedAt: date,
       },
       { merge: true },

@@ -1,8 +1,11 @@
 import { appAdmin } from '@ph/firebase/admin';
-import { lireReglagesProspection } from '@ph/firebase/prospection';
+import { lireReglagesProspection, lireTableauProspection } from '@ph/firebase/prospection';
 import { getFirestore } from 'firebase-admin/firestore';
 import type { Metadata } from 'next';
 import { ReglagesProspection } from '@/features/adminProspection/ReglagesProspection';
+import { TableauProspection } from '@/features/adminProspection/TableauProspection';
+import { maintenantServeur } from '@/server/adminLectures';
+import { nomMetier } from '@/server/metiers';
 import { pageAdmin } from '@/server/sessionAdmin';
 
 export const metadata: Metadata = { title: 'Prospection' };
@@ -10,7 +13,11 @@ export const metadata: Metadata = { title: 'Prospection' };
 /** Prospection des entreprises du bâtiment : interrupteur des envois et mise en ligne des fiches. */
 export default async function PageProspection() {
   const s = await pageAdmin('/admin/prospection', 'prospection');
-  const actuel = await lireReglagesProspection(getFirestore(appAdmin()));
+  const db = getFirestore(appAdmin());
+  const [actuel, tableau] = await Promise.all([
+    lireReglagesProspection(db),
+    lireTableauProspection(db, maintenantServeur()),
+  ]);
   const peut = (p: string) => (s.permissions as readonly string[]).includes(p);
   return (
     <main className="grid content-start gap-5 px-[clamp(16px,3vw,32px)] py-[clamp(20px,3vw,32px)]">
@@ -20,6 +27,8 @@ export default async function PageProspection() {
           Objectif : 4 000 artisans avec une fiche validée.
         </p>
       </div>
+      <TableauProspection t={tableau} nomMetier={nomMetier} />
+      <h2 className="m-0 text-xl">Réglages</h2>
       <ReglagesProspection
         actuel={actuel}
         peutConfigurer={peut('conversion.configurer')}

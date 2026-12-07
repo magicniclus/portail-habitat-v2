@@ -6,6 +6,7 @@ import {
   arreterProspectionAdmin,
   lancerProspectionAdmin,
   lireReglagesProspection,
+  lireTableauProspection,
   reglerProspectionAdmin,
 } from '../src/serveur/prospection';
 
@@ -79,5 +80,25 @@ describe('réglages de la prospection (admin)', () => {
     const r = await lireReglagesProspection(db);
     expect(r.envois.actif).toBe(false);
     expect(r.publication.actif).toBe(true);
+  });
+
+  it('tableau de bord : vide au départ, objectif compté sur les fiches validées', async () => {
+    const vide = await lireTableauProspection(db, T);
+    expect(vide).toMatchObject({ artisansValides: 0, importees: 0, contactables: 0, enAttente: 0 });
+    expect(vide.jours).toHaveLength(14);
+    expect(vide.jours[0]!.jour).toBe('2026-12-08');
+    await db
+      .doc(chemins.artisan('a1'))
+      .set({ revendiquee: true, acquisition: { utm_source: 'facebook' } });
+    await db.doc(chemins.artisan('a2')).set({ revendiquee: false });
+    await db.doc(chemins.statsProspection('total')).set({
+      importees: 12,
+      parDepartement: { '33': { importees: 12, contactees: 3 } },
+    });
+    await db.doc(chemins.statsProspection('2026-12-07')).set({ envoyes: 5, ouverts: 2 });
+    const t = await lireTableauProspection(db, T);
+    expect(t).toMatchObject({ artisansValides: 1, viaFacebook: 1, importees: 12 });
+    expect(t.parDepartement['33']).toEqual({ importees: 12, contactees: 3 });
+    expect(t.jours[1]).toMatchObject({ jour: '2026-12-07', envoyes: 5, ouverts: 2, rebonds: 0 });
   });
 });

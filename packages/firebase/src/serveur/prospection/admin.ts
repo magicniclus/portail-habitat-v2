@@ -4,7 +4,7 @@ import {
   type ConfigPublication,
 } from '@ph/core/prospection';
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
-import { chemins } from '../../chemins';
+import { chemins, collections } from '../../chemins';
 import { auditerAdmin } from '../admin/audit';
 import { lireConfigPublication } from './publication';
 
@@ -109,4 +109,86 @@ export async function arreterProspectionAdmin(
   e: { acteurUid: string; motif: string },
 ): Promise<void> {
   await ecrire(s, e, 'adminArreterProspection', { actif: false }, { actif: false });
+}
+
+const J = 86_400_000;
+const CHAMPS_JOUR = [
+  'publiees',
+  'planifies',
+  'envoyes',
+  'delivres',
+  'ouverts',
+  'clics',
+  'rebonds',
+  'plaintes',
+  'validees',
+] as const;
+type ChampJour = (typeof CHAMPS_JOUR)[number];
+type Repartition = Record<string, { importees?: number; contactees?: number; validees?: number }>;
+
+export interface TableauProspection {
+  /** Objectif : artisans dont la fiche est validée (reprise par l'artisan), toutes origines. */
+  artisansValides: number;
+  /** Dont arrivés par Facebook (suivi à part). */
+  viaFacebook: number;
+  importees: number;
+  publiees: number;
+  indexables: number;
+  retirees: number;
+  /** Entreprises avec un email que l'on a le droit de contacter, et celles qui attendent leur premier email. */
+  contactables: number;
+  enAttente: number;
+  contactees: number;
+  /** Entreprises de la liste qui ont repris leur fiche, dont après un email de prospection. */
+  validees: number;
+  valideesApresEmail: number;
+  jours: ({ jour: string } & Record<ChampJour, number>)[];
+  parDepartement: Repartition;
+  parMetier: Repartition;
+}
+
+/**
+ * Tableau de bord de la prospection : un document de compteurs, 14 documents de jours et quatre
+ * comptages agrégés (facturés une lecture par millier de fiches comptées).
+ */
+export async function lireTableauProspection(
+  db: Firestore,
+  maintenant: number,
+): Promise<TableauProspection> {
+  const prospects = db.collection(collections.entreprisesProspect);
+  const artisans = db.collection(collections.artisans);
+  const nombre = async (q: FirebaseFirestore.Query) => (await q.count().get()).data().count;
+  const refsJours = Array.from({ length: 14 }, (_, i) =>
+    db.doc(chemins.statsProspection(new Date(maintenant - i * J).toISOString().slice(0, 10))),
+  );
+  const [total, jours, artisansValides, viaFacebook, contactables, enAttente] = await Promise.all([
+    db.doc(chemins.statsProspection('total')).get(),
+    db.getAll(...refsJours),
+    nombre(artisans.where('revendiquee', '==', true)),
+    nombre(artisans.where('acquisition.utm_source', '==', 'facebook')),
+    nombre(prospects.where('contact', '==', 'contactable')),
+    nombre(prospects.where('aContacterLe', '<', Timestamp.fromMillis(Date.UTC(2020, 0, 1)))),
+  ]);
+  const n = (champ: string) => (total.get(champ) as number | undefined) ?? 0;
+  return {
+    artisansValides,
+    viaFacebook,
+    importees: n('importees'),
+    publiees: n('publiees'),
+    indexables: n('indexables'),
+    retirees: n('retirees'),
+    contactables,
+    enAttente,
+    contactees: n('contactees'),
+    validees: n('validees'),
+    valideesApresEmail: n('valideesApresEmail'),
+    jours: jours.map((d) => ({
+      jour: d.id,
+      ...(Object.fromEntries(
+        CHAMPS_JOUR.map((c) => [c, (d.get(c) as number | undefined) ?? 0]),
+      ) as Record<ChampJour, number>),
+    })),
+    parDepartement: (total.get('parDepartement') as Repartition | undefined) ?? {},
+    parMetier: (total.get('parMetier') as Repartition | undefined) ?? {},
+  };
 }

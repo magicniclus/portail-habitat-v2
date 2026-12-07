@@ -114,9 +114,9 @@ describe('importerEntreprisesProspect', () => {
     });
   });
 
-  it('n’écrit dans aucune autre collection (aucun envoi, aucune fiche publique)', async () => {
+  it('n’écrit que la liste et ses compteurs (aucun envoi, aucune fiche publique)', async () => {
     await importerEntreprisesProspect(db, [entreprise()], verif({ verdict: 'contactable' }), T);
     const racines = (await db.listCollections()).map((c) => c.id);
-    expect(racines).toEqual([collections.entreprisesProspect]);
+    expect(racines).toEqual([collections.entreprisesProspect, collections.prospectionStats]);
   });
 });

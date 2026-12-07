@@ -148,6 +148,10 @@ describe('envois de prospection', () => {
     expect((await fiche(SANS_EMAIL)).aContacterLe).toBeUndefined();
     const jour = await db.doc(chemins.statsProspection('2026-12-08')).get();
     expect(jour.data()).toMatchObject({ planifies: 3, contactees: 3 });
+    const total = (await db.doc(chemins.statsProspection('total')).get()).data()!;
+    expect(total).toMatchObject({ importees: 4, contactees: 3 });
+    expect(total.parDepartement['33']).toEqual({ importees: 4, contactees: 3 });
+    expect(total.parMetier.plombier).toEqual({ importees: 4, contactees: 3 });
     // Rejoué dans l'heure : personne n'est contacté deux fois.
     expect((await planifierProspection(services(T + 60_000))).planifies).toBe(0);
     expect(await envois()).toHaveLength(3);

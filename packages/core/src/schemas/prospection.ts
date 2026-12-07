@@ -129,6 +129,11 @@ export const statsProspection = z.object({
   retirees: z.number().int().nonnegative().optional(),
   /** Entreprises de la liste dont l'artisan a repris la fiche (une par SIREN). */
   validees: z.number().int().nonnegative().optional(),
+  importees: z.number().int().nonnegative().optional(),
+  valideesApresEmail: z.number().int().nonnegative().optional(),
+  /** Sur `total` : mêmes compteurs par département et par métier principal (tableau de bord). */
+  parDepartement: z.record(z.string(), z.record(z.string(), z.number().int())).optional(),
+  parMetier: z.record(z.string(), z.record(z.string(), z.number().int())).optional(),
   /** Emails : mis en file, partis, puis retours du fournisseur. */
   planifies: z.number().int().nonnegative().optional(),
   contactees: z.number().int().nonnegative().optional(),

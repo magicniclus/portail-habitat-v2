@@ -66,6 +66,7 @@ describe('inscription d’une entreprise de la liste', () => {
     expect(await lireFicheEntreprise(db, `x-${SIEGE}`, T + 2000)).toEqual({ artisanId: 'art1' });
     const total = await db.doc(chemins.statsProspection('total')).get();
     expect(total.get('validees')).toBe(1);
+    expect(total.get('parDepartement')['33']).toMatchObject({ importees: 3, validees: 1 });
   });
 
   it('rejouée : ne compte pas deux fois', async () => {

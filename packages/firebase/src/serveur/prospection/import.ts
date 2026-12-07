@@ -9,7 +9,7 @@ import {
 import { SCHEMA_VERSION } from '@ph/core/schemas';
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { chemins } from '../../chemins';
-import { rangPremierContact } from './rang';
+import { rangPremierContact, repartition } from './rang';
 
 export interface BilanImportProspection {
   creees: number;
@@ -65,6 +65,7 @@ export async function importerEntreprisesProspect(
     const existants = await db.getAll(...refs);
     const ecritures = db.batch();
     let aEcrire = 0;
+    const nouvelles: EntrepriseListe[] = [];
     lot.forEach((e, j) => {
       const avant = existants[j]!;
       const v = verifications.get(e.siret);
@@ -86,6 +87,7 @@ export async function importerEntreprisesProspect(
         });
         bilan.creees += 1;
         aEcrire += 1;
+        nouvelles.push(e);
         return;
       }
       const d = avant.data()!;
@@ -120,6 +122,13 @@ export async function importerEntreprisesProspect(
       bilan.misesAJour += 1;
       aEcrire += 1;
     });
+    if (nouvelles.length > 0) {
+      ecritures.set(
+        db.doc(chemins.statsProspection('total')),
+        { schemaVersion: SCHEMA_VERSION, ...repartition('importees', nouvelles), updatedAt: date },
+        { merge: true },
+      );
+    }
     if (aEcrire > 0) await ecritures.commit();
     suivre?.(Math.min(i + LOT, entreprises.length));
   }

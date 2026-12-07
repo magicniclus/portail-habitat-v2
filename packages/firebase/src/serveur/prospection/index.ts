@@ -15,8 +15,10 @@ export {
   lancerProspectionAdmin,
   lireConfigProspection,
   lireReglagesProspection,
+  lireTableauProspection,
   reglerProspectionAdmin,
   type ReglagesProspection,
+  type TableauProspection,
 } from './admin';
 export { marquerEntrepriseInscrite } from './inscription';
 export {
