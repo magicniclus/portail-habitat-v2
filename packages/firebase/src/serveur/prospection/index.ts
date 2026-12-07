@@ -9,6 +9,7 @@ export {
   retirerFicheEntreprise,
   slugFicheArtisan,
   type BilanPublication,
+  lireEntreprisesEnLigne,
 } from './publication';
 export {
   arreterProspectionAdmin,

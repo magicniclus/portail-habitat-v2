@@ -196,6 +196,7 @@ export const chemins = {
   configProspection: () => 'config/prospection',
   entrepriseProspect: (siret: string) => `entreprisesProspect/${siret}`,
   statsProspection: (jourOuTotal: string) => `prospectionStats/${jourOuTotal}`,
+  secteurProspection: (departement: string) => `prospectionStats/secteur-${departement}`,
   sitemapEntreprises: (n: number) => `sitemapsEntreprises/${n}`,
   configComportement: () => 'config/comportement',
   configIa: () => 'config/ia',

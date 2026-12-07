@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { GRANDES_VILLES, entreprisesProches, pageEntreprisesIndexee } from './proches';
+import {
+  DEPARTEMENTS_GRANDES_VILLES,
+  GRANDES_VILLES,
+  entreprisesProches,
+  pageEntreprisesIndexee,
+  pagesGrandesVilles,
+} from './proches';
 
 const BORDEAUX = { latitude: 44.8378, longitude: -0.5792 };
 const e = (siret: string, s: Record<string, unknown> = {}) => ({
@@ -78,5 +84,27 @@ describe('indexation d’une page « métier dans une grande ville » sans artis
     expect(pageEntreprisesIndexee('bordeaux', 5)).toBe(true);
     expect(pageEntreprisesIndexee('bordeaux', 4)).toBe(false);
     expect(pageEntreprisesIndexee('carignan-de-bordeaux', 40)).toBe(false);
+  });
+});
+
+describe('plan de site : pages « métier dans une grande ville »', () => {
+  it('une page par métier assez représenté dans le département de la ville', () => {
+    const pages = pagesGrandesVilles({
+      '33': { plombier: 10, macon: 9 },
+      '13': { peintre: 25 },
+      '24': { plombier: 400 },
+    });
+    expect(pages).toEqual([
+      { metier: 'peintre', ville: 'marseille' },
+      { metier: 'plombier', ville: 'bordeaux' },
+      { metier: 'peintre', ville: 'aix-en-provence' },
+    ]);
+  });
+
+  it('rien tant qu’aucune fiche n’est en ligne ; un département par grande ville', () => {
+    expect(pagesGrandesVilles({})).toEqual([]);
+    expect(DEPARTEMENTS_GRANDES_VILLES).toContain('33');
+    expect(new Set(DEPARTEMENTS_GRANDES_VILLES).size).toBe(DEPARTEMENTS_GRANDES_VILLES.length);
+    expect(GRANDES_VILLES).toHaveLength(50);
   });
 });

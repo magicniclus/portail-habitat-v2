@@ -6,6 +6,7 @@ import { appAdmin, PROJET_EMULATEUR } from '../src/admin';
 import { chemins } from '../src/chemins';
 import {
   importerEntreprisesProspect,
+  lireEntreprisesEnLigne,
   lireFicheEntreprise,
   listerEntreprisesProches,
   lireSitemapEntreprises,
@@ -116,6 +117,22 @@ describe('publierEntreprises', () => {
       { slug: `entreprise-7328-bordeaux-${RGE}`, jour: '2026-12-08' },
     ]);
     expect((await etat(SOCIETE)).indexable).toBe(false);
+  });
+});
+
+describe('fiches en ligne par département et par métier (plan de site des grandes villes)', () => {
+  it('comptées à la mise en ligne, décomptées au retrait', async () => {
+    expect(await lireEntreprisesEnLigne(db, ['33', '75'])).toEqual({ '33': {}, '75': {} });
+    await ouvrir({ actif: true, parJour: 50, departements: [], indexerJusqua: 1 });
+    await publierEntreprises(db, T);
+    expect(await lireEntreprisesEnLigne(db, ['33', '75', '13'])).toEqual({
+      '33': { plombier: 3 },
+      '75': { plombier: 1 },
+      '13': {},
+    });
+    await retirerFicheEntreprise(db, SOCIETE, T + 1000);
+    await retirerFicheEntreprise(db, SOCIETE, T + 2000);
+    expect(await lireEntreprisesEnLigne(db, ['33'])).toEqual({ '33': { plombier: 2 } });
   });
 });
 

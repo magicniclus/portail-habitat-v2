@@ -161,6 +161,8 @@ export const statsProspection = z.object({
   clics: z.number().int().nonnegative().optional(),
   rebonds: z.number().int().nonnegative().optional(),
   plaintes: z.number().int().nonnegative().optional(),
+  /** Sur `secteur-{département}` : fiches en ligne par métier (plan de site des grandes villes). */
+  enLigne: z.record(z.string(), z.number().int()).optional(),
   /** Sur `total` : dernier plan de site entamé et nombre d'adresses qu'il contient. */
   sitemapCourant: z.number().int().nonnegative().optional(),
   sitemapPlaces: z.number().int().nonnegative().optional(),

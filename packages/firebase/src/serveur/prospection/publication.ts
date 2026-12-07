@@ -74,6 +74,7 @@ export async function publierEntreprises(
     const parSitemap = new Map<number, Record<string, string>>();
     let indexables = 0;
     let ecartees = 0;
+    const enLigne = new Map<string, Record<string, number>>();
     for (const d of lot.docs) {
       const e = d.data() as EntreprisePubliable & { publication: { priorite: number } };
       if (sansFiche(e.contact)) {
@@ -82,6 +83,9 @@ export async function publierEntreprises(
         continue;
       }
       const indexable = e.publication.priorite <= config.indexerJusqua;
+      const duDepartement = enLigne.get(e.departement) ?? {};
+      for (const m of e.metiers) duDepartement[m] = (duDepartement[m] ?? 0) + 1;
+      enLigne.set(e.departement, duDepartement);
       if (indexable) {
         if (places >= PLACES_PAR_SITEMAP) {
           sitemap += 1;
@@ -111,6 +115,20 @@ export async function publierEntreprises(
       ecritures.set(
         db.doc(chemins.sitemapEntreprises(n)),
         { schemaVersion: SCHEMA_VERSION, urls, updatedAt: date },
+        { merge: true },
+      );
+    }
+    // Fiches en ligne par département et par métier : lues par le plan de site des grandes villes.
+    for (const [departement, parMetier] of enLigne) {
+      ecritures.set(
+        db.doc(chemins.secteurProspection(departement)),
+        {
+          schemaVersion: SCHEMA_VERSION,
+          enLigne: Object.fromEntries(
+            Object.entries(parMetier).map(([m, n]) => [m, FieldValue.increment(n)]),
+          ),
+          updatedAt: date,
+        },
         { merge: true },
       );
     }
@@ -204,6 +222,16 @@ export async function retirerFicheEntreprise(
       });
     }
     if (etaitEnLigne) {
+      const metiers = (d.get('metiers') as string[] | undefined) ?? [];
+      t.set(
+        db.doc(chemins.secteurProspection(d.get('departement') as string)),
+        {
+          schemaVersion: SCHEMA_VERSION,
+          enLigne: Object.fromEntries(metiers.map((m) => [m, FieldValue.increment(-1)])),
+          updatedAt: date,
+        },
+        { merge: true },
+      );
       t.set(
         db.doc(chemins.statsProspection(TOTAL)),
         { schemaVersion: SCHEMA_VERSION, retirees: FieldValue.increment(1), updatedAt: date },
@@ -241,4 +269,16 @@ export async function nombreSitemapsEntreprises(db: Firestore): Promise<number> 
 export async function slugFicheArtisan(db: Firestore, artisanId: string): Promise<string | null> {
   const d = await db.doc(chemins.artisanPublic(artisanId)).get();
   return d.get('enLigne') === true ? ((d.get('slug') as string | undefined) ?? null) : null;
+}
+
+/** Fiches en ligne par métier dans chaque département demandé (une lecture par département). */
+export async function lireEntreprisesEnLigne(
+  db: Firestore,
+  departements: readonly string[],
+): Promise<Record<string, Record<string, number>>> {
+  if (!departements.length) return {};
+  const docs = await db.getAll(...departements.map((d) => db.doc(chemins.secteurProspection(d))));
+  return Object.fromEntries(
+    docs.map((d, i) => [departements[i]!, (d.get('enLigne') ?? {}) as Record<string, number>]),
+  );
 }

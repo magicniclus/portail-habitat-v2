@@ -60,6 +60,8 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - Serveurs : page gardée en cache une semaine, plans de site une heure ; une lecture de la base par fiche et par semaine au plus.
 - **Listes dans l'annuaire** : sous les artisans vérifiés, les entreprises en ligne du même métier à moins de 50 km (60 au plus, les plus proches d'abord, RGE signalé, un lien vers chaque fiche, données structurées `ItemList`), avec la mention qu'elles ne sont ni inscrites ni vérifiées. Affichées sur `/artisans` (un métier + une ville), `/metiers/{metier}/{ville}` et reliées depuis `/metiers/{metier}` (« dans les grandes villes », 50 villes). Sans fiche en ligne, rien ne s'affiche.
 - Une page « métier à une grande ville » sans artisan inscrit est proposée aux moteurs dès 5 entreprises listées (D103 ✅) ; ailleurs la règle d'avant reste.
+- **Plan de site** : les pages « métier dans une grande ville » y entrent quand le département de la ville compte au moins 10 fiches en ligne du métier. Ce nombre vient d'un compteur tenu à la mise en ligne et au retrait (`prospectionStats/secteur-{département}`, champ `enLigne`) : une quarantaine de lectures par heure au plus, aucune relecture des fiches. Le compteur est une approximation (il ne bouge pas quand une entreprise ferme ou s'inscrit) ; c'est la page elle-même qui décide de son indexation.
+- Pas de pagination : la liste montre les 60 entreprises les plus proches. Des pages 2, 3… presque identiques coûteraient des lectures et seraient vues comme du contenu dupliqué ; les communes voisines ont leur propre page.
 - Coût : liste gardée un jour en cache par métier et par zone d'environ 5 km ; index `metiers + publication.etat + geohash`.
 - Vérifié à l'écran le 07/12/2026 sur une base de test séparée (4 000 entreprises de Gironde) : annuaire, page métier × ville, page métier, fiche.
 
@@ -76,4 +78,4 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - Recherche d'emails sur les sites, France entière : en cours (`prospection:emails-sites`, une trentaine d'heures, reprise possible) ; puis `prospection:fusion`.
 - Architectes : 2 503 emails seulement sur 38 836 (aucune liste publique avec email trouvée ; la recherche sur les sites en apportera une partie).
 - Parcours Playwright de la fiche à revendiquer.
-- Listes de l'annuaire : pagination au-delà de 60 entreprises, pages des grandes villes dans le plan de site, compteur des alertes dans le tableau de bord.
+- Compteur des alertes dans le tableau de bord ; parcours Playwright des listes de l'annuaire.

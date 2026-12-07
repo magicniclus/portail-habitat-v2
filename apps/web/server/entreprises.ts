@@ -1,7 +1,13 @@
 import 'server-only';
-import type { EntrepriseProche, FicheEntreprisePublique } from '@ph/core/prospection';
+import {
+  DEPARTEMENTS_GRANDES_VILLES,
+  pagesGrandesVilles,
+  type EntrepriseProche,
+  type FicheEntreprisePublique,
+} from '@ph/core/prospection';
 import { appAdmin } from '@ph/firebase/admin';
 import {
+  lireEntreprisesEnLigne,
   lireFicheEntreprise,
   lireSitemapEntreprises,
   listerEntreprisesProches,
@@ -57,4 +63,15 @@ export const entreprisesDuSecteur = (
     metier,
     Math.round(centre.latitude * 20) / 20,
     Math.round(centre.longitude * 20) / 20,
+  );
+
+/**
+ * Pages « métier dans une grande ville » à proposer aux moteurs : celles dont le département
+ * compte assez de fiches en ligne du métier. Une lecture par département (une quarantaine).
+ */
+export const pagesGrandesVillesSitemap = async () =>
+  pagesGrandesVilles(
+    (await lire('entreprisesEnLigne', () =>
+      lireEntreprisesEnLigne(db(), DEPARTEMENTS_GRANDES_VILLES),
+    )) ?? {},
   );

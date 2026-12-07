@@ -67,59 +67,81 @@ export function entreprisesProches(
  * Grandes villes (slug de la commune) : leurs pages « métier à une ville » sont liées depuis
  * chaque page métier, et peuvent être indexées sur la seule liste des entreprises du secteur.
  */
-export const NOMS_GRANDES_VILLES = [
-  'Paris',
-  'Marseille',
-  'Lyon',
-  'Toulouse',
-  'Nice',
-  'Nantes',
-  'Montpellier',
-  'Strasbourg',
-  'Bordeaux',
-  'Lille',
-  'Rennes',
-  'Toulon',
-  'Reims',
-  'Saint-Étienne',
-  'Le Havre',
-  'Dijon',
-  'Grenoble',
-  'Angers',
-  'Villeurbanne',
-  'Nîmes',
-  'Aix-en-Provence',
-  'Clermont-Ferrand',
-  'Le Mans',
-  'Brest',
-  'Tours',
-  'Amiens',
-  'Annecy',
-  'Limoges',
-  'Metz',
-  'Perpignan',
-  'Besançon',
-  'Orléans',
-  'Rouen',
-  'Caen',
-  'Mulhouse',
-  'Nancy',
-  'Avignon',
-  'Poitiers',
-  'Pau',
-  'La Rochelle',
-  'Dunkerque',
-  'Bayonne',
-  'Valence',
-  'Chambéry',
-  'Lorient',
-  'Troyes',
-  'Niort',
-  'Angoulême',
-  'Béziers',
-  'Vannes',
-] as const;
+/** Nom et département de chaque grande ville. */
+const VILLES: readonly (readonly [string, string])[] = [
+  ['Paris', '75'],
+  ['Marseille', '13'],
+  ['Lyon', '69'],
+  ['Toulouse', '31'],
+  ['Nice', '06'],
+  ['Nantes', '44'],
+  ['Montpellier', '34'],
+  ['Strasbourg', '67'],
+  ['Bordeaux', '33'],
+  ['Lille', '59'],
+  ['Rennes', '35'],
+  ['Toulon', '83'],
+  ['Reims', '51'],
+  ['Saint-Étienne', '42'],
+  ['Le Havre', '76'],
+  ['Dijon', '21'],
+  ['Grenoble', '38'],
+  ['Angers', '49'],
+  ['Villeurbanne', '69'],
+  ['Nîmes', '30'],
+  ['Aix-en-Provence', '13'],
+  ['Clermont-Ferrand', '63'],
+  ['Le Mans', '72'],
+  ['Brest', '29'],
+  ['Tours', '37'],
+  ['Amiens', '80'],
+  ['Annecy', '74'],
+  ['Limoges', '87'],
+  ['Metz', '57'],
+  ['Perpignan', '66'],
+  ['Besançon', '25'],
+  ['Orléans', '45'],
+  ['Rouen', '76'],
+  ['Caen', '14'],
+  ['Mulhouse', '68'],
+  ['Nancy', '54'],
+  ['Avignon', '84'],
+  ['Poitiers', '86'],
+  ['Pau', '64'],
+  ['La Rochelle', '17'],
+  ['Dunkerque', '59'],
+  ['Bayonne', '64'],
+  ['Valence', '26'],
+  ['Chambéry', '73'],
+  ['Lorient', '56'],
+  ['Troyes', '10'],
+  ['Niort', '79'],
+  ['Angoulême', '16'],
+  ['Béziers', '34'],
+  ['Vannes', '56'],
+];
+export const NOMS_GRANDES_VILLES: readonly string[] = VILLES.map(([nom]) => nom);
 export const GRANDES_VILLES: readonly string[] = NOMS_GRANDES_VILLES.map((n) => slugifier(n));
+export const DEPARTEMENTS_GRANDES_VILLES: readonly string[] = [
+  ...new Set(VILLES.map(([, departement]) => departement)),
+];
+
+/**
+ * Plan de site : le nombre exact d'entreprises à moins de 50 km demanderait une recherche par
+ * page. On lit à la place le compteur des fiches en ligne par département et par métier, avec un
+ * seuil plus haut que celui de la page (qui, elle, décide seule de son indexation).
+ */
+const SEUIL_PLAN_DE_SITE = 10;
+
+export function pagesGrandesVilles(
+  enLigne: Readonly<Record<string, Readonly<Record<string, number>>>>,
+): { metier: string; ville: string }[] {
+  return VILLES.flatMap(([nom, departement]) =>
+    Object.entries(enLigne[departement] ?? {})
+      .filter(([, n]) => n >= SEUIL_PLAN_DE_SITE)
+      .map(([metier]) => ({ metier, ville: slugifier(nom) })),
+  );
+}
 
 /** Sans artisan inscrit, la page n'est proposée à l'indexation que si elle a un vrai contenu. */
 export const pageEntreprisesIndexee = (villeSlug: string, nbEntreprises: number) =>

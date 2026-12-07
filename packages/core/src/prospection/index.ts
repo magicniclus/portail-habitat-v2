@@ -72,11 +72,13 @@ export {
   type EntrepriseAlertable,
 } from './alerte';
 export {
+  DEPARTEMENTS_GRANDES_VILLES,
   ENTREPRISES_PAR_PAGE,
   GRANDES_VILLES,
   NOMS_GRANDES_VILLES,
   RAYON_ENTREPRISES_KM,
   entreprisesProches,
   pageEntreprisesIndexee,
+  pagesGrandesVilles,
   type EntrepriseProche,
 } from './proches';
