@@ -6,7 +6,7 @@ Légende : ✅ décidé · ⏳ à confirmer (la proposition s'applique en attend
 
 Une décision remplacée par une plus récente reste dans le tableau, barrée, avec le numéro qui la remplace. Les lignes de chaque tableau sont rangées par numéro (mise en ordre du 19/11/2026, après la fusion des branches ; aucun contenu changé sauf les mentions « remplacé » et « écart »).
 
-**Encore ouvertes au 19/11/2026** : ⏳ D32d, D62, D72, D96 à D99, D101, D102 · 🔒 D13, D18, D20, D22.
+**Encore ouvertes au 19/11/2026** : ⏳ D32d, D62, D72, D96 à D99, D101 à D103 · 🔒 D13, D18, D20, D22.
 
 ## 1. Outils et fournisseurs
 | # | Question | Proposition | Statut |
@@ -202,6 +202,7 @@ Outils ajoutés : API YouTube Data v3 (clé gratuite), faster-whisper (dans l'im
 | D99 | Ordre d'ouverture (mise en ligne des fiches, puis envois) | Par départements, en commençant par ceux où il y a des projets ; réglable dans l'admin | ⏳ |
 | D101 | Emails de prospection ouverts sur un vrai projet à chiffrer | L'email montre un projet réel et ouvert du département et du métier de l'entreprise, et dit « Envoyer votre devis est gratuit : 5 % seulement si le client signe ». Cela étend aux emails de prospection l'exception de D95 (PAIEMENTS §1 la limitait à la landing `/pro/projets`). Construit ainsi pour ne jamais écrire « gratuit » sans la commission ; **à confirmer par le propriétaire** | ⏳ |
 | D102 | Alerte email « une demande près de chez vous » aux entreprises non inscrites | À chaque projet à chiffrer publié : même métier, 50 km, une par jour au plus, jusqu'au désabonnement (demande du propriétaire, 07/12/2026). **Reste à décider** : faut-il aussi alerter pour les demandes de particuliers (simulateur, annuaire) ? Elles n'ont pas de page publique et la réponse passe par un appel d'offres payant à l'unité : que verrait et que pourrait faire gratuitement l'entreprise qui clique ? Cadre légal des emails répétés à des non-inscrits : à joindre à D96 | ⏳ |
+| D103 | Pages « métier à une grande ville » proposées aux moteurs sans artisan inscrit | Livré ainsi le 07/12/2026 (demande du propriétaire : listes d'entreprises pour tous les métiers et les grandes villes) : une page des 50 grandes villes est indexable dès 5 entreprises non inscrites listées à moins de 50 km, avec la mention « non vérifiées ». Avant, une page sans artisan inscrit n'était pas indexée. **À confirmer** : le seuil (5), la liste des 50 villes, et l'extension aux autres communes | ⏳ |
 | D100 | Fiche publique des entreprises non inscrites | Fiche sans coordonnées (nom, métiers, commune, qualifications RGE), source affichée, suppression en un clic par l'entreprise ; mise en ligne par vagues, fermée par défaut (demande du propriétaire, 07/12/2026) | ✅ |
 
 ---

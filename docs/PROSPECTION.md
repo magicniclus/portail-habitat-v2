@@ -58,12 +58,17 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - Ordre : RGE en cours de validité, puis sociétés, puis entrepreneurs individuels.
 - Une fiche hors de son niveau est visible mais marquée « ne pas indexer » et absente des plans de site.
 - Serveurs : page gardée en cache une semaine, plans de site une heure ; une lecture de la base par fiche et par semaine au plus.
+- **Listes dans l'annuaire** : sous les artisans vérifiés, les entreprises en ligne du même métier à moins de 50 km (60 au plus, les plus proches d'abord, RGE signalé, un lien vers chaque fiche, données structurées `ItemList`), avec la mention qu'elles ne sont ni inscrites ni vérifiées. Affichées sur `/artisans` (un métier + une ville), `/metiers/{metier}/{ville}` et reliées depuis `/metiers/{metier}` (« dans les grandes villes », 50 villes). Sans fiche en ligne, rien ne s'affiche.
+- Une page « métier à une grande ville » sans artisan inscrit est proposée aux moteurs dès 5 entreprises listées (D103 ⏳) ; ailleurs la règle d'avant reste.
+- Coût : liste gardée un jour en cache par métier et par zone d'environ 5 km ; index `metiers + publication.etat + geohash`.
+- Vérifié à l'écran le 07/12/2026 sur une base de test séparée (4 000 entreprises de Gironde) : annuaire, page métier × ville, page métier, fiche.
 
 ## 7. Points ouverts (à trancher par le propriétaire, voir DECISIONS §9)
 - D96 : validation juridique de la prospection par email (adresses personnelles du type gmail, entrepreneurs individuels, mentions).
 - D97 : fournisseur d'envoi (les conditions de Resend interdisent l'email à froid).
 - D98 : SMS « une demande près de chez vous » aux entreprises non inscrites (coût et cadre légal).
 - D99 : ordre d'ouverture des départements.
+- D103 : pages « métier à une grande ville » indexables avec seulement des entreprises non inscrites (5 au moins).
 - Relecture sécurité du 07/12/2026, à décider : la permission `conversion.configurer` suffit pour monter le plafond du jour (jusqu'à 20 000), couper la montée progressive et ouvrir la mise en ligne des fiches ; faut-il réserver ces réglages au propriétaire ? Le nom d'un entrepreneur individuel apparaît dans l'adresse de sa fiche (D96).
 
 ## 8. Reste à faire
@@ -72,3 +77,4 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - Recherche d'emails sur les sites, France entière : en cours (`prospection:emails-sites`, une trentaine d'heures, reprise possible) ; puis `prospection:fusion`.
 - Architectes : 2 503 emails seulement sur 38 836 (aucune liste publique avec email trouvée ; la recherche sur les sites en apportera une partie).
 - Parcours Playwright de la fiche à revendiquer.
+- Listes de l'annuaire : pagination au-delà de 60 entreprises, pages des grandes villes dans le plan de site, compteur des alertes dans le tableau de bord.
