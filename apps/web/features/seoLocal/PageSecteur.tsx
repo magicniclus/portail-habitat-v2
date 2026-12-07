@@ -1,9 +1,11 @@
+import type { EntrepriseProche } from '@ph/core/prospection';
 import type { ArtisanAnnuaire } from '@ph/firebase/annuaire';
 import { bouton } from '@ph/ui';
 import type { Route } from 'next';
 import Link from 'next/link';
 import type { ComponentProps } from 'react';
 import { EncartPlans } from '@/features/dessin/public/PromoPlans';
+import { EntreprisesProches } from '@/features/entreprises/EntreprisesProches';
 import { JsonLd } from '@/features/vitrine/JsonLd';
 import { EnTeteParticuliers, PiedParticuliers } from '@/features/vitrine/CadreParticuliers';
 import { absolue, faqPage, filAriane } from '@/features/vitrine/seo';
@@ -28,6 +30,8 @@ export function PageSecteur(p: {
   faits: readonly { texte: string; source: string }[];
   faq: readonly { q: string; r: string }[];
   groupes: { titre: string; liens: Lien[] }[];
+  /** Entreprises non inscrites du métier à moins de 50 km (liens vers leurs fiches). */
+  entreprises?: { liste: readonly EntrepriseProche[]; metier: string; ville: string };
 }) {
   const liste = {
     '@context': 'https://schema.org',
@@ -75,6 +79,14 @@ export function PageSecteur(p: {
         </header>
 
         <AnnuaireSecteur {...p.annuaire} />
+
+        {p.entreprises ? (
+          <EntreprisesProches
+            entreprises={p.entreprises.liste}
+            metier={p.entreprises.metier}
+            ville={p.entreprises.ville}
+          />
+        ) : null}
 
         <EncartPlans />
 

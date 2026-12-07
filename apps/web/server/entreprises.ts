@@ -1,13 +1,15 @@
 import 'server-only';
-import type { FicheEntreprisePublique } from '@ph/core/prospection';
+import type { EntrepriseProche, FicheEntreprisePublique } from '@ph/core/prospection';
 import { appAdmin } from '@ph/firebase/admin';
 import {
   lireFicheEntreprise,
   lireSitemapEntreprises,
+  listerEntreprisesProches,
   nombreSitemapsEntreprises,
   slugFicheArtisan,
 } from '@ph/firebase/prospection';
 import { getFirestore } from 'firebase-admin/firestore';
+import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 import { lire } from './lecture';
 
@@ -32,3 +34,27 @@ export const nombrePlansEntreprises = async () =>
 
 export const adressesPlanEntreprises = async (n: number) =>
   (await lire('sitemapEntreprises', () => lireSitemapEntreprises(db(), n))) ?? [];
+
+const lireProches = unstable_cache(
+  async (metier: string, latitude: number, longitude: number): Promise<EntrepriseProche[]> =>
+    (await lire('entreprisesProches', () =>
+      listerEntreprisesProches(db(), metier, { latitude, longitude }, Date.now()),
+    )) ?? [],
+  ['entreprises-proches'],
+  { revalidate: 86_400 },
+);
+
+/**
+ * Entreprises non inscrites du métier à moins de 50 km (annuaire, pages « métier à une ville »).
+ * Gardées un jour en cache par métier et par zone d'environ 5 km : l'annuaire est une page
+ * dynamique, et chaque visite (ou robot) relirait sinon plusieurs centaines de fiches (COUTS).
+ */
+export const entreprisesDuSecteur = (
+  metier: string,
+  centre: { latitude: number; longitude: number },
+) =>
+  lireProches(
+    metier,
+    Math.round(centre.latitude * 20) / 20,
+    Math.round(centre.longitude * 20) / 20,
+  );

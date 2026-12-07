@@ -1,11 +1,13 @@
 import { articleAnnuaire, chipsFiltres, faqAnnuaire } from '@ph/core/annuaire';
 import { pageIndexee } from '@ph/core/pages-secteur';
+import { pageEntreprisesIndexee } from '@ph/core/prospection';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PageSecteur } from '@/features/seoLocal/PageSecteur';
 import { routes } from '@/lib/routes';
 import { nomMetier, prestationsDuMetier } from '@/server/metiers';
 import { optionsAnnuaire } from '@/server/optionsAnnuaire';
+import { entreprisesDuSecteur } from '@/server/entreprises';
 import { donneesLocales, RAYON_LOCAL } from '@/server/pagesLocales';
 import { liensSecteur, pageRegistre } from '@/server/pagesSecteur';
 import { communeParSlug, metierParId, tousLesMetiers } from '@/server/seoLocal';
@@ -22,31 +24,42 @@ async function charger(p: Params) {
   const { metier: id, ville } = await p;
   const [metier, commune] = [metierParId(id), await communeParSlug(ville)];
   if (!metier || !commune) notFound();
-  const [d, registre] = await Promise.all([
+  const [d, registre, entreprises] = await Promise.all([
     donneesLocales(commune, [metier.id]),
     pageRegistre(metier.id, commune.slug),
+    entreprisesDuSecteur(metier.id, commune.centre),
   ]);
-  return { metier, commune, d, registre };
+  return { metier, commune, d, registre, entreprises };
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { metier, commune, d, registre } = await charger(params);
+  const { metier, commune, d, registre, entreprises } = await charger(params);
   const cp = commune.codePostal ? ` (${commune.codePostal})` : '';
   const nb = d.nbSecteur;
-  const titre = `${metier.nom} à ${commune.nom}${cp} : ${nb > 1 ? `${nb} artisans vérifiés` : 'artisan vérifié'}`;
-  const description = `${metier.nom} à ${commune.nom} et alentour : ${nb > 1 ? `${nb} artisans vérifiés` : 'artisans vérifiés'}, avis contrôlés, réalisations. Comparez les fiches et demandez des devis gratuits.`;
+  // Sans artisan inscrit dans le secteur, le titre annonce ce que la page contient vraiment.
+  const seules = nb < 1 && entreprises.length > 0;
+  const titre = seules
+    ? `${metier.nom} à ${commune.nom}${cp} : ${entreprises.length} entreprises du secteur`
+    : `${metier.nom} à ${commune.nom}${cp} : ${nb > 1 ? `${nb} artisans vérifiés` : 'artisan vérifié'}`;
+  const description = seules
+    ? `${metier.nom} à ${commune.nom} et à moins de 50 km : ${entreprises.length} entreprises recensées dans les répertoires publics, qualifications RGE signalées. Décrivez votre projet pour recevoir des devis gratuits.`
+    : `${metier.nom} à ${commune.nom} et alentour : ${nb > 1 ? `${nb} artisans vérifiés` : 'artisans vérifiés'}, avis contrôlés, réalisations. Comparez les fiches et demandez des devis gratuits.`;
   const chemin = routes.metierVille(metier.id, commune.slug);
   return {
     title: titre,
     description,
     alternates: { canonical: chemin },
-    robots: pageIndexee(registre, nb) ? undefined : { index: false, follow: true },
+    // Grande ville avec une vraie liste d'entreprises : indexée même sans artisan inscrit.
+    robots:
+      pageIndexee(registre, nb) || pageEntreprisesIndexee(commune.slug, entreprises.length)
+        ? undefined
+        : { index: false, follow: true },
     openGraph: { title: titre, description, url: chemin, type: 'website', locale: 'fr_FR' },
   };
 }
 
 export default async function PageMetierVille({ params }: { params: Params }) {
-  const { metier, commune, d, registre } = await charger(params);
+  const { metier, commune, d, registre, entreprises } = await charger(params);
   const page = registre && registre !== 'absente' ? registre : null;
   const [prestations, liens] = await Promise.all([
     prestationsDuMetier(metier.id),
@@ -98,6 +111,7 @@ export default async function PageMetierVille({ params }: { params: Params }) {
           : `${metier.nom} à ${commune.nom} : les artisans vérifiés du secteur`,
       }}
       artisans={d.artisans}
+      entreprises={{ liste: entreprises, metier: metier.nom, ville: commune.nom }}
       sections={ia?.sections ?? [{ titre: article.titre, paragraphes: suite }]}
       faits={ia?.faits ?? []}
       faq={faq}

@@ -21,6 +21,7 @@ export {
   type TableauProspection,
 } from './admin';
 export { marquerEntrepriseInscrite } from './inscription';
+export { listerEntreprisesProches } from './proches';
 export { alerterProspects, type BilanAlerte } from './alertes';
 export {
   autoriserEnvoiProspection,

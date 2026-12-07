@@ -27,6 +27,8 @@ import {
 import { nomMetier, prestationParNom, prestationsDuMetier } from '@/server/metiers';
 import { optionsAnnuaire } from '@/server/optionsAnnuaire';
 import { ArticleAnnuaire } from '@/features/annuaire/ArticleAnnuaire';
+import { EntreprisesProches } from '@/features/entreprises/EntreprisesProches';
+import { entreprisesDuSecteur } from '@/server/entreprises';
 
 type Params = Promise<Record<string, string | string[] | undefined>>;
 
@@ -103,6 +105,9 @@ export default async function PageAnnuaire({ searchParams }: { searchParams: Par
       { metier: f.metier[0]!, lieu, userAgent: (await headers()).get('user-agent') ?? '' },
       r,
     );
+  // Un métier et une ville : les entreprises non inscrites du secteur, sous les artisans vérifiés.
+  const entreprises =
+    metierSeul && f.ville && !lieu.inconnu ? await entreprisesDuSecteur(metierSeul, lieu) : [];
   const options = optionsAnnuaire(f.metier);
   const cle = ecrireFiltresAnnuaire(f);
   const nbActifs = chipsFiltres(f, nomMetier).length;
@@ -113,7 +118,9 @@ export default async function PageAnnuaire({ searchParams }: { searchParams: Par
       <div className="border-b border-accent-200 bg-accent-100 px-[clamp(18px,4vw,44px)] py-[clamp(20px,2.6vw,32px)]">
         <div className="mx-auto max-w-[1320px]">
           <h1 className="m-0 mb-2 text-[clamp(24px,3vw,34px)] leading-[1.1]">
-            Trouver un artisan vérifié près de chez vous
+            {metierSeul && f.ville
+              ? `${nomMetier(metierSeul)} à ${lieu.nom} : artisans vérifiés près de chez vous`
+              : 'Trouver un artisan vérifié près de chez vous'}
           </h1>
           <p className="m-0 mb-4.5 max-w-[58ch] text-[16.5px] leading-[25px] text-neutre-800">
             SIRET et avis contrôlés ; l’assurance vérifiée (décennale ou RC Pro) est signalée sur
@@ -158,6 +165,15 @@ export default async function PageAnnuaire({ searchParams }: { searchParams: Par
           </aside>
           <Resultats f={f} r={r} proches={proches} lieu={lieu.nom} nomMetier={nomMetier} />
         </div>
+        {metierSeul && entreprises.length ? (
+          <div className="mt-9">
+            <EntreprisesProches
+              entreprises={entreprises}
+              metier={nomMetier(metierSeul)}
+              ville={lieu.nom}
+            />
+          </div>
+        ) : null}
         {article ? (
           <ArticleAnnuaire
             article={article}

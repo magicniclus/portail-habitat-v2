@@ -1579,6 +1579,24 @@
           "order": "ASCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "entreprisesProspect",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "metiers",
+          "arrayConfig": "CONTAINS"
+        },
+        {
+          "fieldPath": "publication.etat",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "geohash",
+          "order": "ASCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": [

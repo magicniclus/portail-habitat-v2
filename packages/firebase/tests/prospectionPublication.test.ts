@@ -1,3 +1,4 @@
+import { encoderGeohash } from '@ph/core/geo';
 import type { EntrepriseListe } from '@ph/core/prospection';
 import { FieldValue, getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -6,6 +7,7 @@ import { chemins } from '../src/chemins';
 import {
   importerEntreprisesProspect,
   lireFicheEntreprise,
+  listerEntreprisesProches,
   lireSitemapEntreprises,
   nombreSitemapsEntreprises,
   publierEntreprises,
@@ -173,6 +175,26 @@ describe('fiche publique et retrait', () => {
     expect(await lireSitemapEntreprises(db, 0)).toEqual([]);
     await publierEntreprises(db, T + 2 * J);
     expect((await etat(RGE)).etat).toBe('retiree');
+  });
+
+  it('annuaire : entreprises en ligne du métier à moins de 50 km, la plus proche d’abord', async () => {
+    const BORDEAUX = { latitude: 44.8378, longitude: -0.5792 };
+    const placer = (siret: string, geo: { latitude: number; longitude: number }) =>
+      db
+        .doc(chemins.entrepriseProspect(siret))
+        .update({ geo, geohash: encoderGeohash(geo.latitude, geo.longitude) });
+    const enLigne = (await db.collection('entreprisesProspect').get()).docs.filter(
+      (d) => d.get('publication.etat') === 'publiee',
+    );
+    expect(enLigne.length).toBeGreaterThan(1);
+    await placer(enLigne[0]!.id, { latitude: 44.9153, longitude: -0.2439 }); // Libourne
+    await placer(enLigne[1]!.id, { latitude: 43.6045, longitude: 1.444 }); // Toulouse
+    const metier = enLigne[0]!.get('metiers')[0] as string;
+    const r = await listerEntreprisesProches(db, metier, BORDEAUX, T);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({ distanceKm: 28, slug: expect.stringContaining(enLigne[0]!.id) });
+    expect(JSON.stringify(r)).not.toContain('exemple.fr');
+    expect(await listerEntreprisesProches(db, 'metier-inconnu', BORDEAUX, T)).toEqual([]);
   });
 
   it('entreprise inscrite depuis : la page renvoie vers sa vraie fiche', async () => {
