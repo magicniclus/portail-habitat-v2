@@ -1121,6 +1121,7 @@ Index : `iaSessions` (`statut` ASC, `createdAt` DESC).
 | Référentiels | `referentiel/*`, `communes`, `stats/public`, `config/app`, `annonces` |
 | Support et journaux | `contacts`, `litiges`, `emails`, `suppressions`, `evenements`, `auditLog`, `rateLimits`, `rgpdDemandes`, `filesModeration` |
 | Conversion | `prospects`, `cycleEtat`, `cycleTraces`, `cycleStats`, `sequences` (+ `versions`), `config/cycle` |
+| Prospection (PROSPECTION.md) | `entreprisesProspect` (privée : lecture admin avec accès aux données personnelles, écriture serveur), `config/prospection`, `prospectionStats`, `sitemapsEntreprises` (serveur seulement) |
 | Comportement | `pagesSuivies`, `comportementSessions`, `comportementAgregats`, `comportementAlertes`, `abTests`, `config/comportement` |
 | IA | `iaContexte`, `iaAnalyses`, `iaRecommandations`, `iaQuotas`, `iaRedactions`, `config/ia` |
 | Parcours | brouillons de parcours (REPRISE_PARCOURS.md), `brouillonsOnboarding` (inscription des artisans en 3 étapes : `etape`, `donnees` dont `acquisition`, `emailHash?`, `jetonHash?` du lien de reprise, identifiant en cookie httpOnly, TTL 30 jours, COMPTES §3.2), `simulations` (bac à sable admin, TTL 7 jours) |

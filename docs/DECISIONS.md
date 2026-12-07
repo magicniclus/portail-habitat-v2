@@ -6,7 +6,7 @@ Légende : ✅ décidé · ⏳ à confirmer (la proposition s'applique en attend
 
 Une décision remplacée par une plus récente reste dans le tableau, barrée, avec le numéro qui la remplace. Les lignes de chaque tableau sont rangées par numéro (mise en ordre du 19/11/2026, après la fusion des branches ; aucun contenu changé sauf les mentions « remplacé » et « écart »).
 
-**Encore ouvertes au 19/11/2026** : ⏳ D32d, D62, D72 · 🔒 D13, D18, D20, D22.
+**Encore ouvertes au 19/11/2026** : ⏳ D32d, D62, D72, D96 à D99 · 🔒 D13, D18, D20, D22.
 
 ## 1. Outils et fournisseurs
 | # | Question | Proposition | Statut |
@@ -191,6 +191,16 @@ Outils ajoutés : API YouTube Data v3 (clé gratuite), faster-whisper (dans l'im
 | # | Question | Proposition | Statut |
 |---|---|---|---|
 | D95 | Projets publiés par l'équipe, sur lesquels les artisans proposent un devis | **Canal distinct des appels d'offres** : projets créés par l'équipe (outil de plans, artisans partenaires, saisie), **numérotés à partir de 1750**, publiés sur `/pro/projets` (pages indexées par Google, aucune donnée du client), **réponse gratuite** pour l'artisan, **sans limite** de propositions (tri par l'équipe selon la fiche et la correspondance) ; **l'équipe transmet** les propositions au client, toujours ; coordonnées du client données à l'artisan **retenu** seulement ; **5 % du montant HT signé**, que l'artisan verse à la plateforme **au premier versement du client** ; affiché dès la landing des projets (exception à PAIEMENTS §1 limitée à ce canal) ; **le reste du site garde « 0 % de commission »** (D56 inchangée hors de ce canal) ; sans réponse 7 jours après l'envoi, « non retenue » (validé le 29/11/2026) | ✅ |
+
+
+## 9. Prospection des entreprises (voir `docs/PROSPECTION.md`)
+| # | Question | Proposition | Statut |
+|---|---|---|---|
+| D96 | Cadre légal de la prospection par email des entreprises des listes publiques | Intérêt légitime entre professionnels, opposition en un clic, origine de l'adresse dite dans chaque email, entreprises opposées à la prospection jamais contactées. **À valider par un juriste**, en particulier pour les adresses personnelles (gmail, orange) et les entrepreneurs individuels | ⏳ |
+| D97 | Fournisseur d'envoi des emails de prospection | Le code sait envoyer par Resend avec une clé et un domaine à part ; **les conditions de Resend interdisent l'email à froid** : choisir un fournisseur qui l'accepte (il faudra brancher ses retours d'erreurs) ou obtenir l'accord écrit de Resend | ⏳ |
+| D98 | SMS « une demande près de chez vous » aux entreprises non inscrites | Non construit. Coût par SMS et cadre légal à valider avant de le faire | ⏳ |
+| D99 | Ordre d'ouverture (mise en ligne des fiches, puis envois) | Par départements, en commençant par ceux où il y a des projets ; réglable dans l'admin | ⏳ |
+| D100 | Fiche publique des entreprises non inscrites | Fiche sans coordonnées (nom, métiers, commune, qualifications RGE), source affichée, suppression en un clic par l'entreprise ; mise en ligne par vagues, fermée par défaut (demande du propriétaire, 07/12/2026) | ✅ |
 
 ---
 
