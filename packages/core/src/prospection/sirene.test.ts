@@ -98,7 +98,8 @@ describe('une entreprise à partir du répertoire Sirene', () => {
 
   it('nom : enseigne, sinon dénomination, sinon prénom et nom de l’entrepreneur', () => {
     expect(
-      entrepriseDepuisSirene(etablissement({ enseigne1Etablissement: 'ALLO PLOMBIER' }), unite())!.nom,
+      entrepriseDepuisSirene(etablissement({ enseigne1Etablissement: 'ALLO PLOMBIER' }), unite())!
+        .nom,
     ).toBe('ALLO PLOMBIER');
     const ei = entrepriseDepuisSirene(
       etablissement(),
@@ -115,16 +116,28 @@ describe('une entreprise à partir du répertoire Sirene', () => {
   });
 
   it('écartés : fermé, cessée, hors bâtiment, sans commune, SIRET invalide', () => {
-    expect(entrepriseDepuisSirene(etablissement({ etatAdministratifEtablissement: 'F' }), unite())).toBeNull();
-    expect(entrepriseDepuisSirene(etablissement(), unite({ etatAdministratifUniteLegale: 'C' }))).toBeNull();
-    expect(entrepriseDepuisSirene(etablissement({ activitePrincipaleEtablissement: '56.10A' }), unite())).toBeNull();
-    expect(entrepriseDepuisSirene(etablissement({ codePostalEtablissement: '' }), unite())).toBeNull();
+    expect(
+      entrepriseDepuisSirene(etablissement({ etatAdministratifEtablissement: 'F' }), unite()),
+    ).toBeNull();
+    expect(
+      entrepriseDepuisSirene(etablissement(), unite({ etatAdministratifUniteLegale: 'C' })),
+    ).toBeNull();
+    expect(
+      entrepriseDepuisSirene(etablissement({ activitePrincipaleEtablissement: '56.10A' }), unite()),
+    ).toBeNull();
+    expect(
+      entrepriseDepuisSirene(etablissement({ codePostalEtablissement: '' }), unite()),
+    ).toBeNull();
     expect(entrepriseDepuisSirene(etablissement({ siret: '12345678901234' }), unite())).toBeNull();
   });
 
   it('diffusion partielle (établissement ou entreprise) : jamais importée', () => {
-    expect(entrepriseDepuisSirene(etablissement({ statutDiffusionEtablissement: 'P' }), unite())).toBeNull();
-    expect(entrepriseDepuisSirene(etablissement(), unite({ statutDiffusionUniteLegale: 'P' }))).toBeNull();
+    expect(
+      entrepriseDepuisSirene(etablissement({ statutDiffusionEtablissement: 'P' }), unite()),
+    ).toBeNull();
+    expect(
+      entrepriseDepuisSirene(etablissement(), unite({ statutDiffusionUniteLegale: 'P' })),
+    ).toBeNull();
     expect(entrepriseDepuisSirene(etablissement(), undefined)).toBeNull();
   });
 

@@ -13,6 +13,7 @@ export const METIERS_PAR_NAF: Record<string, readonly string[]> = {
   '43.12B': ['terrassier'],
   '43.13Z': ['foreur'],
   '43.21A': ['electricien'],
+  '43.21B': ['electricien'],
   '43.22A': ['plombier'],
   '43.22B': ['chauffagiste', 'clim'],
   '43.29A': ['isolation'],
@@ -33,6 +34,13 @@ export const METIERS_PAR_NAF: Record<string, readonly string[]> = {
   '23.70Z': ['tailleur-pierre'],
   '71.11Z': ['moe'],
   '71.12A': ['geometre'],
+  '71.12B': ['etudes', 'thermicien'],
+  '71.20B': ['diag'],
+  '74.10Z': ['decorateur'],
+  '80.20Z': ['securite'],
+  '81.22Z': ['nettoyage'],
+  '81.29A': ['nuisibles'],
+  '31.02Z': ['cuisiniste'],
   '81.30Z': ['paysagiste', 'elagueur'],
 };
 
@@ -134,7 +142,8 @@ export function entrepriseDepuisSirene(
   u: UniteLegaleSirene | undefined,
 ): EntrepriseSirene | null {
   if (!u || !estSiretValide(e.siret) || u.siren !== e.siret.slice(0, 9)) return null;
-  if (e.etatAdministratifEtablissement !== 'A' || u.etatAdministratifUniteLegale !== 'A') return null;
+  if (e.etatAdministratifEtablissement !== 'A' || u.etatAdministratifUniteLegale !== 'A')
+    return null;
   if (e.statutDiffusionEtablissement !== 'O' || u.statutDiffusionUniteLegale !== 'O') return null;
   const metiers = metiersDuNaf(e.activitePrincipaleEtablissement);
   if (metiers.length === 0) return null;
@@ -145,7 +154,10 @@ export function entrepriseDepuisSirene(
   if (!departement || !commune) return null;
 
   const entrepreneurIndividuel = u.categorieJuridiqueUniteLegale === '1000';
-  const personne = [lisible(u.prenomUsuelUniteLegale), lisible(u.nomUsageUniteLegale) || lisible(u.nomUniteLegale)]
+  const personne = [
+    lisible(u.prenomUsuelUniteLegale),
+    lisible(u.nomUsageUniteLegale) || lisible(u.nomUniteLegale),
+  ]
     .filter(Boolean)
     .join(' ');
   const nom =
