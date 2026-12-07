@@ -7,3 +7,8 @@ export {
   type EntrepriseRge,
   type LigneRge,
 } from './rge';
+export {
+  verifierAuRepertoire,
+  type VerdictRepertoire,
+  type VerificationRepertoire,
+} from './repertoire';
