@@ -63,5 +63,4 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - Oppositions à la prospection pour les entreprises hors RGE (environ 45 000 appels à l'API, une dizaine d'heures).
 - Annuaire officiel des diagnostiqueurs (12 930 emails, sans SIRET : rapprochement à affiner).
 - Recherche d'emails sur les sites des entreprises (outil maison).
-- Nombre d'artisans ayant répondu à au moins un projet, à afficher à côté de l'objectif.
 - Parcours Playwright de la fiche à revendiquer.

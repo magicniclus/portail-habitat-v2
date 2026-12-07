@@ -91,13 +91,16 @@ describe('réglages de la prospection (admin)', () => {
       .doc(chemins.artisan('a1'))
       .set({ revendiquee: true, acquisition: { utm_source: 'facebook' } });
     await db.doc(chemins.artisan('a2')).set({ revendiquee: false });
+    // Deux propositions du même artisan sur deux projets : compté une fois.
+    await db.doc(chemins.proposition('p1', 'a1')).set({ artisanId: 'a1' });
+    await db.doc(chemins.proposition('p2', 'a1')).set({ artisanId: 'a1' });
     await db.doc(chemins.statsProspection('total')).set({
       importees: 12,
       parDepartement: { '33': { importees: 12, contactees: 3 } },
     });
     await db.doc(chemins.statsProspection('2026-12-07')).set({ envoyes: 5, ouverts: 2 });
     const t = await lireTableauProspection(db, T);
-    expect(t).toMatchObject({ artisansValides: 1, viaFacebook: 1, importees: 12 });
+    expect(t).toMatchObject({ artisansValides: 1, ayantRepondu: 1, viaFacebook: 1, importees: 12 });
     expect(t.parDepartement['33']).toEqual({ importees: 12, contactees: 3 });
     expect(t.jours[1]).toMatchObject({ jour: '2026-12-07', envoyes: 5, ouverts: 2, rebonds: 0 });
   });

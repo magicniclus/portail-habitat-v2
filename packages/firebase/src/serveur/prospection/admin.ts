@@ -4,7 +4,7 @@ import {
   type ConfigPublication,
 } from '@ph/core/prospection';
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
-import { chemins, collections } from '../../chemins';
+import { chemins, collections, GROUPE_PROPOSITIONS } from '../../chemins';
 import { auditerAdmin } from '../admin/audit';
 import { lireConfigPublication } from './publication';
 
@@ -129,6 +129,8 @@ type Repartition = Record<string, { importees?: number; contactees?: number; val
 export interface TableauProspection {
   /** Objectif : artisans dont la fiche est validée (reprise par l'artisan), toutes origines. */
   artisansValides: number;
+  /** Pour information : artisans ayant proposé un devis sur au moins un projet. */
+  ayantRepondu: number;
   /** Dont arrivés par Facebook (suivi à part). */
   viaFacebook: number;
   importees: number;
@@ -161,17 +163,21 @@ export async function lireTableauProspection(
   const refsJours = Array.from({ length: 14 }, (_, i) =>
     db.doc(chemins.statsProspection(new Date(maintenant - i * J).toISOString().slice(0, 10))),
   );
-  const [total, jours, artisansValides, viaFacebook, contactables, enAttente] = await Promise.all([
-    db.doc(chemins.statsProspection('total')).get(),
-    db.getAll(...refsJours),
-    nombre(artisans.where('revendiquee', '==', true)),
-    nombre(artisans.where('acquisition.utm_source', '==', 'facebook')),
-    nombre(prospects.where('contact', '==', 'contactable')),
-    nombre(prospects.where('aContacterLe', '<', Timestamp.fromMillis(Date.UTC(2020, 0, 1)))),
-  ]);
+  const [total, jours, propositions, artisansValides, viaFacebook, contactables, enAttente] =
+    await Promise.all([
+      db.doc(chemins.statsProspection('total')).get(),
+      db.getAll(...refsJours),
+      // Une proposition = un document dont l'identifiant est celui de l'artisan : identifiants seuls.
+      db.collectionGroup(GROUPE_PROPOSITIONS).select().limit(5000).get(),
+      nombre(artisans.where('revendiquee', '==', true)),
+      nombre(artisans.where('acquisition.utm_source', '==', 'facebook')),
+      nombre(prospects.where('contact', '==', 'contactable')),
+      nombre(prospects.where('aContacterLe', '<', Timestamp.fromMillis(Date.UTC(2020, 0, 1)))),
+    ]);
   const n = (champ: string) => (total.get(champ) as number | undefined) ?? 0;
   return {
     artisansValides,
+    ayantRepondu: new Set(propositions.docs.map((d) => d.id)).size,
     viaFacebook,
     importees: n('importees'),
     publiees: n('publiees'),
