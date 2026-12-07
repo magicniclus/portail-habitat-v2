@@ -65,3 +65,9 @@ export {
   type ProjetProposable,
 } from './projetPourProspect';
 export { cleNom, rapprocher } from './rapprochement';
+export {
+  ALERTES_MAX_PAR_PROJET,
+  RAYON_ALERTE_KM,
+  entreprisesAAlerter,
+  type EntrepriseAlertable,
+} from './alerte';

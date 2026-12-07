@@ -1,3 +1,4 @@
+import { encoderGeohash } from '@ph/core/geo';
 import type { EntrepriseListe } from '@ph/core/prospection';
 import { getFirestore, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -6,6 +7,7 @@ import { chemins, collections } from '../src/chemins';
 import { appliquerEvenement } from '../src/serveur/notifications';
 import { empreinteEmail, notifier, type Envoi } from '../src/serveur/notifications/notifier';
 import {
+  alerterProspects,
   autoriserEnvoiProspection,
   importerEntreprisesProspect,
   lancerProspectionAdmin,
@@ -219,6 +221,78 @@ describe('envois de prospection', () => {
       (x) => x.modele === 'prospection-relance-1' && x.refObjet.endsWith(siret),
     )!;
     expect(relance.donnees.projet).toBeUndefined();
+  });
+
+  it('alerte : un projet publié prévient les entreprises du métier à moins de 50 km, une fois', async () => {
+    const BORDEAUX = { latitude: 44.8378, longitude: -0.5792 };
+    await db
+      .collection(collections.projets)
+      .doc('p1750')
+      .set({
+        numero: 1750,
+        statut: 'ouvert',
+        origine: 'equipe',
+        titre: 'Rénovation d’une salle de bain',
+        description:
+          'Dépose de la baignoire, pose d’une douche à l’italienne et d’un meuble vasque.',
+        metier: 'plombier',
+        ville: 'Bordeaux',
+        codePostal: '33000',
+        geo: BORDEAUX,
+        delai: 'sous_1_mois',
+        publieLe: Timestamp.fromMillis(T - J),
+        clotureAutoLe: Timestamp.fromMillis(T + 30 * J),
+        createdAt: Timestamp.fromMillis(T - J),
+      });
+    const placer = (siret: string, geo: { latitude: number; longitude: number }) =>
+      db
+        .doc(chemins.entrepriseProspect(siret))
+        .update({ geo, geohash: encoderGeohash(geo.latitude, geo.longitude) });
+    await placer(RGE, { latitude: 44.9153, longitude: -0.2439 }); // Libourne, 28 km
+    await placer(SOCIETE, { latitude: 43.6045, longitude: 1.444 }); // Toulouse, 210 km
+    await placer(EI, BORDEAUX);
+    await db.doc(chemins.entrepriseProspect(EI)).update({ contact: 'opposition' });
+    await db.doc(chemins.configFlags()).set({ valeurs: { projetsGratuits: true } });
+
+    // Interrupteur sur arrêt : rien, pas même une lecture des entreprises.
+    expect(await alerterProspects(services(T), 'p1750')).toEqual({ alertees: 0, raison: 'arret' });
+    expect(await envois()).toHaveLength(0);
+
+    await lancerProspectionAdmin(
+      { db, horloge: () => T - 1000 },
+      { acteurUid: 'proprio', motif: 'Lancement' },
+    );
+    expect(await alerterProspects(services(T), 'p1750')).toEqual({ alertees: 1 });
+    const [alerte] = await envois();
+    expect(alerte).toMatchObject({
+      modele: 'prospection-demande',
+      categorie: 'prospection',
+      refObjet: chemins.entrepriseProspect(RGE),
+    });
+    expect(alerte!.donnees).toMatchObject({
+      distanceKm: 28,
+      lienProjet: '/pro/projets/1750',
+      projet: { lieu: 'Bordeaux (33)' },
+    });
+    expect((await fiche(RGE)).alerte).toMatchObject({ nombre: 1, projets: [1750] });
+    // La séquence d'emails n'est pas touchée par l'alerte, et ne remontrera pas ce projet.
+    expect((await fiche(RGE)).sequence).toBeUndefined();
+    // Déclencheur rejoué : personne n'est prévenu deux fois.
+    expect(await alerterProspects(services(T + 60_000), 'p1750')).toEqual({ alertees: 0 });
+    expect(await envois()).toHaveLength(1);
+    // Alerte annulée au départ (arrêt) : la séquence n'est pas modifiée.
+    await db.doc(chemins.configProspection()).set({ actif: false }, { merge: true });
+    const enFile = (await db.collection(collections.emails).get()).docs[0]!;
+    expect(
+      await autoriserEnvoiProspection(
+        db,
+        { id: enFile.id, refObjet: chemins.entrepriseProspect(RGE), modele: 'prospection-demande' },
+        T + 1000,
+      ),
+    ).toBe(false);
+    expect((await fiche(RGE)).sequence).toBeUndefined();
+    const stats = (await db.doc(chemins.statsProspection('total')).get()).data()!;
+    expect(stats.alertes).toBe(1);
   });
 
   it('séquence : relance à J+5, dernière à J+12, puis plus rien', async () => {

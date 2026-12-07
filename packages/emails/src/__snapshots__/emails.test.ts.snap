@@ -1491,6 +1491,42 @@ Mes préférences https://portailtravaux.fr/preferences?t=exemple · Se désabon
 Portail Travaux · Raison sociale · Adresse postale"
 `;
 
+exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > prospection-demande : version texte 1`] = `
+"Nouvelle demande à Bordeaux (33)
+Rénovation d’une salle de bain. Envoyer votre devis est gratuit.
+
+PORTAIL TRAVAUX PRO
+
+
+UNE DEMANDE À 12 KM DE BORDEAUX
+
+Bonjour, un client vient de déposer un projet qui correspond à l’activité de Bertrand Rénovation (plombier). Il est ouvert aux devis dès maintenant.
+
+Projet : Rénovation d’une salle de bain
+
+Lieu : Bordeaux (33)
+
+Budget du client : De 8 000 € à 12 000 €
+
+Délai souhaité : Sous 1 mois
+
+Envoyer votre devis au client est gratuit : 5 % seulement si le client signe. Inscription gratuite, sans engagement.
+
+Voir le projet et envoyer mon devis https://portailtravaux.fr/pro/projets/1750
+
+Vous recevez ce message à chaque nouvelle demande à moins de 50 km de votre entreprise, une fois par jour au plus. Pour ne plus en recevoir, utilisez le lien de désabonnement ci-dessous.
+
+Pourquoi ce message : Bertrand Rénovation figure dans les listes publiques des entreprises RGE (ADEME) et le répertoire public des entreprises (Insee). Portail Travaux y a trouvé cette adresse professionnelle. Pour ne plus rien recevoir, utilisez le lien de désabonnement ci-dessous ; pour faire supprimer la fiche, le lien « Faire supprimer cette fiche » se trouve sur la page.
+
+L’équipe Portail Travaux Pro
+
+Vous recevez cet email car votre entreprise figure dans les répertoires publics des entreprises du bâtiment (Insee, ADEME). Désabonnement en un clic : nous ne vous écrirons plus.
+
+Mes préférences https://portailtravaux.fr/preferences?t=exemple · Se désabonner de ces emails https://portailtravaux.fr/api/desabonnement?t=exemple · Aide https://portailtravaux.fr/aide
+
+Portail Travaux · Raison sociale · Adresse postale"
+`;
+
 exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > prospection-fiche : version texte 1`] = `
 "Projet à chiffrer à Bordeaux (33)
 Rénovation d’une salle de bain. Envoyer votre devis est gratuit.

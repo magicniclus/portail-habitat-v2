@@ -29,6 +29,8 @@ interface Fiche {
   projet?: { titre: string; lieu: string; budget: string; delai: string };
   /** Page publique du projet (aucune donnée du client). */
   lienProjet?: string;
+  /** Alerte : distance à vol d'oiseau entre l'entreprise et le chantier, en km. */
+  distanceKm?: number;
 }
 
 const EX: Fiche = {
@@ -117,6 +119,33 @@ export const modelesProspection = {
             origine(d),
           ],
     exemple: EX,
+  }),
+  'prospection-demande': modele<Fiche>({
+    sujet: (d) => `Nouvelle demande à ${d.projet?.lieu ?? d.ville}`.slice(0, 59),
+    preheader: (d) =>
+      `${d.projet?.titre ?? 'Un projet ouvert aux devis'}. Envoyer votre devis est gratuit.`,
+    blocs: (d) => [
+      titre(
+        d.distanceKm
+          ? `Une demande à ${d.distanceKm} km de ${d.ville}`
+          : 'Une demande près de chez vous',
+      ),
+      para(
+        `Bonjour, un client vient de déposer un projet qui correspond à l’activité de ${d.nom} (${d.metier}). Il est ouvert aux devis dès maintenant.`,
+      ),
+      ...(avecProjet(d)
+        ? [
+            carteProjet(d.projet),
+            para(GRATUIT_PROJET),
+            bouton('Voir le projet et envoyer mon devis', d.lienProjet),
+          ]
+        : []),
+      note(
+        'Vous recevez ce message à chaque nouvelle demande à moins de 50 km de votre entreprise, une fois par jour au plus. Pour ne plus en recevoir, utilisez le lien de désabonnement ci-dessous.',
+      ),
+      origine(d),
+    ],
+    exemple: { ...EX, distanceKm: 12 },
   }),
   'prospection-relance-1': modele<Fiche>({
     sujet: (d) =>

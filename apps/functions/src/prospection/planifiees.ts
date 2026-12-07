@@ -2,13 +2,14 @@ import { appAdmin } from '@ph/firebase/admin';
 import { chemins } from '@ph/firebase/chemins';
 import { nomsMetiers } from '@ph/firebase/cycle';
 import {
+  alerterProspects,
   marquerEntrepriseInscrite,
   planifierProspection,
   publierEntreprises,
 } from '@ph/firebase/prospection';
 import { getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
-import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import { onDocumentCreated, onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { REGION } from '../callable';
 import { notifier } from '../notifications/configuration';
@@ -55,5 +56,27 @@ export const prospectionEnvoyer = onSchedule(
     const noms = await nomsMetiers(db);
     const bilan = await planifierProspection({ db, horloge: Date.now, notifier, nomMetier: noms });
     logger.info('Prospection : emails mis en file', { ...bilan });
+  },
+);
+
+/**
+ * `prospectionAlerter` : un projet à chiffrer vient d'être publié (statut passé à « ouvert ») ;
+ * les entreprises non inscrites du même métier, à moins de 50 km, reçoivent une alerte par email.
+ * Ne fait rien tant que le propriétaire n'a pas allumé l'interrupteur de la prospection ; chaque
+ * email est revérifié au moment de partir (plafond du jour, taux, désabonnement).
+ */
+export const prospectionAlerter = onDocumentWritten(
+  { document: 'projets/{projetId}', region: REGION, timeoutSeconds: 540 },
+  async (e) => {
+    const avant = e.data?.before.get('statut') as string | undefined;
+    const apres = e.data?.after.get('statut') as string | undefined;
+    if (apres !== 'ouvert' || avant === 'ouvert') return;
+    const db = getFirestore(appAdmin());
+    const noms = await nomsMetiers(db);
+    const bilan = await alerterProspects(
+      { db, horloge: Date.now, notifier, nomMetier: noms },
+      e.params.projetId,
+    );
+    logger.info('Prospection : alertes « demande près de chez vous »', { ...bilan });
   },
 );

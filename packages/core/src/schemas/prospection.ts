@@ -92,6 +92,14 @@ export const entrepriseProspect = z.object({
       projets: z.array(z.number().int()).max(9).optional(),
     })
     .optional(),
+  /** Alertes « une demande près de chez vous » déjà envoyées (une par jour au plus, jamais deux fois le même projet). */
+  alerte: z
+    .object({
+      dernierLe: horodatage,
+      nombre: z.number().int().nonnegative(),
+      projets: z.array(z.number().int()).max(500),
+    })
+    .optional(),
   /** Mise en ligne progressive de la fiche publique (jamais avant sa vague). */
   publication: z.object({
     etat: z.enum(['attente', 'publiee', 'retiree']),
@@ -135,6 +143,8 @@ export const statsProspection = z.object({
   publiees: z.number().int().nonnegative().optional(),
   indexables: z.number().int().nonnegative().optional(),
   retirees: z.number().int().nonnegative().optional(),
+  /** Alertes « une demande près de chez vous » mises en file. */
+  alertes: z.number().int().nonnegative().optional(),
   /** Entreprises de la liste dont l'artisan a repris la fiche (une par SIREN). */
   validees: z.number().int().nonnegative().optional(),
   importees: z.number().int().nonnegative().optional(),

@@ -10,6 +10,7 @@ export { expirerInvitations, syncClaims } from './comptes/declencheurs';
 export { projeterArtisan } from './annuaire/declencheurs';
 export { pagesSecteurNuit, suivrePagesSecteur, textePageSecteur } from './annuaire/pagesSecteur';
 export {
+  prospectionAlerter,
   prospectionEnvoyer,
   prospectionInscription,
   prospectionPublier,

@@ -9,6 +9,7 @@ import {
   tailleLot,
   type CompteursProspection,
   type DecisionEnvoiProspection,
+  type ProjetDansEmail,
   type ProjetProposable,
 } from '@ph/core/prospection';
 import { FLAGS } from '@ph/core/flags';
@@ -26,6 +27,8 @@ import { lireProjetsPublies } from '../projets/lecture';
 import { lireConfigProspection } from './admin';
 import { rangPremierContact, repartition } from './rang';
 
+/** Alerte « une demande près de chez vous » (`alertes.ts`). */
+export const MODELE_ALERTE = 'prospection-demande';
 const SCHEMA_VERSION = 1;
 const J = 86_400_000;
 const jourDe = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -109,7 +112,7 @@ export async function prospectContactable(db: Firestore, refObjet: string): Prom
  */
 export async function autoriserEnvoiProspection(
   db: Firestore,
-  envoi: { id: string; refObjet: string; reserveProspection?: boolean },
+  envoi: { id: string; refObjet: string; reserveProspection?: boolean; modele?: string },
   maintenant: number,
 ): Promise<boolean> {
   if (!(await prospectContactable(db, envoi.refObjet))) return false;
@@ -117,7 +120,8 @@ export async function autoriserEnvoiProspection(
     ? await prospectionAllumee(db)
     : (await reserverEnvoiProspection(db, maintenant)).autorise;
   if (!autorise) {
-    await remettreEtape(db, envoi.refObjet, maintenant);
+    // Une alerte annulée n'est pas une étape de la séquence : rien à remettre.
+    if (envoi.modele !== MODELE_ALERTE) await remettreEtape(db, envoi.refObjet, maintenant);
     return false;
   }
   if (envoi.reserveProspection) return true;
@@ -214,7 +218,7 @@ export interface BilanPlanification {
   raison?: 'arret' | 'arret_auto' | 'rebonds' | 'plaintes' | 'plafond' | 'hors_creneau';
 }
 
-interface ServicesPlanification {
+export interface ServicesPlanification {
   db: Firestore;
   horloge: () => number;
   notifier: Notifier;
@@ -226,10 +230,15 @@ interface ServicesPlanification {
  * Vide tant que le canal est fermé (flag `projetsGratuits`) : leurs pages ne sont alors pas en ligne.
  * Une lecture de 300 documents au plus par passage, quel que soit le nombre d'emails.
  */
-async function projetsOuverts(s: ServicesPlanification, maintenant: number) {
-  const valeurs = (await s.db.doc(chemins.configFlags()).get()).get('valeurs') as
+/** Canal « projets à chiffrer » ouvert (flag `projetsGratuits`) : sinon leurs pages ne sont pas en ligne. */
+export async function canalProjetsOuvert(db: Firestore): Promise<boolean> {
+  const valeurs = (await db.doc(chemins.configFlags()).get()).get('valeurs') as
     Record<string, boolean> | undefined;
-  if (!(valeurs?.projetsGratuits ?? FLAGS.projetsGratuits.defaut)) return [];
+  return valeurs?.projetsGratuits ?? FLAGS.projetsGratuits.defaut;
+}
+
+async function projetsOuverts(s: ServicesPlanification, maintenant: number) {
+  if (!(await canalProjetsOuvert(s.db))) return [];
   return (await lireProjetsPublies(s.db))
     .map((p) => vuePubliqueProjet(p, { nomMetier: s.nomMetier, maintenant }))
     .filter((p) => p.ouvert);
@@ -311,6 +320,44 @@ export async function planifierProspection(s: ServicesPlanification): Promise<Bi
   return bilan;
 }
 
+/**
+ * Données d'un email de prospection (séquence ou alerte) : l'entreprise, sa fiche, l'origine de
+ * son adresse et, s'il y en a un, le vrai projet à montrer (liste blanche, aucune donnée du client).
+ */
+export function donneesEmailProspect(
+  d: DocumentSnapshot,
+  nomMetier: (id: string) => string | undefined,
+  maintenant: number,
+  projet: ProjetDansEmail | null,
+): Record<string, unknown> {
+  const metier = d.get('metierPrincipal') as string;
+  const sources = (d.get('sources') as string[] | undefined) ?? [];
+  return {
+    nom: d.get('nom') as string,
+    metier: (nomMetier(metier) ?? metier).toLowerCase(),
+    ville: casseVille(d.get('commune') as string),
+    lien: `/entreprises/${slugEntreprise(d.data() as { siret: string; nom: string; commune: string })}`,
+    // Qualification en cours seulement ; l'origine de l'adresse est dite dans tous les cas.
+    ...(((d.get('rge.valideJusquau') as string | undefined) ?? '') >= jourDe(maintenant)
+      ? { rge: true }
+      : {}),
+    ...(sources.includes('rge') ? { sourceAdeme: true } : {}),
+    ...(sources.includes('site') ? { sourceSite: true } : {}),
+    ...(sources.includes('diagnostiqueurs') ? { sourceDiagnostiqueurs: true } : {}),
+    ...(projet
+      ? {
+          projet: {
+            titre: projet.titre,
+            lieu: projet.lieu,
+            budget: projet.budget,
+            delai: projet.delai,
+          },
+          lienProjet: projet.lien,
+        }
+      : {}),
+  };
+}
+
 async function contacter(
   s: ServicesPlanification,
   d: QueryDocumentSnapshot,
@@ -341,44 +388,21 @@ async function contacter(
   const metier = d.get('metierPrincipal') as string;
   // Un vrai projet ouvert du même département et du même métier, pas encore montré : sinon rien.
   const dejaMontres = (d.get('sequence.projets') as number[] | undefined) ?? [];
+  // Ni ceux déjà reçus en alerte.
+  const dejaAlertes = (d.get('alerte.projets') as number[] | undefined) ?? [];
   const projet = projetPourProspect(
     projets,
     {
       departement: d.get('departement') as string,
       metiers: (d.get('metiers') as string[] | undefined) ?? [metier],
     },
-    dejaMontres,
+    [...dejaMontres, ...dejaAlertes],
   );
   const res = (await s.notifier({
     modele: suite.modele,
     destinataire: { email },
     refObjet: d.ref.path,
-    donnees: {
-      nom: d.get('nom') as string,
-      metier: (s.nomMetier(metier) ?? metier).toLowerCase(),
-      ville: casseVille(d.get('commune') as string),
-      lien: `/entreprises/${slugEntreprise(d.data() as { siret: string; nom: string; commune: string })}`,
-      // Qualification en cours seulement ; l'origine ADEME de l'adresse est dite dans tous les cas.
-      ...(((d.get('rge.valideJusquau') as string | undefined) ?? '') >= jourDe(maintenant)
-        ? { rge: true }
-        : {}),
-      ...((d.get('sources') as string[] | undefined)?.includes('rge') ? { sourceAdeme: true } : {}),
-      ...((d.get('sources') as string[] | undefined)?.includes('site') ? { sourceSite: true } : {}),
-      ...((d.get('sources') as string[] | undefined)?.includes('diagnostiqueurs')
-        ? { sourceDiagnostiqueurs: true }
-        : {}),
-      ...(projet
-        ? {
-            projet: {
-              titre: projet.titre,
-              lieu: projet.lieu,
-              budget: projet.budget,
-              delai: projet.delai,
-            },
-            lienProjet: projet.lien,
-          }
-        : {}),
-    },
+    donnees: donneesEmailProspect(d, s.nomMetier, maintenant, projet),
   })) as { email?: string; ignores?: Record<string, string> } | undefined;
   if (res?.ignores?.email === 'prospection_arretee') return 'interrompu';
   if (!res?.email) {

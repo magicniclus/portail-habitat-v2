@@ -188,6 +188,13 @@ export const MODELES = {
     differe: true,
     complet: true,
   },
+  // Alerte « une demande près de chez vous » : un projet à chiffrer à moins de 50 km.
+  'prospection-demande': {
+    categorie: 'prospection',
+    charte: 'pro',
+    differe: true,
+    complet: true,
+  },
 
   // 4.7 Conversion (CONVERSION.md)
   'prospect-estimation': { categorie: 'offres_pro', charte: 'pro', differe: true, complet: true },
