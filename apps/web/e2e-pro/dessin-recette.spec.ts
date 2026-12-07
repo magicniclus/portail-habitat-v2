@@ -29,7 +29,7 @@ const couleursDe3D = (page: Page) =>
 
 /**
  * Recette sur un vrai plan (DES-01 à DES-37) : la maison en L meublée de démonstration, deux
- * niveaux, escalier, toit, parcelle, terrasse, piscine. Navigation 2D, sélection de chaque sorte
+ * niveaux, toit, parcelle, terrasse, piscine. Navigation 2D, sélection de chaque sorte
  * d'élément, gestes, niveaux, 3D sous tous ses modes, visite, façades. Aucune erreur de script.
  */
 test.describe('Plans — recette sur une maison complète', () => {
@@ -103,7 +103,6 @@ test.describe('Plans — recette sur une maison complète', () => {
     };
     await choisir(plan.getByRole('button', { name: 'Canapé 3 places' }), /^Canapé 3 places choisi/);
     await choisir(plan.getByRole('button', { name: /^Piscine/ }), /^Piscine choisie/);
-    await choisir(plan.getByRole('button', { name: /^Escalier / }), /^Escalier choisi/);
     await choisir(plan.getByRole('button', { name: 'Arbre' }).first(), /^Arbre/);
     await capture(page, `${p}-02-selection`);
 

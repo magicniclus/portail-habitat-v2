@@ -13,7 +13,8 @@ describe('maison de démonstration en L', () => {
       (typeof s.niveaux)[number],
       (typeof s.niveaux)[number],
     ];
-    expect(n.escaliers).toHaveLength(1);
+    // Pas d'escalier : il masquait les portes de la salle de bains et des WC.
+    expect(n.escaliers).toHaveLength(0);
     expect(etage.pieces.map((x) => x.type).sort()).toEqual([
       'bureau',
       'chambre',

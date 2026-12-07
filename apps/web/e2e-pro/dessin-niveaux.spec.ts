@@ -22,7 +22,7 @@ test.describe('Plans — Mes plans et niveaux (DES-01, DES-02, DES-04)', () => {
     await expect(plan.getByRole('button', { name: 'Canapé 3 places' })).toBeVisible();
     await expect(plan.getByRole('button', { name: 'Meuble évier' })).toBeVisible();
     await expect(plan.getByRole('button', { name: /^Piscine/ })).toHaveCount(1);
-    await expect(plan.getByRole('button', { name: /^Escalier / })).toHaveCount(1);
+    await expect(plan.getByRole('button', { name: /^Escalier / })).toHaveCount(0);
     // Étage meublé au-dessus.
     await page.locator('header select').first().selectOption({ index: 0 });
     await expect(plan.getByRole('button', { name: 'Pièce Salle d’eau' })).toBeAttached();

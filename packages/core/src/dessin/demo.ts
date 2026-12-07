@@ -16,16 +16,17 @@ import { nouvelleScene } from './migrations';
 import { poserObjet, tournerObjet } from './objets';
 import { murSousLePoint, poserOuverture } from './ouvertures';
 import { detecterPieces, synchroniserPieces, typerPiece } from './pieces';
-import { ESCALIER, ETAGE, RDC, sol, SOLS, type PlanNiveau } from './demoDonnees';
-import { poserEscalier } from './escaliers';
+import { ETAGE, RDC, sol, SOLS, type PlanNiveau } from './demoDonnees';
 import { ajouterNiveau } from './niveaux';
 import { revetirMursDeLaPiece } from './revetements';
 
 /**
  * Maison de démonstration (modèle « Maison en L meublée ») : L de 13 × 11 m sur deux niveaux.
- * Rez-de-chaussée : deux chambres, salle de bains, WC, cuisine, séjour, escalier ; étage : trois
+ * Rez-de-chaussée : deux chambres, salle de bains, WC, cuisine, séjour ; étage : trois
  * chambres, salle d'eau, bureau, palier ; meubles, revêtements, terrasse, patio, piscine, allée,
  * arbres, grillage, toit deux pans. Millimètres, axes des murs ; tout reste modifiable.
+ * Pas d'escalier (retiré à la demande du propriétaire : il passait devant les portes de la salle
+ * de bains et des WC) ; chacun pose le sien depuis le menu Structure.
  */
 const p = (x: number, y: number): Point => ({ x, y });
 
@@ -115,15 +116,7 @@ export function sceneDemo(ctx: Contexte): Resultat<Scene> {
       ),
     );
     const pieces = synchroniserPieces([], detecterPieces(murs), () => ctx.nouvelId('p'));
-    let rdc = exterieur(amenager({ ...base, murs, pieces }, RDC, ctx), ctx);
-    const monter = rdc.hauteurSousPlafond + rdc.epaisseurPlancher;
-    rdc = etape(
-      poserEscalier(
-        rdc,
-        { type: 'droit', position: ESCALIER.position, hauteurAMonter: monter },
-        ctx,
-      ),
-    );
+    const rdc = exterieur(amenager({ ...base, murs, pieces }, RDC, ctx), ctx);
     // Étage : murs extérieurs repris, puis aménagé ; toit deux pans sur l'étage.
     const avecEtage = etape(
       ajouterNiveau(

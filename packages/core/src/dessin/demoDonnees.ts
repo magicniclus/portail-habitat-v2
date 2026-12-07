@@ -92,9 +92,6 @@ export const SOLS: Partial<Record<Piece['type'], Revetement>> = {
   couloir: sol('parquet', 'pa-chene-clair', 'decalee'),
 };
 
-/** Escalier droit du séjour, contre la salle de bains : monte à l'étage (trémie automatique). */
-export const ESCALIER = { position: p(3_200, 5_200) };
-
 /** Aménagement d'un niveau : cloisons, pièces typées, ouvertures, objets. */
 export interface PlanNiveau {
   cloisons: [Point, Point][];
