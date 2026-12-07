@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { EnTeteParticuliers, PiedParticuliers } from '@/features/vitrine/CadreParticuliers';
+import { LienRevendiquer } from '@/features/entreprises/LienRevendiquer';
 import { RetraitFiche } from '@/features/entreprises/RetraitFiche';
 import { JsonLd } from '@/features/vitrine/JsonLd';
 import { entrepriseLocale, filAriane } from '@/features/vitrine/seo';
@@ -183,12 +184,7 @@ export default async function PageEntreprise({ params }: { params: Params }) {
                 Reprenez cette fiche gratuitement : ajoutez vos réalisations, recevez des demandes
                 de clients près de chez vous.
               </p>
-              <Link
-                href={routes.proDepuisFiche(f.metierPrincipal)}
-                className={bouton({ variant: 'secondaire', pleineLargeur: true })}
-              >
-                C’est mon entreprise
-              </Link>
+              <LienRevendiquer siren={f.slug.slice(-14, -5)} metier={f.metierPrincipal} />
               <RetraitFiche slug={f.slug} />
             </div>
           </aside>
