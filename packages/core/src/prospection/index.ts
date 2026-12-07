@@ -64,3 +64,4 @@ export {
   type ProjetDansEmail,
   type ProjetProposable,
 } from './projetPourProspect';
+export { cleNom, rapprocher } from './rapprochement';

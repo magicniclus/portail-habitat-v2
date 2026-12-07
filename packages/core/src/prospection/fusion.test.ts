@@ -60,6 +60,18 @@ describe('fusion des sources par SIRET', () => {
       sources: ['sirene', 'rge'],
     });
     expect(fusionnerSources(sirene(), undefined, { site: 'https://x.fr' })).toEqual(sirene());
+    expect(
+      fusionnerSources(sirene(), undefined, {
+        email: 'contact@diag33.fr',
+        telephone: '+33556000001',
+        source: 'diagnostiqueurs',
+      }),
+    ).toMatchObject({
+      email: 'contact@diag33.fr',
+      telephone: '+33556000001',
+      sources: ['sirene', 'diagnostiqueurs'],
+      contact: 'a_verifier',
+    });
   });
 
   it('Sirene seul : fiche sans contact', () => {

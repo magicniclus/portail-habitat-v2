@@ -15,8 +15,11 @@ import {
   telephoneE164,
 } from './commun';
 
-/** `site` : l'adresse email a été relevée sur le site internet de l'entreprise (SIREN vérifié). */
-export const SOURCES_PROSPECTION = ['rge', 'sirene', 'site'] as const;
+/**
+ * `site` : adresse email relevée sur le site internet de l'entreprise (SIREN vérifié).
+ * `diagnostiqueurs` : adresse de l'annuaire public des diagnostiqueurs immobiliers certifiés.
+ */
+export const SOURCES_PROSPECTION = ['rge', 'sirene', 'site', 'diagnostiqueurs'] as const;
 
 /** État du contact par email. Seul `contactable` autorise un envoi de prospection. */
 export const CONTACTS_PROSPECTION = [

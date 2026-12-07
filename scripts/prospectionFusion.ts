@@ -26,6 +26,8 @@ const SIRENE = '.prospection/entreprises-sirene.jsonl';
 const RGE = ['.prospection/entreprises-rge.jsonl', '.prospection/entreprises-rge-historique.jsonl'];
 /** Adresses relevées sur les sites des entreprises (`pnpm prospection:emails-sites`). */
 const SITES = '.prospection/emails-sites.jsonl';
+/** Diagnostiqueurs certifiés rapprochés (`pnpm prospection:diagnostiqueurs`), par SIRET. */
+const DIAGNOSTIQUEURS = '.prospection/emails-diagnostiqueurs.jsonl';
 const SORTIE = '.prospection/entreprises.jsonl';
 const BILAN = '.prospection/bilan.json';
 
@@ -47,11 +49,20 @@ async function main(): Promise<void> {
       if (s.issue === 'trouve' && s.site) sites.set(s.siret.slice(0, 9), s as EmailDuSite);
     }
   }
+  const diagnostiqueurs = new Map<string, EmailDuSite>();
+  if (existsSync(DIAGNOSTIQUEURS)) {
+    for (const l of readFileSync(DIAGNOSTIQUEURS, 'utf8').split('\n')) {
+      if (!l) continue;
+      const d = JSON.parse(l) as EmailDuSite & { siret: string };
+      diagnostiqueurs.set(d.siret, { ...d, source: 'diagnostiqueurs' });
+    }
+  }
   const bilan = {
     date: new Date().toISOString().slice(0, 10),
     entreprises: 0,
     avecEmail: 0,
     emailsDuSite: 0,
+    emailsDiagnostiqueurs: 0,
     emailAVerifier: 0,
     avecTelephone: 0,
     avecPortable: 0,
@@ -68,13 +79,14 @@ async function main(): Promise<void> {
     if (!l) continue;
     const s = JSON.parse(l) as EntrepriseSirene;
     const r = rge.get(s.siret);
-    const e = fusionnerSources(s, r, sites.get(s.siren));
+    const e = fusionnerSources(s, r, diagnostiqueurs.get(s.siret) ?? sites.get(s.siren));
     if (!e) continue;
     if (!flux.write(`${JSON.stringify(e)}\n`)) await new Promise((ok) => flux.once('drain', ok));
     bilan.entreprises += 1;
     if (r) bilan.rgeRetrouvees += 1;
     if (e.email) bilan.avecEmail += 1;
     if (e.sources.includes('site')) bilan.emailsDuSite += 1;
+    if (e.sources.includes('diagnostiqueurs')) bilan.emailsDiagnostiqueurs += 1;
     if (e.contact === 'a_verifier') bilan.emailAVerifier += 1;
     if (e.telephone) bilan.avecTelephone += 1;
     if (/^\+33[67]/.test(e.telephone ?? '')) bilan.avecPortable += 1;

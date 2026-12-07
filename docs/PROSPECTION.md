@@ -24,6 +24,7 @@
 | Répertoire Sirene (Insee, fichier complet) | existence, nom, adresse, activité ; 1 144 514 établissements actifs et diffusibles du bâtiment et des métiers voisins (architectes, bureaux d'études, diagnostic) | `prospection:sirene` |
 | Liste des entreprises RGE (ADEME) | email, téléphone, site, qualifications ; 58 248 entreprises | `prospection:rge` |
 | Historique RGE (ADEME) | coordonnées des anciennes entreprises RGE (jamais présentées comme RGE) | `prospection:rge-historique`, puis `prospection:rge --historique` |
+| Annuaire public des diagnostiqueurs immobiliers certifiés (ministère chargé du logement) | email et téléphone de 12 931 diagnostiqueurs, sans SIRET : rapprochés par nom et code postal (puis département si le nom y est unique), 3 167 retrouvés ; les autres portent un nom trop différent de celui du répertoire. Conditions de réutilisation de l'annuaire à vérifier (D96) | `prospection:diagnostiqueurs` |
 | API Recherche d'entreprises | fermeture et **opposition à la prospection** | `prospection:oppositions` |
 | Site internet de l'entreprise (outil maison) | email des sociétés qui n'en ont dans aucune liste : le site est deviné d'après le nom, et rien n'est retenu si le SIREN ne figure pas dans ses pages. robots.txt respecté, 4 pages au plus par site, aucun moteur de recherche interrogé. Essai en Gironde : 5 % d'adresses trouvées (estimation France entière : 15 000 à 25 000). Entrepreneurs individuels laissés de côté tant que D96 n'est pas tranchée (`--avec-ei`) | `prospection:emails-sites` |
 
@@ -31,7 +32,7 @@
 
 `prospection:export` écrit des tableaux lisibles avec Excel dans `.prospection/export/` (`contactables.csv` et un fichier par département). Fichiers locaux, jamais dans le dépôt.
 
-État au 07/12/2026 : 1 144 514 établissements, 80 638 avec un email (liste RGE en cours, historique RGE, sites), dont 39 207 déjà vérifiés contactables ; le reste attend la fin de la vérification des oppositions.
+État au 07/12/2026 : 1 144 514 établissements, 83 701 avec un email (liste RGE en cours, historique RGE, diagnostiqueurs, sites), dont 39 207 déjà vérifiés contactables ; le reste attend la fin de la vérification des oppositions.
 
 Écartées d'office : entreprises fermées, diffusion partielle, introuvables au répertoire (pas de fiche du tout, et retrait de la fiche si l'état change après la mise en ligne), SIRET invalide.
 Jamais contactées, mais fiche publique possible : opposition à la prospection (28 % des entreprises RGE), email partagé par plusieurs entreprises, désabonnement, adresse en erreur.
@@ -68,5 +69,5 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - Charger la liste complète en base de test et mesurer le coût réel.
 - Oppositions à la prospection pour toutes les entreprises : en cours (`prospection:oppositions --tous`, une dizaine d'heures, reprise possible).
 - Recherche d'emails sur les sites, France entière : en cours (`prospection:emails-sites`, une trentaine d'heures, reprise possible) ; puis `prospection:fusion`.
-- Annuaire officiel des diagnostiqueurs (12 930 emails, sans SIRET : rapprochement à affiner).
+- Architectes : 2 503 emails seulement sur 38 836 (aucune liste publique avec email trouvée ; la recherche sur les sites en apportera une partie).
 - Parcours Playwright de la fiche à revendiquer.

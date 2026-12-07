@@ -16,7 +16,7 @@ export interface EntrepriseListe {
   siteWeb?: string;
   metiers: string[];
   metierPrincipal: string;
-  sources: ('sirene' | 'rge' | 'site')[];
+  sources: ('sirene' | 'rge' | 'site' | 'diagnostiqueurs')[];
   rge?: EntrepriseRge['rge'];
   codeNaf?: string;
   codeNaf25?: string;
@@ -36,21 +36,28 @@ export function fusionnerSources(
   site?: EmailDuSite,
 ): EntrepriseListe | null {
   const e = fusionnerListes(sirene, rge);
-  // Adresse relevée sur le site de l'entreprise : seulement si aucune liste publique n'en donne.
+  // Adresse relevée sur le site de l'entreprise ou dans un annuaire public : seulement si aucune
+  // liste RGE n'en donne.
   if (!e || e.email || !site?.email) return e;
   return {
     ...e,
     email: site.email,
-    ...(e.siteWeb ? {} : { siteWeb: site.site }),
-    sources: [...e.sources, 'site'],
+    ...(e.siteWeb || !site.site ? {} : { siteWeb: site.site }),
+    ...(e.telephone || !site.telephone ? {} : { telephone: site.telephone }),
+    sources: [...e.sources, site.source ?? 'site'],
     contact: 'a_verifier',
   };
 }
 
-/** Résultat de la recherche sur le site de l'entreprise (SIREN retrouvé dans ses pages). */
+/**
+ * Contact trouvé hors des listes RGE : sur le site de l'entreprise (SIREN retrouvé dans ses
+ * pages) ou dans l'annuaire public des diagnostiqueurs certifiés (rapproché par nom et code postal).
+ */
 export interface EmailDuSite {
   email?: string;
-  site: string;
+  site?: string;
+  telephone?: string;
+  source?: 'site' | 'diagnostiqueurs';
 }
 
 function fusionnerListes(

@@ -28,6 +28,7 @@
     "prospection:verifier": "tsx scripts/prospectionVerifier.ts",
     "prospection:oppositions": "tsx scripts/prospectionOppositions.ts",
     "prospection:emails-sites": "tsx scripts/prospectionEmailsSites.ts",
+    "prospection:diagnostiqueurs": "tsx scripts/prospectionDiagnostiqueurs.ts",
     "prospection:export": "tsx scripts/prospectionExport.ts",
     "prospection:charger": "tsx scripts/prospectionCharger.ts",
     "pages-secteur:rattraper": "tsx scripts/pagesSecteur.ts",

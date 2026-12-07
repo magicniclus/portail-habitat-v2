@@ -364,6 +364,9 @@ async function contacter(
         : {}),
       ...((d.get('sources') as string[] | undefined)?.includes('rge') ? { sourceAdeme: true } : {}),
       ...((d.get('sources') as string[] | undefined)?.includes('site') ? { sourceSite: true } : {}),
+      ...((d.get('sources') as string[] | undefined)?.includes('diagnostiqueurs')
+        ? { sourceDiagnostiqueurs: true }
+        : {}),
       ...(projet
         ? {
             projet: {
