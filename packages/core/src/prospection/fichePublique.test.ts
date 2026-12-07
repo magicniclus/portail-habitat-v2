@@ -33,7 +33,7 @@ const doc = {
   codeNaf: '43.22A',
   entrepreneurIndividuel: true,
   contact: 'opposition',
-  publication: { etat: 'publiee', priorite: 1, indexable: true },
+  publication: { etat: 'publiee' as const, priorite: 1, indexable: true },
 };
 
 describe('adresse de la fiche', () => {
