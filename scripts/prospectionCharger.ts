@@ -13,10 +13,12 @@ import { appAdmin, estEmulateur } from '@ph/firebase/admin';
 import { importerEntreprisesProspect } from '@ph/firebase/prospection';
 import type { EntrepriseListe, VerificationRepertoire } from '@ph/core/prospection';
 import { getFirestore } from 'firebase-admin/firestore';
-import { existsSync, readFileSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
 
 const ENTREPRISES = '.prospection/entreprises.jsonl';
 const VERIFICATIONS = '.prospection/verification-rge.jsonl';
+const PAQUET = 3000;
 
 const lignes = <T>(f: string): T[] =>
   existsSync(f)
@@ -41,13 +43,10 @@ async function main(): Promise<void> {
       );
   }
 
-  let entreprises = lignes<EntrepriseListe>(ENTREPRISES);
-  if (entreprises.length === 0)
+  if (!existsSync(ENTREPRISES))
     throw new Error(`Rien à charger : lancez d'abord pnpm prospection:fusion.`);
   const departement = option('--departement');
-  if (departement) entreprises = entreprises.filter((e) => e.departement === departement);
   const limite = Number(option('--limite') ?? Infinity);
-  entreprises = entreprises.slice(0, limite);
 
   const verifications = new Map<string, VerificationRepertoire>();
   for (const { siret, ...v } of lignes<{ siret: string } & VerificationRepertoire>(VERIFICATIONS)) {
@@ -55,15 +54,41 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `${entreprises.length} entreprises → ${projet}${estEmulateur() ? ' (émulateur)' : ''}, ${verifications.size} vérifications connues`,
+    `Chargement → ${projet}${estEmulateur() ? ' (émulateur)' : ''}, ${verifications.size} vérifications connues`,
   );
-  const bilan = await importerEntreprisesProspect(
-    getFirestore(app),
-    entreprises,
-    verifications,
-    Date.now(),
-    (n) => n % 3000 === 0 && console.log(`  ${n}`),
-  );
+  // Le fichier fait plus d'un million de lignes : lu en flux, chargé par paquets.
+  const db = getFirestore(app);
+  const bilan = {
+    lues: 0,
+    creees: 0,
+    misesAJour: 0,
+    inchangees: 0,
+    parContact: {} as Record<string, number>,
+  };
+  const debut = Date.now();
+  const charger = async (paquet: EntrepriseListe[]) => {
+    const b = await importerEntreprisesProspect(db, paquet, verifications, Date.now());
+    bilan.creees += b.creees;
+    bilan.misesAJour += b.misesAJour;
+    bilan.inchangees += b.inchangees;
+    for (const [k, n] of Object.entries(b.parContact))
+      bilan.parContact[k] = (bilan.parContact[k] ?? 0) + n;
+    console.log(`  ${bilan.lues} entreprises, ${Math.round((Date.now() - debut) / 1000)} s`);
+  };
+  let paquet: EntrepriseListe[] = [];
+  for await (const l of createInterface({ input: createReadStream(ENTREPRISES, 'utf8') })) {
+    if (!l) continue;
+    const e = JSON.parse(l) as EntrepriseListe;
+    if (departement && e.departement !== departement) continue;
+    if (bilan.lues >= limite) break;
+    bilan.lues += 1;
+    paquet.push(e);
+    if (paquet.length === PAQUET) {
+      await charger(paquet);
+      paquet = [];
+    }
+  }
+  if (paquet.length > 0) await charger(paquet);
   console.log(JSON.stringify(bilan, null, 2));
 }
 
