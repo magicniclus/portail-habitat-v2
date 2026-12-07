@@ -82,3 +82,31 @@ export function verifierAuRepertoire(brut: unknown, siret: string): Verification
     ...(entreprise.date_creation ? { dateCreation: entreprise.date_creation } : {}),
   };
 }
+
+const uniteLegale = reponse.shape.results.element;
+
+/**
+ * Lit un résultat d'une recherche en liste (25 entreprises par page) : même verdict, à la maille
+ * de l'entreprise (le drapeau d'opposition est porté par l'unité légale). `null` si illisible.
+ */
+export function verifierUniteLegale(
+  brut: unknown,
+): ({ siren: string } & VerificationRepertoire) | null {
+  const lu = uniteLegale.safeParse(brut);
+  if (!lu.success) return null;
+  const siret = `${lu.data.siren}00000`;
+  const v = verifierAuRepertoire(
+    {
+      results: [
+        {
+          ...lu.data,
+          matching_etablissements: [
+            { siret, etat_administratif: 'A', statut_diffusion_etablissement: 'O' },
+          ],
+        },
+      ],
+    },
+    siret,
+  );
+  return { siren: lu.data.siren, ...v };
+}

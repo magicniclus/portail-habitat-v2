@@ -47,7 +47,7 @@ async function telecharger(): Promise<void> {
   mkdirSync(DOSSIER, { recursive: true });
   const flux = createWriteStream(BRUT);
   let total = 0;
-  for (let url: string | undefined = API; url; ) {
+  for (let url: string | undefined = API; url;) {
     const { results, next } = await page(url);
     for (const ligne of results) flux.write(`${JSON.stringify(ligne)}\n`);
     total += results.length;

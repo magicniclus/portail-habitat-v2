@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { verifierAuRepertoire } from './repertoire';
+import { verifierAuRepertoire, verifierUniteLegale } from './repertoire';
 
 const SIRET = '48774909500021';
 
-function resultat(surcharge: Record<string, unknown> = {}, etablissement: Record<string, unknown> = {}) {
+function resultat(
+  surcharge: Record<string, unknown> = {},
+  etablissement: Record<string, unknown> = {},
+) {
   return {
     siren: '487749095',
     nom_complet: 'ENZO ROSSO',
@@ -15,7 +18,12 @@ function resultat(surcharge: Record<string, unknown> = {}, etablissement: Record
     opposition_diffusion_commerciale: false,
     complements: { est_entrepreneur_individuel: false },
     matching_etablissements: [
-      { siret: SIRET, etat_administratif: 'A', statut_diffusion_etablissement: 'O', ...etablissement },
+      {
+        siret: SIRET,
+        etat_administratif: 'A',
+        statut_diffusion_etablissement: 'O',
+        ...etablissement,
+      },
     ],
     ...surcharge,
   };
@@ -64,7 +72,9 @@ describe('vérification d’une entreprise au répertoire public (fermeture, opp
   it('la fermeture prime sur l’opposition, l’opposition sur la diffusion partielle', () => {
     expect(
       verifierAuRepertoire(
-        { results: [resultat({ etat_administratif: 'C', opposition_diffusion_commerciale: true })] },
+        {
+          results: [resultat({ etat_administratif: 'C', opposition_diffusion_commerciale: true })],
+        },
         SIRET,
       ).verdict,
     ).toBe('fermee');
@@ -87,9 +97,9 @@ describe('vérification d’une entreprise au répertoire public (fermeture, opp
 
   it('SIRET absent de la réponse, autre entreprise ou réponse illisible : introuvable', () => {
     expect(verifierAuRepertoire({ results: [] }, SIRET).verdict).toBe('introuvable');
-    expect(verifierAuRepertoire({ results: [resultat({ siren: '552100554' })] }, SIRET).verdict).toBe(
-      'introuvable',
-    );
+    expect(
+      verifierAuRepertoire({ results: [resultat({ siren: '552100554' })] }, SIRET).verdict,
+    ).toBe('introuvable');
     expect(verifierAuRepertoire('erreur', SIRET).verdict).toBe('introuvable');
     expect(
       verifierAuRepertoire({ results: [resultat({ matching_etablissements: [] })] }, SIRET).verdict,
@@ -102,5 +112,21 @@ describe('vérification d’une entreprise au répertoire public (fermeture, opp
       SIRET,
     );
     expect(r.entrepreneurIndividuel).toBe(true);
+  });
+});
+
+describe('lecture d’un résultat de recherche en liste', () => {
+  it('même verdict à la maille de l’entreprise, sans liste d’établissements', () => {
+    const { matching_etablissements: _, ...sansEtablissements } = resultat({
+      opposition_diffusion_commerciale: true,
+    });
+    expect(verifierUniteLegale(sansEtablissements)).toMatchObject({
+      siren: '487749095',
+      verdict: 'opposition',
+      codeNaf: '43.22B',
+    });
+    expect(verifierUniteLegale(resultat())?.verdict).toBe('contactable');
+    expect(verifierUniteLegale(resultat({ etat_administratif: 'C' }))?.verdict).toBe('fermee');
+    expect(verifierUniteLegale({ nom: 'sans siren' })).toBeNull();
   });
 });

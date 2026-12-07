@@ -54,7 +54,9 @@ describe('rattachement des domaines RGE aux métiers du catalogue', () => {
 
   it('tolère les écarts d’écriture de l’ADEME (apostrophes, espaces doubles, point final)', () => {
     expect(
-      metiersDuDomaineRge("Isolation par l'intérieur des murs ou rampants de toitures  ou plafonds"),
+      metiersDuDomaineRge(
+        "Isolation par l'intérieur des murs ou rampants de toitures  ou plafonds",
+      ),
     ).toContain('isolation');
     expect(metiersDuDomaineRge('Radiateurs électriques, dont régulation.')).toEqual([
       'electricien',
@@ -63,7 +65,9 @@ describe('rattachement des domaines RGE aux métiers du catalogue', () => {
 
   it('une valeur composée « A; B » donne les métiers des deux', () => {
     expect(
-      metiersDuDomaineRge('Audit énergétique Maison individuelle; Audit énergétique Logement collectif'),
+      metiersDuDomaineRge(
+        'Audit énergétique Maison individuelle; Audit énergétique Logement collectif',
+      ),
     ).toEqual(['thermicien']);
   });
 
@@ -124,7 +128,14 @@ describe('une entreprise par SIRET à partir des lignes RGE', () => {
 
   it('email, site ou téléphone inexploitables : champ absent, entreprise gardée', () => {
     const e = entreprisesDepuisRge(
-      [ligne({ email: 'pas un email', site_internet: 'néant', telephone: '00', latitude: undefined })],
+      [
+        ligne({
+          email: 'pas un email',
+          site_internet: 'néant',
+          telephone: '00',
+          latitude: undefined,
+        }),
+      ],
       AUJOURDHUI,
     ).entreprises[0]!;
     expect(e.email).toBeUndefined();

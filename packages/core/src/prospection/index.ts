@@ -9,6 +9,7 @@ export {
 } from './rge';
 export {
   verifierAuRepertoire,
+  verifierUniteLegale,
   type VerdictRepertoire,
   type VerificationRepertoire,
 } from './repertoire';
@@ -20,3 +21,4 @@ export {
   type ConfigProspection,
   type DecisionEnvoiProspection,
 } from './interrupteur';
+export { contactApresVerification, type EtatContact } from './contact';

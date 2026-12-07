@@ -26,7 +26,10 @@ describe('interrupteur de la prospection', () => {
   });
 
   it('configuration absente ou illisible : refus (jamais d’envoi par défaut)', () => {
-    expect(deciderEnvoiProspection(undefined, calme, T)).toEqual({ autorise: false, raison: 'arret' });
+    expect(deciderEnvoiProspection(undefined, calme, T)).toEqual({
+      autorise: false,
+      raison: 'arret',
+    });
     expect(
       deciderEnvoiProspection({ ...allumee, actif: 'oui' as unknown as boolean }, calme, T),
     ).toEqual({ autorise: false, raison: 'arret' });
