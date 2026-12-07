@@ -85,6 +85,8 @@ export const entrepriseProspect = z.object({
       etape: z.number().int().min(0).max(9),
       dernierLe: horodatage,
       premierLe: horodatage,
+      /** Numéros des projets à chiffrer déjà montrés dans les emails (jamais deux fois le même). */
+      projets: z.array(z.number().int()).max(9).optional(),
     })
     .optional(),
   /** Mise en ligne progressive de la fiche publique (jamais avant sa vague). */

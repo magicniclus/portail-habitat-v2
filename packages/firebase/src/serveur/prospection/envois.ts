@@ -3,12 +3,16 @@ import {
   creneauEnvoi,
   deciderEnvoiProspection,
   etapeProspection,
+  projetPourProspect,
   plafondDuJour,
   slugEntreprise,
   tailleLot,
   type CompteursProspection,
   type DecisionEnvoiProspection,
+  type ProjetProposable,
 } from '@ph/core/prospection';
+import { FLAGS } from '@ph/core/flags';
+import { vuePubliqueProjet } from '@ph/core/projets';
 import {
   FieldValue,
   Timestamp,
@@ -18,6 +22,7 @@ import {
 } from 'firebase-admin/firestore';
 import { chemins, collections } from '../../chemins';
 import type { Notifier } from '../comptes/services';
+import { lireProjetsPublies } from '../projets/lecture';
 import { lireConfigProspection } from './admin';
 import { rangPremierContact, repartition } from './rang';
 
@@ -217,6 +222,20 @@ interface ServicesPlanification {
 }
 
 /**
+ * Vrais projets à chiffrer encore ouverts (canal « projets », D95), du plus récent au plus ancien.
+ * Vide tant que le canal est fermé (flag `projetsGratuits`) : leurs pages ne sont alors pas en ligne.
+ * Une lecture de 300 documents au plus par passage, quel que soit le nombre d'emails.
+ */
+async function projetsOuverts(s: ServicesPlanification, maintenant: number) {
+  const valeurs = (await s.db.doc(chemins.configFlags()).get()).get('valeurs') as
+    Record<string, boolean> | undefined;
+  if (!(valeurs?.projetsGratuits ?? FLAGS.projetsGratuits.defaut)) return [];
+  return (await lireProjetsPublies(s.db))
+    .map((p) => vuePubliqueProjet(p, { nomMetier: s.nomMetier, maintenant }))
+    .filter((p) => p.ouvert);
+}
+
+/**
  * Passage horaire : met en file les emails de prospection dus, relances d'abord, puis premiers
  * contacts, dans la limite du plafond du jour réparti sur les heures de bureau. Ne fait rien tant
  * que l'interrupteur est sur arrêt. Chaque envoi repasse par `reserverEnvoiProspection` au départ.
@@ -247,11 +266,12 @@ export async function planifierProspection(s: ServicesPlanification): Promise<Bi
     base.where('aContacterLe', '<', debut),
   ];
   const premiers: { departement?: unknown; metierPrincipal?: unknown }[] = [];
+  const projets = await projetsOuverts(s, maintenant);
   for (const requete of requetes) {
     if (reste <= 0 || bilan.raison) break;
     const lot = await requete.orderBy('aContacterLe').limit(reste).get();
     for (const d of lot.docs) {
-      const issue = await contacter(s, d, maintenant);
+      const issue = await contacter(s, d, maintenant, projets);
       if (issue === 'interrompu') {
         // Arrêt posé pendant le passage : on s'arrête là, la file reste intacte.
         bilan.raison = 'arret';
@@ -295,6 +315,7 @@ async function contacter(
   s: ServicesPlanification,
   d: QueryDocumentSnapshot,
   maintenant: number,
+  projets: readonly ProjetProposable[],
 ): Promise<'planifie' | 'arrete' | 'interrompu'> {
   const date = Timestamp.fromMillis(maintenant);
   const etape = (d.get('sequence.etape') as number | undefined) ?? 0;
@@ -318,6 +339,16 @@ async function contacter(
     return arreter();
 
   const metier = d.get('metierPrincipal') as string;
+  // Un vrai projet ouvert du même département et du même métier, pas encore montré : sinon rien.
+  const dejaMontres = (d.get('sequence.projets') as number[] | undefined) ?? [];
+  const projet = projetPourProspect(
+    projets,
+    {
+      departement: d.get('departement') as string,
+      metiers: (d.get('metiers') as string[] | undefined) ?? [metier],
+    },
+    dejaMontres,
+  );
   const res = (await s.notifier({
     modele: suite.modele,
     destinataire: { email },
@@ -333,6 +364,17 @@ async function contacter(
         : {}),
       ...((d.get('sources') as string[] | undefined)?.includes('rge') ? { sourceAdeme: true } : {}),
       ...((d.get('sources') as string[] | undefined)?.includes('site') ? { sourceSite: true } : {}),
+      ...(projet
+        ? {
+            projet: {
+              titre: projet.titre,
+              lieu: projet.lieu,
+              budget: projet.budget,
+              delai: projet.delai,
+            },
+            lienProjet: projet.lien,
+          }
+        : {}),
     },
   })) as { email?: string; ignores?: Record<string, string> } | undefined;
   if (res?.ignores?.email === 'prospection_arretee') return 'interrompu';
@@ -345,6 +387,9 @@ async function contacter(
       etape: etape + 1,
       dernierLe: date,
       premierLe: (d.get('sequence.premierLe') as Timestamp | undefined) ?? date,
+      ...(projet || dejaMontres.length > 0
+        ? { projets: [...dejaMontres, ...(projet ? [projet.numero] : [])] }
+        : {}),
     },
     aContacterLe:
       suite.suivantLe !== undefined ? Timestamp.fromMillis(suite.suivantLe) : FieldValue.delete(),

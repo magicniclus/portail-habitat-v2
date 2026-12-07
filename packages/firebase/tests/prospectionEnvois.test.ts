@@ -1,5 +1,5 @@
 import type { EntrepriseListe } from '@ph/core/prospection';
-import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { getFirestore, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { appAdmin, PROJET_EMULATEUR } from '../src/admin';
 import { chemins, collections } from '../src/chemins';
@@ -157,6 +157,68 @@ describe('envois de prospection', () => {
     // Rejoué dans l'heure : personne n'est contacté deux fois.
     expect((await planifierProspection(services(T + 60_000))).planifies).toBe(0);
     expect(await envois()).toHaveLength(3);
+  });
+
+  it('vrai projet ouvert dans le département et le métier : il est dans l’email, jamais deux fois', async () => {
+    const projet = (numero: number, s: Record<string, unknown> = {}) =>
+      db
+        .collection(collections.projets)
+        .doc(`p${numero}`)
+        .set({
+          numero,
+          statut: 'ouvert',
+          origine: 'equipe',
+          titre: 'Rénovation d’une salle de bain',
+          description:
+            'Dépose de la baignoire, pose d’une douche à l’italienne et d’un meuble vasque.',
+          metier: 'plombier',
+          ville: 'Bordeaux',
+          codePostal: '33000',
+          geo: { latitude: 44.84, longitude: -0.58 },
+          budgetMinCentimes: 800_000,
+          budgetMaxCentimes: 1_200_000,
+          delai: 'sous_1_mois',
+          publieLe: Timestamp.fromMillis(T - J),
+          clotureAutoLe: Timestamp.fromMillis(T + 30 * J),
+          createdAt: Timestamp.fromMillis(T - J),
+          ...s,
+        });
+    await projet(1750);
+    await projet(1751, { codePostal: '75011', ville: 'Paris' });
+    await projet(1752, { metier: 'couvreur' });
+    await lancerProspectionAdmin(
+      { db, horloge: () => T - 1000 },
+      { acteurUid: 'proprio', motif: 'Lancement' },
+    );
+    // Canal « projets » fermé : aucune page de projet en ligne, donc aucun projet dans l'email.
+    await db.doc(chemins.configProspection()).set({ plafondJour: 7 }, { merge: true });
+    await planifierProspection(services(T));
+    expect((await envois())[0]!.donnees.projet).toBeUndefined();
+
+    await db.doc(chemins.configFlags()).set({ valeurs: { projetsGratuits: true } });
+    await db.doc(chemins.configProspection()).set({ plafondJour: 200 }, { merge: true });
+    await planifierProspection(services(T + 3_600_000));
+    const avec = (await envois()).filter((x) => x.donnees.projet);
+    expect(avec.length).toBeGreaterThan(0);
+    expect(avec[0]!.donnees).toMatchObject({
+      projet: { titre: 'Rénovation d’une salle de bain', lieu: 'Bordeaux (33)' },
+      lienProjet: '/pro/projets/1750',
+    });
+    // Aucune donnée du client, aucun autre champ du projet.
+    expect(Object.keys(avec[0]!.donnees.projet).sort()).toEqual([
+      'budget',
+      'delai',
+      'lieu',
+      'titre',
+    ]);
+    const siret = (avec[0]!.refObjet as string).split('/')[1]!;
+    expect((await fiche(siret)).sequence.projets).toEqual([1750]);
+    // Relance : le même projet n'est pas remontré, et aucun autre ne correspond.
+    await planifierProspection(services(T + 6 * J + 3_600_000));
+    const relance = (await envois()).find(
+      (x) => x.modele === 'prospection-relance-1' && x.refObjet.endsWith(siret),
+    )!;
+    expect(relance.donnees.projet).toBeUndefined();
   });
 
   it('séquence : relance à J+5, dernière à J+12, puis plus rien', async () => {

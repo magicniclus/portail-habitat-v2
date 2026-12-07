@@ -200,6 +200,7 @@ Outils ajoutés : API YouTube Data v3 (clé gratuite), faster-whisper (dans l'im
 | D97 | Fournisseur d'envoi des emails de prospection | Le code sait envoyer par Resend avec une clé et un domaine à part ; **les conditions de Resend interdisent l'email à froid** : choisir un fournisseur qui l'accepte (il faudra brancher ses retours d'erreurs) ou obtenir l'accord écrit de Resend | ⏳ |
 | D98 | SMS « une demande près de chez vous » aux entreprises non inscrites | Non construit. Coût par SMS et cadre légal à valider avant de le faire | ⏳ |
 | D99 | Ordre d'ouverture (mise en ligne des fiches, puis envois) | Par départements, en commençant par ceux où il y a des projets ; réglable dans l'admin | ⏳ |
+| D101 | Emails de prospection ouverts sur un vrai projet à chiffrer | L'email montre un projet réel et ouvert du département et du métier de l'entreprise, et dit « Envoyer votre devis est gratuit : 5 % seulement si le client signe ». Cela étend aux emails de prospection l'exception de D95 (PAIEMENTS §1 la limitait à la landing `/pro/projets`). Construit ainsi pour ne jamais écrire « gratuit » sans la commission ; **à confirmer par le propriétaire** | ⏳ |
 | D100 | Fiche publique des entreprises non inscrites | Fiche sans coordonnées (nom, métiers, commune, qualifications RGE), source affichée, suppression en un clic par l'entreprise ; mise en ligne par vagues, fermée par défaut (demande du propriétaire, 07/12/2026) | ✅ |
 
 ---

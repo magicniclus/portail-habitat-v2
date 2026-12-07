@@ -1492,25 +1492,32 @@ Portail Travaux · Raison sociale · Adresse postale"
 `;
 
 exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > prospection-fiche : version texte 1`] = `
-"La fiche de Bertrand Rénovation sur Portail Travaux
-Elle est gratuite. Vous pouvez la reprendre ou la faire supprimer.
+"Projet à chiffrer à Bordeaux (33)
+Rénovation d’une salle de bain. Envoyer votre devis est gratuit.
 
 PORTAIL TRAVAUX PRO
 
 
-BERTRAND RÉNOVATION A UNE FICHE SUR PORTAIL TRAVAUX
+UN CLIENT CHERCHE UN PROFESSIONNEL À BORDEAUX (33)
 
-Bonjour, Portail Travaux met en relation des particuliers qui ont un projet de travaux avec des artisans de leur secteur. Nous avons créé une fiche pour votre entreprise à partir des répertoires publics.
+Bonjour, Portail Travaux met en relation des particuliers qui ont un projet de travaux avec des entreprises de leur secteur. Ce projet est ouvert aux devis, et il correspond à l’activité de Bertrand Rénovation (plombier).
 
-Entreprise : Bertrand Rénovation
+Projet : Rénovation d’une salle de bain
 
-Activité : plombier
+Lieu : Bordeaux (33)
 
-Commune : Bordeaux
+Budget du client : De 8 000 € à 12 000 €
 
-Qualification : RGE
+Délai souhaité : Sous 1 mois
 
-Elle n’affiche ni téléphone ni adresse. En la reprenant, vous choisissez ce qui s’affiche, vous ajoutez vos réalisations et vous recevez les demandes de particuliers de votre secteur. C’est gratuit.
+Envoyer votre devis au client est gratuit : 5 % seulement si le client signe. Inscription gratuite, sans engagement.
+
+Voir le projet et envoyer mon devis https://portailtravaux.fr/pro/projets/1750
+
+
+LA FICHE DE BERTRAND RÉNOVATION
+
+Votre entreprise a aussi une fiche sur Portail Travaux, créée à partir des répertoires publics, sans téléphone ni adresse. Vous pouvez la reprendre gratuitement ou la faire supprimer.
 
 Voir ma fiche https://portailtravaux.fr/entreprises/bertrand-renovation-bordeaux-55210055400013
 
@@ -1526,19 +1533,34 @@ Portail Travaux · Raison sociale · Adresse postale"
 `;
 
 exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > prospection-relance-1 : version texte 1`] = `
-"Bertrand Rénovation : votre fiche attend votre accord
-Trois minutes pour la reprendre, un clic pour la supprimer.
+"Ouvert aux devis : projet à Bordeaux (33)
+Rénovation d’une salle de bain. Ouvert aux devis.
 
 PORTAIL TRAVAUX PRO
 
 
-VOTRE FICHE EST TOUJOURS SANS PROPRIÉTAIRE
+UN PROJET OUVERT AUX DEVIS PRÈS DE CHEZ VOUS
 
-Bonjour, la fiche de Bertrand Rénovation (plombier à Bordeaux) est en ligne sur Portail Travaux, mais personne de votre entreprise ne l’a encore reprise.
+Bonjour, un projet est ouvert aux devis dans votre secteur en ce moment. Il correspond à l’activité de Bertrand Rénovation (plombier).
 
-La reprendre prend trois minutes : votre numéro SIREN, votre zone d’intervention, vos métiers. Vous recevez ensuite les demandes de particuliers près de chez vous, sans abonnement.
+Projet : Rénovation d’une salle de bain
 
-Reprendre ma fiche gratuitement https://portailtravaux.fr/entreprises/bertrand-renovation-bordeaux-55210055400013
+Lieu : Bordeaux (33)
+
+Budget du client : De 8 000 € à 12 000 €
+
+Délai souhaité : Sous 1 mois
+
+Envoyer votre devis au client est gratuit : 5 % seulement si le client signe. Inscription gratuite, sans engagement.
+
+Voir le projet et envoyer mon devis https://portailtravaux.fr/pro/projets/1750
+
+
+LA FICHE DE BERTRAND RÉNOVATION
+
+Votre entreprise a aussi une fiche sur Portail Travaux, créée à partir des répertoires publics, sans téléphone ni adresse. Vous pouvez la reprendre gratuitement ou la faire supprimer.
+
+Voir ma fiche https://portailtravaux.fr/entreprises/bertrand-renovation-bordeaux-55210055400013
 
 Pourquoi ce message : Bertrand Rénovation figure dans les listes publiques des entreprises RGE (ADEME) et le répertoire public des entreprises (Insee). Portail Travaux y a trouvé cette adresse professionnelle. Pour ne plus rien recevoir, utilisez le lien de désabonnement ci-dessous ; pour faire supprimer la fiche, le lien « Faire supprimer cette fiche » se trouve sur la page.
 
@@ -1562,7 +1584,21 @@ DERNIER MESSAGE DE NOTRE PART
 
 Bonjour, c’est notre dernier message au sujet de la fiche de Bertrand Rénovation. Nous ne vous écrirons plus ensuite.
 
-Elle reste en ligne, sans coordonnées. Vous pouvez la reprendre quand vous voulez, ou la faire supprimer depuis la page.
+Un projet est ouvert aux devis dans votre secteur en ce moment :
+
+Projet : Rénovation d’une salle de bain
+
+Lieu : Bordeaux (33)
+
+Budget du client : De 8 000 € à 12 000 €
+
+Délai souhaité : Sous 1 mois
+
+Envoyer votre devis au client est gratuit : 5 % seulement si le client signe. Inscription gratuite, sans engagement.
+
+Voir le projet et envoyer mon devis https://portailtravaux.fr/pro/projets/1750
+
+Votre fiche reste en ligne, sans coordonnées. Vous pouvez la reprendre quand vous voulez, ou la faire supprimer depuis la page.
 
 Voir ma fiche https://portailtravaux.fr/entreprises/bertrand-renovation-bordeaux-55210055400013
 

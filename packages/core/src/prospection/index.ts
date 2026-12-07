@@ -59,3 +59,8 @@ export {
   robotsAutorise,
   sirenDansPage,
 } from './emailsSites';
+export {
+  projetPourProspect,
+  type ProjetDansEmail,
+  type ProjetProposable,
+} from './projetPourProspect';

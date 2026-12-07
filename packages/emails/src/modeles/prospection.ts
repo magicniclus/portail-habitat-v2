@@ -1,10 +1,15 @@
-import { bouton, note, para, recap, titre, type Bloc } from '../blocs';
+import { bouton, note, para, recap, sousTitre, titre, type Bloc } from '../blocs';
 import { modele } from '../modele';
 
 /**
  * Prospection des entreprises des listes publiques : un email, puis deux relances. Textes courts,
  * sans chiffre non sourcé ni promesse : d'où vient l'adresse, ce qu'est la fiche, comment la
  * reprendre ou la faire supprimer. Rien ne part tant que l'interrupteur de l'admin est sur arrêt.
+ *
+ * Quand un vrai projet à chiffrer est ouvert dans le département de l'entreprise et pour son
+ * métier, il passe en premier : c'est la raison la plus concrète de s'inscrire. Sans projet réel,
+ * l'email n'en évoque aucun. « Gratuit » n'est jamais écrit sans « 5 % seulement si le client
+ * signe » (D95), et le mot « abonnement » n'apparaît pas (PAIEMENTS §1).
  */
 interface Fiche {
   nom: string;
@@ -18,6 +23,10 @@ interface Fiche {
   sourceAdeme?: boolean;
   /** L'adresse a été relevée sur le site internet de l'entreprise. */
   sourceSite?: boolean;
+  /** Vrai projet à chiffrer, ouvert, du département et du métier de l'entreprise (jamais inventé). */
+  projet?: { titre: string; lieu: string; budget: string; delai: string };
+  /** Page publique du projet (aucune donnée du client). */
+  lienProjet?: string;
 }
 
 const EX: Fiche = {
@@ -27,6 +36,13 @@ const EX: Fiche = {
   lien: 'https://portailtravaux.fr/entreprises/bertrand-renovation-bordeaux-55210055400013',
   rge: true,
   sourceAdeme: true,
+  projet: {
+    titre: 'Rénovation d’une salle de bain',
+    lieu: 'Bordeaux (33)',
+    budget: 'De 8 000 € à 12 000 €',
+    delai: 'Sous 1 mois',
+  },
+  lienProjet: 'https://portailtravaux.fr/pro/projets/1750',
 };
 
 const origine = (d: Fiche): Bloc =>
@@ -34,43 +50,106 @@ const origine = (d: Fiche): Bloc =>
     `Pourquoi ce message : ${d.nom} figure dans ${d.sourceAdeme ? 'les listes publiques des entreprises RGE (ADEME) et ' : ''}le répertoire public des entreprises (Insee). ${d.sourceSite ? 'Portail Travaux a relevé cette adresse professionnelle sur le site internet de l’entreprise.' : 'Portail Travaux y a trouvé cette adresse professionnelle.'} Pour ne plus rien recevoir, utilisez le lien de désabonnement ci-dessous ; pour faire supprimer la fiche, le lien « Faire supprimer cette fiche » se trouve sur la page.`,
   );
 
+const GRATUIT_PROJET =
+  'Envoyer votre devis au client est gratuit : 5 % seulement si le client signe. Inscription gratuite, sans engagement.';
+
+const carteProjet = (p: NonNullable<Fiche['projet']>): Bloc =>
+  recap([
+    ['Projet', p.titre, true],
+    ['Lieu', p.lieu],
+    ['Budget du client', p.budget],
+    ['Délai souhaité', p.delai],
+  ]);
+
+/** Rappel de la fiche sous un projet : elle existe, elle est gratuite, on peut la supprimer. */
+const rappelFiche = (d: Fiche): Bloc[] => [
+  sousTitre(`La fiche de ${d.nom}`),
+  para(
+    'Votre entreprise a aussi une fiche sur Portail Travaux, créée à partir des répertoires publics, sans téléphone ni adresse. Vous pouvez la reprendre gratuitement ou la faire supprimer.',
+  ),
+  bouton('Voir ma fiche', d.lien),
+];
+
+const avecProjet = (d: Fiche): d is Fiche & Required<Pick<Fiche, 'projet' | 'lienProjet'>> =>
+  Boolean(d.projet && d.lienProjet);
+
 export const modelesProspection = {
   'prospection-fiche': modele<Fiche>({
-    sujet: (d) => `La fiche de ${d.nom} sur Portail Travaux`.slice(0, 59),
-    preheader: () => 'Elle est gratuite. Vous pouvez la reprendre ou la faire supprimer.',
-    blocs: (d) => [
-      titre(`${d.nom} a une fiche sur Portail Travaux`),
-      para(
-        `Bonjour, Portail Travaux met en relation des particuliers qui ont un projet de travaux avec des artisans de leur secteur. Nous avons créé une fiche pour votre entreprise à partir des répertoires publics.`,
-      ),
-      recap([
-        ['Entreprise', d.nom],
-        ['Activité', d.metier],
-        ['Commune', d.ville],
-        ...(d.rge ? [['Qualification', 'RGE'] as [string, string]] : []),
-      ]),
-      para(
-        'Elle n’affiche ni téléphone ni adresse. En la reprenant, vous choisissez ce qui s’affiche, vous ajoutez vos réalisations et vous recevez les demandes de particuliers de votre secteur. C’est gratuit.',
-      ),
-      bouton('Voir ma fiche', d.lien),
-      origine(d),
-    ],
+    sujet: (d) =>
+      (d.projet
+        ? `Projet à chiffrer à ${d.projet.lieu}`
+        : `La fiche de ${d.nom} sur Portail Travaux`
+      ).slice(0, 59),
+    preheader: (d) =>
+      d.projet
+        ? `${d.projet.titre}. Envoyer votre devis est gratuit.`
+        : 'Elle est gratuite. Vous pouvez la reprendre ou la faire supprimer.',
+    blocs: (d) =>
+      avecProjet(d)
+        ? [
+            titre(`Un client cherche un professionnel à ${d.projet.lieu}`),
+            para(
+              `Bonjour, Portail Travaux met en relation des particuliers qui ont un projet de travaux avec des entreprises de leur secteur. Ce projet est ouvert aux devis, et il correspond à l’activité de ${d.nom} (${d.metier}).`,
+            ),
+            carteProjet(d.projet),
+            para(GRATUIT_PROJET),
+            bouton('Voir le projet et envoyer mon devis', d.lienProjet),
+            ...rappelFiche(d),
+            origine(d),
+          ]
+        : [
+            titre(`${d.nom} a une fiche sur Portail Travaux`),
+            para(
+              `Bonjour, Portail Travaux met en relation des particuliers qui ont un projet de travaux avec des artisans de leur secteur. Nous avons créé une fiche pour votre entreprise à partir des répertoires publics.`,
+            ),
+            recap([
+              ['Entreprise', d.nom],
+              ['Activité', d.metier],
+              ['Commune', d.ville],
+              ...(d.rge ? [['Qualification', 'RGE'] as [string, string]] : []),
+            ]),
+            para(
+              'Elle n’affiche ni téléphone ni adresse. En la reprenant, vous choisissez ce qui s’affiche, vous ajoutez vos réalisations et vous recevez les demandes de devis que les particuliers envoient depuis votre fiche. Inscription gratuite, sans engagement.',
+            ),
+            bouton('Voir ma fiche', d.lien),
+            origine(d),
+          ],
     exemple: EX,
   }),
   'prospection-relance-1': modele<Fiche>({
-    sujet: (d) => `${d.nom} : votre fiche attend votre accord`.slice(0, 59),
-    preheader: () => 'Trois minutes pour la reprendre, un clic pour la supprimer.',
-    blocs: (d) => [
-      titre('Votre fiche est toujours sans propriétaire'),
-      para(
-        `Bonjour, la fiche de ${d.nom} (${d.metier} à ${d.ville}) est en ligne sur Portail Travaux, mais personne de votre entreprise ne l’a encore reprise.`,
-      ),
-      para(
-        'La reprendre prend trois minutes : votre numéro SIREN, votre zone d’intervention, vos métiers. Vous recevez ensuite les demandes de particuliers près de chez vous, sans abonnement.',
-      ),
-      bouton('Reprendre ma fiche gratuitement', d.lien),
-      origine(d),
-    ],
+    sujet: (d) =>
+      (d.projet
+        ? `Ouvert aux devis : projet à ${d.projet.lieu}`
+        : `${d.nom} : votre fiche attend votre accord`
+      ).slice(0, 59),
+    preheader: (d) =>
+      d.projet
+        ? `${d.projet.titre}. Ouvert aux devis.`
+        : 'Trois minutes pour la reprendre, un clic pour la supprimer.',
+    blocs: (d) =>
+      avecProjet(d)
+        ? [
+            titre('Un projet ouvert aux devis près de chez vous'),
+            para(
+              `Bonjour, un projet est ouvert aux devis dans votre secteur en ce moment. Il correspond à l’activité de ${d.nom} (${d.metier}).`,
+            ),
+            carteProjet(d.projet),
+            para(GRATUIT_PROJET),
+            bouton('Voir le projet et envoyer mon devis', d.lienProjet),
+            ...rappelFiche(d),
+            origine(d),
+          ]
+        : [
+            titre('Votre fiche est toujours sans propriétaire'),
+            para(
+              `Bonjour, la fiche de ${d.nom} (${d.metier} à ${d.ville}) est en ligne sur Portail Travaux, mais personne de votre entreprise ne l’a encore reprise.`,
+            ),
+            para(
+              'La reprendre prend trois minutes : votre numéro SIREN, votre zone d’intervention, vos métiers. Vous recevez ensuite les demandes de devis envoyées depuis votre fiche. Inscription gratuite, sans engagement.',
+            ),
+            bouton('Reprendre ma fiche gratuitement', d.lien),
+            origine(d),
+          ],
     exemple: EX,
   }),
   'prospection-relance-2': modele<Fiche>({
@@ -81,8 +160,16 @@ export const modelesProspection = {
       para(
         `Bonjour, c’est notre dernier message au sujet de la fiche de ${d.nom}. Nous ne vous écrirons plus ensuite.`,
       ),
+      ...(avecProjet(d)
+        ? [
+            para('Un projet est ouvert aux devis dans votre secteur en ce moment :'),
+            carteProjet(d.projet),
+            para(GRATUIT_PROJET),
+            bouton('Voir le projet et envoyer mon devis', d.lienProjet),
+          ]
+        : []),
       para(
-        'Elle reste en ligne, sans coordonnées. Vous pouvez la reprendre quand vous voulez, ou la faire supprimer depuis la page.',
+        'Votre fiche reste en ligne, sans coordonnées. Vous pouvez la reprendre quand vous voulez, ou la faire supprimer depuis la page.',
       ),
       bouton('Voir ma fiche', d.lien),
       origine(d),

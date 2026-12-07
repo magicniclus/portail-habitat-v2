@@ -14,7 +14,7 @@
 1. **Recenser** : scripts locaux (`pnpm prospection:*`) qui lisent les listes publiques et produisent `.prospection/entreprises.jsonl` (hors dépôt).
 2. **Charger** : `pnpm prospection:charger` remplit `entreprisesProspect/{siret}` (rejouable, n'envoie rien).
 3. **Mettre en ligne** : chaque matin, une vague de fiches « à revendiquer » (`/entreprises/{nom-commune-siret}`), sans téléphone, email ni adresse.
-4. **Contacter** (interrupteur allumé seulement) : un email, une relance à 5 jours, une dernière 7 jours plus tard, puis plus rien.
+4. **Contacter** (interrupteur allumé seulement) : un email, une relance à 5 jours, une dernière 7 jours plus tard, puis plus rien. **Vrai projet d'abord** (demande du propriétaire, 07/12/2026) : si un projet à chiffrer (PROJETS.md, canal D95) est ouvert dans le département de l'entreprise et pour l'un de ses métiers, l'email s'ouvre sur ce projet (titre, lieu, budget du client, délai, lien vers sa page publique), puis rappelle la fiche. Jamais de projet inventé, jamais deux fois le même projet à la même entreprise (`sequence.projets`), aucune donnée du client, rien tant que le flag `projetsGratuits` est coupé (les pages de projet ne sont alors pas en ligne). Sans projet réel, l'email parle de la fiche seule. « Gratuit » est toujours suivi de « 5 % seulement si le client signe » (D101).
 5. **Rattacher** : quand l'entreprise s'inscrit, ses fiches à revendiquer renvoient vers sa vraie fiche et elle compte dans l'objectif.
 6. **Mesurer** : tableau de bord dans l'admin.
 
