@@ -12,7 +12,10 @@ interface Fiche {
   ville: string;
   /** Fiche publique de l'entreprise (reprise et suppression s'y trouvent). */
   lien: string;
+  /** Qualification RGE en cours de validité. */
   rge?: boolean;
+  /** L'adresse vient des listes RGE publiées par l'ADEME (en cours ou passées). */
+  sourceAdeme?: boolean;
 }
 
 const EX: Fiche = {
@@ -21,11 +24,12 @@ const EX: Fiche = {
   ville: 'Bordeaux',
   lien: 'https://portailtravaux.fr/entreprises/bertrand-renovation-bordeaux-55210055400013',
   rge: true,
+  sourceAdeme: true,
 };
 
 const origine = (d: Fiche): Bloc =>
   note(
-    `Pourquoi ce message : ${d.nom} figure dans ${d.rge ? 'la liste publique des entreprises RGE (ADEME) et ' : ''}le répertoire public des entreprises (Insee). Portail Travaux y a trouvé cette adresse professionnelle. Pour ne plus rien recevoir, utilisez le lien de désabonnement ci-dessous ; pour faire supprimer la fiche, le lien « Faire supprimer cette fiche » se trouve sur la page.`,
+    `Pourquoi ce message : ${d.nom} figure dans ${d.sourceAdeme ? 'les listes publiques des entreprises RGE (ADEME) et ' : ''}le répertoire public des entreprises (Insee). Portail Travaux y a trouvé cette adresse professionnelle. Pour ne plus rien recevoir, utilisez le lien de désabonnement ci-dessous ; pour faire supprimer la fiche, le lien « Faire supprimer cette fiche » se trouve sur la page.`,
   );
 
 export const modelesProspection = {

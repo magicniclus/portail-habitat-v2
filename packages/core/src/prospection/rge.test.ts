@@ -156,6 +156,20 @@ describe('une entreprise par SIRET à partir des lignes RGE', () => {
     expect(bilan.ecartees.qualificationEchue).toBe(1);
   });
 
+  it('historique : une ancienne entreprise RGE est gardée, avec sa date de validité passée', () => {
+    const { entreprises, bilan } = entreprisesDepuisRge(
+      [
+        ligne({ lien_date_fin: '2021-03-31' }),
+        ligne({ siret: SIRET_B, lien_date_fin: '2030-01-01' }),
+      ],
+      AUJOURDHUI,
+      { anciennes: true },
+    );
+    expect(entreprises).toHaveLength(2);
+    expect(entreprises.find((e) => e.siret !== SIRET_B)!.rge.valideJusquau).toBe('2021-03-31');
+    expect(bilan.ecartees.qualificationEchue).toBe(0);
+  });
+
   it('écarte un SIRET invalide et une entreprise sans métier du catalogue', () => {
     const { entreprises, bilan } = entreprisesDepuisRge(
       [ligne({ siret: '12345678901234' }), ligne({ siret: SIRET_B, domaine: 'Inconnu' })],

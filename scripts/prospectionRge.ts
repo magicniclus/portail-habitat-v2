@@ -4,6 +4,9 @@
  *   pnpm prospection:rge              télécharge la liste puis prépare les entreprises
  *   pnpm prospection:rge --sans-telechargement   repart du fichier déjà téléchargé
  *
+ *   pnpm prospection:rge --historique   prépare les anciennes entreprises RGE à partir du fichier
+ *                                       produit par `pnpm prospection:rge-historique`
+ *
  * N'écrit que des fichiers locaux dans `.prospection/` (hors dépôt) : aucune base, aucun envoi.
  */
 import { createReadStream, createWriteStream, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -14,6 +17,10 @@ const DOSSIER = '.prospection/rge';
 const BRUT = `${DOSSIER}/rge-lignes.jsonl`;
 const SORTIE = '.prospection/entreprises-rge.jsonl';
 const BILAN = '.prospection/bilan-rge.json';
+const HISTORIQUE = process.argv.includes('--historique');
+const BRUT_HISTORIQUE = `${DOSSIER}/rge-historique.jsonl`;
+const SORTIE_HISTORIQUE = '.prospection/entreprises-rge-historique.jsonl';
+const BILAN_HISTORIQUE = '.prospection/bilan-rge-historique.json';
 const CHAMPS = [
   'siret',
   'nom_entreprise',
@@ -59,21 +66,35 @@ async function telecharger(): Promise<void> {
 
 async function lire(): Promise<LigneRge[]> {
   const lignes: LigneRge[] = [];
-  for await (const l of createInterface({ input: createReadStream(BRUT, 'utf8') })) {
-    if (l) lignes.push(JSON.parse(l) as LigneRge);
+  const fichier = HISTORIQUE ? BRUT_HISTORIQUE : BRUT;
+  for await (const l of createInterface({ input: createReadStream(fichier, 'utf8') })) {
+    if (!l) continue;
+    const ligne = JSON.parse(l) as LigneRge;
+    // Historique : une ligne par SIRET, domaines réunis par « ; » → une ligne par domaine.
+    if (HISTORIQUE) {
+      for (const domaine of String(ligne.domaine ?? '').split('; '))
+        lignes.push({ ...ligne, domaine });
+    } else lignes.push(ligne);
   }
   return lignes;
 }
 
 async function main(): Promise<void> {
-  if (!process.argv.includes('--sans-telechargement') || !existsSync(BRUT)) {
+  if (HISTORIQUE && !existsSync(BRUT_HISTORIQUE)) {
+    throw new Error(`Fichier absent : ${BRUT_HISTORIQUE} (lancer pnpm prospection:rge-historique)`);
+  }
+  if (!HISTORIQUE && (!process.argv.includes('--sans-telechargement') || !existsSync(BRUT))) {
     console.log('Téléchargement de la liste RGE (ADEME)…');
     await telecharger();
   }
   const aujourdHui = new Date().toISOString().slice(0, 10);
-  const { entreprises, bilan } = entreprisesDepuisRge(await lire(), aujourdHui);
+  const { entreprises, bilan } = entreprisesDepuisRge(await lire(), aujourdHui, {
+    anciennes: HISTORIQUE,
+  });
+  const sortie = HISTORIQUE ? SORTIE_HISTORIQUE : SORTIE;
+  const fichierBilan = HISTORIQUE ? BILAN_HISTORIQUE : BILAN;
 
-  const flux = createWriteStream(SORTIE);
+  const flux = createWriteStream(sortie);
   for (const e of entreprises) flux.write(`${JSON.stringify(e)}\n`);
   await new Promise((fin) => flux.end(fin));
 
@@ -90,9 +111,9 @@ async function main(): Promise<void> {
     parMetierPrincipal: compter((e) => e.metierPrincipal),
     parDepartement: compter((e) => e.departement),
   };
-  writeFileSync(BILAN, `${JSON.stringify(resume, null, 2)}\n`);
+  writeFileSync(fichierBilan, `${JSON.stringify(resume, null, 2)}\n`);
   console.log(JSON.stringify({ ...resume, parDepartement: '(voir le fichier)' }, null, 2));
-  console.log(`\n${entreprises.length} entreprises → ${SORTIE}\nBilan → ${BILAN}`);
+  console.log(`\n${entreprises.length} entreprises → ${sortie}\nBilan → ${fichierBilan}`);
 }
 
 main().catch((e) => {

@@ -82,7 +82,10 @@ export async function importerEntreprisesProspect(
           createdAt: date,
           sources: e.sources,
           ...champs,
-          publication: { etat: 'attente', priorite: prioritePublication(e) },
+          publication: {
+            etat: 'attente',
+            priorite: prioritePublication(e, new Date(maintenant).toISOString().slice(0, 10)),
+          },
           ...(v ? { verifieLe: date } : {}),
         });
         bilan.creees += 1;
@@ -113,7 +116,11 @@ export async function importerEntreprisesProspect(
         champs.email &&
         !d.sequence &&
         !d.artisanId
-          ? { aContacterLe: rangPremierContact(prioritePublication(e)) }
+          ? {
+              aContacterLe: rangPremierContact(
+                prioritePublication(e, new Date(maintenant).toISOString().slice(0, 10)),
+              ),
+            }
           : {}),
         sources,
         updatedAt: date,

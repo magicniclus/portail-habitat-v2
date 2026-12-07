@@ -77,12 +77,21 @@ export function ficheEntreprisePublique(
   };
 }
 
-/** 1 = d'abord. Les fiches RGE ont le plus de contenu utile (qualifications, travaux). */
-export function prioritePublication(e: {
-  sources: readonly string[];
-  entrepreneurIndividuel?: boolean;
-}): number {
-  if (e.sources.includes('rge')) return 1;
+/**
+ * 1 = d'abord. Les fiches RGE ont le plus de contenu utile (qualifications, travaux) ; une
+ * qualification échue au jour `aujourdHui` ne donne plus cette avance.
+ */
+export function prioritePublication(
+  e: {
+    sources: readonly string[];
+    entrepreneurIndividuel?: boolean;
+    rge?: { valideJusquau: string };
+  },
+  aujourdHui?: string,
+): number {
+  const rgeEchu =
+    e.rge !== undefined && aujourdHui !== undefined && e.rge.valideJusquau < aujourdHui;
+  if (e.sources.includes('rge') && !rgeEchu) return 1;
   return e.entrepreneurIndividuel ? 3 : 2;
 }
 

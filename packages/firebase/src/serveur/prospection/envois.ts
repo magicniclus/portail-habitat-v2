@@ -290,7 +290,11 @@ async function contacter(
       metier: (s.nomMetier(metier) ?? metier).toLowerCase(),
       ville: casseVille(d.get('commune') as string),
       lien: `/entreprises/${slugEntreprise(d.data() as { siret: string; nom: string; commune: string })}`,
-      ...(d.get('rge') ? { rge: true } : {}),
+      // Qualification en cours seulement ; l'origine ADEME de l'adresse est dite dans tous les cas.
+      ...(((d.get('rge.valideJusquau') as string | undefined) ?? '') >= jourDe(maintenant)
+        ? { rge: true }
+        : {}),
+      ...((d.get('sources') as string[] | undefined)?.includes('rge') ? { sourceAdeme: true } : {}),
     },
   })) as { email?: string; ignores?: Record<string, string> } | undefined;
   if (!res?.email) {

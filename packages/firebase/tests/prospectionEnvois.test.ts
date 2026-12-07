@@ -140,6 +140,7 @@ describe('envois de prospection', () => {
       metier: 'plombier',
       ville: 'Bordeaux',
       rge: true,
+      sourceAdeme: true,
       lien: `/entreprises/entreprise-7328-bordeaux-${RGE}`,
     });
     const f = await fiche(RGE);

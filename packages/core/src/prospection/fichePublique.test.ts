@@ -92,6 +92,12 @@ describe('ordre de mise en ligne', () => {
       1,
     );
     expect(prioritePublication({ sources: ['sirene'], entrepreneurIndividuel: false })).toBe(2);
+    // Ancienne entreprise RGE : traitée comme une entreprise ordinaire.
+    const ancienne = { sources: ['sirene', 'rge'], rge: { valideJusquau: '2021-03-31' } };
+    expect(prioritePublication(ancienne, '2026-12-07')).toBe(2);
+    expect(
+      prioritePublication({ ...ancienne, rge: { valideJusquau: '2027-01-01' } }, '2026-12-07'),
+    ).toBe(1);
     expect(prioritePublication({ sources: ['sirene'], entrepreneurIndividuel: true })).toBe(3);
   });
 });

@@ -148,10 +148,14 @@ function texte(brut: string | undefined): string {
 /**
  * Une entreprise par SIRET, à partir des lignes RGE. Fonction pure : aucun accès réseau,
  * résultat trié par SIRET. Seules les qualifications valides au jour `aujourdHui` comptent.
+ * `anciennes` (historique de l'ADEME) : une entreprise dont toutes les qualifications sont échues
+ * est gardée pour ses coordonnées, avec sa dernière date de validité (passée) : elle n'est alors
+ * jamais présentée comme RGE.
  */
 export function entreprisesDepuisRge(
   lignes: readonly LigneRge[],
   aujourdHui: string,
+  options: { anciennes?: boolean } = {},
 ): { entreprises: EntrepriseRge[]; bilan: BilanRge } {
   const bilan: BilanRge = {
     lignes: lignes.length,
@@ -175,7 +179,9 @@ export function entreprisesDepuisRge(
       bilan.ecartees.siretInvalide += 1;
       continue;
     }
-    const valides = parSiret.get(siret)!.filter((l) => (l.lien_date_fin ?? '') >= aujourdHui);
+    const toutes = parSiret.get(siret)!;
+    const enCours = toutes.filter((l) => (l.lien_date_fin ?? '') >= aujourdHui);
+    const valides = enCours.length > 0 || !options.anciennes ? enCours : toutes;
     if (valides.length === 0) {
       bilan.ecartees.qualificationEchue += 1;
       continue;
