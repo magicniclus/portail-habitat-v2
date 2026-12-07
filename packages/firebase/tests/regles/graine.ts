@@ -122,6 +122,8 @@ const DOCUMENTS: Record<string, Record<string, unknown>> = {
   'sequences/s1': { ...v, nom: 'S4' },
   'prospects/pr1': { ...v, email: 'pro@exemple.fr' },
   'config/cycle': { ...v, actif: true },
+  'config/prospection': { ...v, actif: false },
+  'entreprisesProspect/73282932000074': { ...v, email: 'contact@exemple.fr' },
   'sourcesDemandes/src1': { ...v, nom: 'Simulateur aides' },
   'importsDemandes/imp1': { ...v, statut: 'creee' },
   'preuvesConsentement/pc1': { ...v, coche: true },

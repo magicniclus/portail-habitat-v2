@@ -205,6 +205,8 @@ service cloud.firestore {
     match /cycleStats/{j}       { allow read: if lit('cnv'); allow write: if false; }
     match /sequences/{p=**}     { allow read: if lit('cnv'); allow write: if false; }
     match /prospects/{id}       { allow read: if lit('cnv') && pii(); allow write: if false; }
+    // prospection : entreprises des listes publiques (coordonnées = données personnelles possibles)
+    match /entreprisesProspect/{siret} { allow read: if lit('cnv') && pii(); allow write: if false; }
     // demandes partenaires
     match /sourcesDemandes/{id}     { allow read: if lit('dem'); allow write: if false; }
     match /importsDemandes/{id}     { allow read: if lit('dem'); allow write: if false; }
@@ -249,6 +251,7 @@ service cloud.firestore {
     match /stats/public   { allow read: if true; allow write: if false; }
     match /config/app     { allow read: if true; allow write: if false; }
     match /config/cycle   { allow read: if lit('cnv'); allow write: if false; }
+    match /config/prospection { allow read: if lit('cnv'); allow write: if false; }
     match /config/comportement { allow read: if lit('cmp'); allow write: if false; }
     match /config/ia      { allow read: if lit('ia'); allow write: if false; }
 

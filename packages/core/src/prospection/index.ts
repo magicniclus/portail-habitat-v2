@@ -12,3 +12,11 @@ export {
   type VerdictRepertoire,
   type VerificationRepertoire,
 } from './repertoire';
+export {
+  CONFIG_PROSPECTION_DEFAUT,
+  deciderEnvoiProspection,
+  plafondDuJour,
+  type CompteursProspection,
+  type ConfigProspection,
+  type DecisionEnvoiProspection,
+} from './interrupteur';

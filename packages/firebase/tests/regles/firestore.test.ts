@@ -622,6 +622,26 @@ const CAS: Cas[] = [
     autorises: staffAvec('cnv', true),
   },
   {
+    nom: 'lire une entreprise à prospecter (coordonnées)',
+    op: { get: 'entreprisesProspect/73282932000074' },
+    autorises: staffAvec('cnv', true),
+  },
+  {
+    nom: 'écrire une entreprise à prospecter',
+    op: { maj: 'entreprisesProspect/73282932000074', donnees: { contact: 'contactable' } },
+    autorises: [],
+  },
+  {
+    nom: 'lire l’interrupteur de la prospection',
+    op: { get: 'config/prospection' },
+    autorises: staffAvec('cnv'),
+  },
+  {
+    nom: 'allumer la prospection depuis un client',
+    op: { maj: 'config/prospection', donnees: { actif: true } },
+    autorises: [],
+  },
+  {
     nom: 'lire les réglages de conversion',
     op: { get: 'config/cycle' },
     autorises: staffAvec('cnv'),
