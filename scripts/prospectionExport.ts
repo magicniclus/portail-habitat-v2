@@ -46,7 +46,7 @@ const cellule = (v: unknown) => {
     return `"${String(v.brut).replace(/"/g, '""')}"`;
   const t = v === undefined || v === null ? '' : String(v);
   // Excel : pas de formule cachée dans une cellule, guillemets doublés.
-  const sur = /^[=+\-@]/.test(t) ? `'${t}` : t;
+  const sur = /^[=+\-@]/.test(t) && !/^\+\d+$/.test(t) ? `'${t}` : t;
   return /[";\n]/.test(sur) ? `"${sur.replace(/"/g, '""')}"` : sur;
 };
 const SIRET_TEXTE = (s: string) => ({ brut: `="${s}"` });
