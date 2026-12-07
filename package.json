@@ -22,6 +22,7 @@
     "seed": "tsx scripts/seed.ts",
     "referentiel:importer": "tsx scripts/referentiel.ts",
     "prospection:rge": "tsx scripts/prospectionRge.ts",
+    "prospection:rge-historique": "tsx scripts/prospectionRgeHistorique.ts",
     "prospection:verifier": "tsx scripts/prospectionVerifier.ts",
     "prospection:oppositions": "tsx scripts/prospectionOppositions.ts",
     "prospection:charger": "tsx scripts/prospectionCharger.ts",

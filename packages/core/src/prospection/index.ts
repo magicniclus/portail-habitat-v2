@@ -22,3 +22,12 @@ export {
   type DecisionEnvoiProspection,
 } from './interrupteur';
 export { contactApresVerification, type EtatContact } from './contact';
+export {
+  METIERS_PAR_NAF,
+  entrepriseDepuisSirene,
+  lambert93VersWgs84,
+  metiersDuNaf,
+  type EntrepriseSirene,
+  type EtablissementSirene,
+  type UniteLegaleSirene,
+} from './sirene';
