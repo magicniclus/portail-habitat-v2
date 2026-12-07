@@ -3,6 +3,7 @@ import {
   type ConfigProspection,
   type ConfigPublication,
 } from '@ph/core/prospection';
+import { departementDuCodePostal } from '@ph/core/stats';
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { chemins, collections, GROUPE_PROPOSITIONS } from '../../chemins';
 import { auditerAdmin } from '../admin/audit';
@@ -147,6 +148,8 @@ export interface TableauProspection {
   jours: ({ jour: string } & Record<ChampJour, number>)[];
   parDepartement: Repartition;
   parMetier: Repartition;
+  /** Demandes et projets des 90 derniers jours par département : aide à choisir où ouvrir d'abord. */
+  besoinsParDepartement: Record<string, number>;
 }
 
 /**
@@ -163,18 +166,48 @@ export async function lireTableauProspection(
   const refsJours = Array.from({ length: 14 }, (_, i) =>
     db.doc(chemins.statsProspection(new Date(maintenant - i * J).toISOString().slice(0, 10))),
   );
-  const [total, jours, propositions, artisansValides, viaFacebook, contactables, enAttente] =
-    await Promise.all([
-      db.doc(chemins.statsProspection('total')).get(),
-      db.getAll(...refsJours),
-      // Une proposition = un document dont l'identifiant est celui de l'artisan : identifiants seuls.
-      db.collectionGroup(GROUPE_PROPOSITIONS).select().limit(5000).get(),
-      nombre(artisans.where('revendiquee', '==', true)),
-      nombre(artisans.where('acquisition.utm_source', '==', 'facebook')),
-      nombre(prospects.where('contact', '==', 'contactable')),
-      nombre(prospects.where('aContacterLe', '<', Timestamp.fromMillis(Date.UTC(2020, 0, 1)))),
-    ]);
+  const depuis = Timestamp.fromMillis(maintenant - 90 * J);
+  const [
+    total,
+    jours,
+    propositions,
+    demandes,
+    projets,
+    artisansValides,
+    viaFacebook,
+    contactables,
+    enAttente,
+  ] = await Promise.all([
+    db.doc(chemins.statsProspection('total')).get(),
+    db.getAll(...refsJours),
+    // Une proposition = un document dont l'identifiant est celui de l'artisan : identifiants seuls.
+    db.collectionGroup(GROUPE_PROPOSITIONS).select().limit(5000).get(),
+    db
+      .collection(collections.demandes)
+      .where('createdAt', '>=', depuis)
+      .select('adresseChantier.codePostal')
+      .limit(5000)
+      .get(),
+    db
+      .collection(collections.projets)
+      .where('createdAt', '>=', depuis)
+      .select('codePostal')
+      .limit(2000)
+      .get(),
+    nombre(artisans.where('revendiquee', '==', true)),
+    nombre(artisans.where('acquisition.utm_source', '==', 'facebook')),
+    nombre(prospects.where('contact', '==', 'contactable')),
+    nombre(prospects.where('aContacterLe', '<', Timestamp.fromMillis(Date.UTC(2020, 0, 1)))),
+  ]);
   const n = (champ: string) => (total.get(champ) as number | undefined) ?? 0;
+  const besoinsParDepartement: Record<string, number> = {};
+  for (const cp of [
+    ...demandes.docs.map((d) => d.get('adresseChantier.codePostal') as unknown),
+    ...projets.docs.map((d) => d.get('codePostal') as unknown),
+  ]) {
+    const dep = typeof cp === 'string' ? departementDuCodePostal(cp) : null;
+    if (dep) besoinsParDepartement[dep] = (besoinsParDepartement[dep] ?? 0) + 1;
+  }
   return {
     artisansValides,
     ayantRepondu: new Set(propositions.docs.map((d) => d.id)).size,
@@ -196,5 +229,6 @@ export async function lireTableauProspection(
     })),
     parDepartement: (total.get('parDepartement') as Repartition | undefined) ?? {},
     parMetier: (total.get('parMetier') as Repartition | undefined) ?? {},
+    besoinsParDepartement,
   };
 }

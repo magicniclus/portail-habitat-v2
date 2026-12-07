@@ -24,21 +24,28 @@ function Chiffre({
   );
 }
 
-type Ligne = { importees?: number; contactees?: number; validees?: number };
+type Ligne = { importees?: number; contactees?: number; validees?: number; besoins?: number };
 
 function Repartition({
   titre,
   colonne,
   lignes,
   nom,
+  besoins = false,
 }: {
   titre: string;
   colonne: string;
   lignes: Record<string, Ligne>;
   nom: (cle: string) => string;
+  /** Colonne « Demandes (90 j) », et tri par ce nombre : où ouvrir d'abord. */
+  besoins?: boolean;
 }) {
+  const cle = besoins ? 'besoins' : 'importees';
   const triees = Object.entries(lignes)
-    .sort((a, b) => (b[1].importees ?? 0) - (a[1].importees ?? 0))
+    .sort(
+      (a, b) =>
+        (b[1][cle] ?? 0) - (a[1][cle] ?? 0) || (b[1].importees ?? 0) - (a[1].importees ?? 0),
+    )
     .slice(0, 25);
   return (
     <Card>
@@ -55,7 +62,12 @@ function Repartition({
                 <th scope="col" className="py-1.5 pr-3 font-normal">
                   {colonne}
                 </th>
-                {['Recensées', 'Contactées', 'Validées'].map((c) => (
+                {[
+                  ...(besoins ? ['Demandes (90 j)'] : []),
+                  'Recensées',
+                  'Contactées',
+                  'Validées',
+                ].map((c) => (
                   <th key={c} scope="col" className="py-1.5 pl-3 text-right font-normal">
                     {c}
                   </th>
@@ -68,11 +80,13 @@ function Repartition({
                   <th scope="row" className="py-1.5 pr-3 text-left font-normal">
                     {nom(cle)}
                   </th>
-                  {[l.importees, l.contactees, l.validees].map((v, i) => (
-                    <td key={i} className="py-1.5 pl-3 text-right tabular-nums">
-                      {formatNombre(v ?? 0)}
-                    </td>
-                  ))}
+                  {[...(besoins ? [l.besoins] : []), l.importees, l.contactees, l.validees].map(
+                    (v, i) => (
+                      <td key={i} className="py-1.5 pl-3 text-right tabular-nums">
+                        {formatNombre(v ?? 0)}
+                      </td>
+                    ),
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -194,7 +208,15 @@ export function TableauProspection({
         <Repartition
           titre="Par département"
           colonne="Département"
-          lignes={t.parDepartement}
+          besoins
+          lignes={Object.fromEntries(
+            [
+              ...new Set([
+                ...Object.keys(t.parDepartement),
+                ...Object.keys(t.besoinsParDepartement),
+              ]),
+            ].map((d) => [d, { ...t.parDepartement[d], besoins: t.besoinsParDepartement[d] ?? 0 }]),
+          )}
           nom={(d) => d}
         />
         <Repartition titre="Par métier" colonne="Métier" lignes={t.parMetier} nom={nomMetier} />

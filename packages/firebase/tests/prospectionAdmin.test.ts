@@ -99,9 +99,19 @@ describe('réglages de la prospection (admin)', () => {
       parDepartement: { '33': { importees: 12, contactees: 3 } },
     });
     await db.doc(chemins.statsProspection('2026-12-07')).set({ envoyes: 5, ouverts: 2 });
+    const recent = new Date(T - 86_400_000);
+    await db
+      .collection(collections.demandes)
+      .add({ createdAt: recent, adresseChantier: { codePostal: '33000' } });
+    await db
+      .collection(collections.demandes)
+      .add({ createdAt: new Date(T - 200 * 86_400_000), adresseChantier: { codePostal: '33000' } });
+    await db.collection(collections.projets).add({ createdAt: recent, codePostal: '33200' });
+    await db.collection(collections.projets).add({ createdAt: recent, codePostal: '64000' });
     const t = await lireTableauProspection(db, T);
     expect(t).toMatchObject({ artisansValides: 1, ayantRepondu: 1, viaFacebook: 1, importees: 12 });
     expect(t.parDepartement['33']).toEqual({ importees: 12, contactees: 3 });
+    expect(t.besoinsParDepartement).toEqual({ '33': 2, '64': 1 });
     expect(t.jours[1]).toMatchObject({ jour: '2026-12-07', envoyes: 5, ouverts: 2, rebonds: 0 });
   });
 });
