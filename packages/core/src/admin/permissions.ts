@@ -142,6 +142,8 @@ export function permissionsEffectives(profil: ProfilAdmin): PermissionAdmin[] {
     ...(profil.permissionsPlus ?? []).filter(estPermission),
   ]);
   for (const p of profil.permissionsMoins ?? []) ensemble.delete(p as PermissionAdmin);
+  // Allumer la prospection : jamais par un rôle personnalisé ni par une permission ajoutée.
+  if (profil.role !== 'superadmin') ensemble.delete('prospection.lancer');
   return [...ensemble].sort();
 }
 

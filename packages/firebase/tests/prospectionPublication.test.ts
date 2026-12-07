@@ -1,5 +1,5 @@
 import type { EntrepriseListe } from '@ph/core/prospection';
-import { getFirestore, type Firestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { appAdmin, PROJET_EMULATEUR } from '../src/admin';
 import { chemins } from '../src/chemins';
@@ -130,11 +130,15 @@ describe('fiche publique et retrait', () => {
   });
 
   it('retrait : hors ligne, hors du plan de site, plus jamais contactée ni remise en ligne', async () => {
-    expect(await retirerFicheEntreprise(db, RGE, T + 1000)).toBe(true);
+    expect(await retirerFicheEntreprise(db, RGE, T + 1000)).toEqual({
+      issue: 'retiree',
+      slug: `entreprise-7328-bordeaux-${RGE}`,
+    });
     expect(await lireFicheEntreprise(db, `x-${RGE}`, T + 2000)).toBeNull();
     expect(await lireSitemapEntreprises(db, 0)).toEqual([]);
     const d = (await db.doc(chemins.entrepriseProspect(RGE)).get()).data()!;
     expect(d.contact).toBe('desinscrit');
+    expect(d.retrait).toMatchObject({ origine: 'formulaire' });
     await importerEntreprisesProspect(
       db,
       [e(RGE, { sources: ['sirene', 'rge'], email: 'contact@exemple.fr' })],
@@ -143,7 +147,32 @@ describe('fiche publique et retrait', () => {
     );
     await publierEntreprises(db, T + J);
     expect((await etat(RGE)).etat).toBe('retiree');
-    expect(await retirerFicheEntreprise(db, RGE, T + 2 * J)).toBe(false);
+    expect((await retirerFicheEntreprise(db, RGE, T + 2 * J)).issue).toBe('deja');
+  });
+
+  it('retrait : rien pour une entreprise inscrite, et bloqué au-delà du plafond du jour', async () => {
+    await db.doc(chemins.entrepriseProspect(RGE)).update({ artisanId: 'a1' });
+    expect(await retirerFicheEntreprise(db, RGE, T)).toEqual({ issue: 'inscrite' });
+    await db.doc(chemins.entrepriseProspect(RGE)).update({ artisanId: FieldValue.delete() });
+    await db
+      .doc(chemins.statsProspection(new Date(T).toISOString().slice(0, 10)))
+      .set({ retirees: 300 }, { merge: true });
+    expect(await retirerFicheEntreprise(db, RGE, T)).toEqual({ issue: 'plafond' });
+    expect((await etat(RGE)).etat).toBe('publiee');
+  });
+
+  it('entreprise fermée depuis : la fiche sort du site et du plan, et ne revient pas', async () => {
+    await importerEntreprisesProspect(
+      db,
+      [e(RGE, { sources: ['sirene', 'rge'], email: 'contact@exemple.fr' })],
+      new Map([[RGE, { verdict: 'fermee' as const }]]),
+      T + J,
+    );
+    expect((await etat(RGE)).etat).toBe('retiree');
+    expect(await lireFicheEntreprise(db, `x-${RGE}`, T + J)).toBeNull();
+    expect(await lireSitemapEntreprises(db, 0)).toEqual([]);
+    await publierEntreprises(db, T + 2 * J);
+    expect((await etat(RGE)).etat).toBe('retiree');
   });
 
   it('entreprise inscrite depuis : la page renvoie vers sa vraie fiche', async () => {

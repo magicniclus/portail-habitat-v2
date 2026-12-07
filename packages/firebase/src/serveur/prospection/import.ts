@@ -1,6 +1,7 @@
 import { encoderGeohash } from '@ph/core/geo';
 import {
   contactApresVerification,
+  sansFiche,
   prioritePublication,
   type EntrepriseListe,
   type EtatContact,
@@ -83,7 +84,8 @@ export async function importerEntreprisesProspect(
           sources: e.sources,
           ...champs,
           publication: {
-            etat: 'attente',
+            // Fermée, diffusion partielle, introuvable : jamais de fiche.
+            etat: sansFiche(contact) ? 'retiree' : 'attente',
             priorite: prioritePublication(e, new Date(maintenant).toISOString().slice(0, 10)),
           },
           ...(v ? { verifieLe: date } : {}),
@@ -98,13 +100,25 @@ export async function importerEntreprisesProspect(
         ([k, val]) => JSON.stringify(d[k]) !== JSON.stringify(val),
       );
       const sources = [...new Set([...((d.sources as string[]) ?? []), ...e.sources])];
-      if (!change && sources.length === ((d.sources as string[]) ?? []).length) {
+      const dejaRetiree =
+        !sansFiche(contact) || (d.publication as { etat?: string })?.etat === 'retiree';
+      if (!change && dejaRetiree && sources.length === ((d.sources as string[]) ?? []).length) {
         bilan.inchangees += 1;
         return;
       }
-      const publiee = (d.publication as { etat?: string } | undefined)?.etat === 'publiee';
+      const pub = d.publication as { etat?: string; sitemap?: number } | undefined;
+      const publiee = pub?.etat === 'publiee';
+      const aRetirer = sansFiche(contact) && pub?.etat !== 'retiree';
+      if (aRetirer && pub?.sitemap !== undefined) {
+        ecritures.update(db.doc(chemins.sitemapEntreprises(pub.sitemap)), {
+          [`urls.${e.siret}`]: FieldValue.delete(),
+          updatedAt: date,
+        });
+      }
       ecritures.update(refs[j]!, {
         ...champs,
+        // Fermée ou passée en diffusion partielle depuis : la fiche sort du site et des plans.
+        ...(aRetirer ? { 'publication.etat': 'retiree', 'publication.indexable': false } : {}),
         // File du premier contact : on en sort dès que l'entreprise n'est plus contactable, on y
         // entre si elle le devient alors que sa fiche est déjà en ligne.
         ...(contact !== 'contactable' && d.aContacterLe

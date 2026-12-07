@@ -19,7 +19,7 @@ import {
 import { chemins, collections } from '../../chemins';
 import type { Notifier } from '../comptes/services';
 import { lireConfigProspection } from './admin';
-import { repartition } from './rang';
+import { rangPremierContact, repartition } from './rang';
 
 const SCHEMA_VERSION = 1;
 const J = 86_400_000;
@@ -108,10 +108,42 @@ export async function autoriserEnvoiProspection(
   maintenant: number,
 ): Promise<boolean> {
   if (!(await prospectContactable(db, envoi.refObjet))) return false;
-  if (envoi.reserveProspection) return prospectionAllumee(db);
-  if (!(await reserverEnvoiProspection(db, maintenant)).autorise) return false;
+  const autorise = envoi.reserveProspection
+    ? await prospectionAllumee(db)
+    : (await reserverEnvoiProspection(db, maintenant)).autorise;
+  if (!autorise) {
+    await remettreEtape(db, envoi.refObjet, maintenant);
+    return false;
+  }
+  if (envoi.reserveProspection) return true;
   await db.collection(collections.emails).doc(envoi.id).update({ reserveProspection: true });
   return true;
+}
+
+/**
+ * Email annulé au départ (arrêt ou plafond) alors que l'entreprise reste contactable : l'étape
+ * n'a pas eu lieu, elle est remise dans la file pour le jour où les envois reprennent.
+ */
+async function remettreEtape(db: Firestore, refObjet: string, maintenant: number): Promise<void> {
+  const siret = siretDeRef(refObjet);
+  if (!siret) return;
+  const ref = db.doc(chemins.entrepriseProspect(siret));
+  await db.runTransaction(async (t) => {
+    const d = await t.get(ref);
+    const etape = (d.get('sequence.etape') as number | undefined) ?? 0;
+    if (etape < 1) return;
+    const date = Timestamp.fromMillis(maintenant);
+    t.update(
+      ref,
+      etape === 1
+        ? {
+            sequence: FieldValue.delete(),
+            aContacterLe: rangPremierContact((d.get('publication.priorite') as number) ?? 9),
+            updatedAt: date,
+          }
+        : { 'sequence.etape': etape - 1, aContacterLe: date, updatedAt: date },
+    );
+  });
 }
 
 const CHAMP_EVENEMENT = {
@@ -216,10 +248,15 @@ export async function planifierProspection(s: ServicesPlanification): Promise<Bi
   ];
   const premiers: { departement?: unknown; metierPrincipal?: unknown }[] = [];
   for (const requete of requetes) {
-    if (reste <= 0) break;
+    if (reste <= 0 || bilan.raison) break;
     const lot = await requete.orderBy('aContacterLe').limit(reste).get();
     for (const d of lot.docs) {
       const issue = await contacter(s, d, maintenant);
+      if (issue === 'interrompu') {
+        // Arrêt posé pendant le passage : on s'arrête là, la file reste intacte.
+        bilan.raison = 'arret';
+        break;
+      }
       if (issue === 'planifie') {
         bilan.planifies += 1;
         reste -= 1;
@@ -258,7 +295,7 @@ async function contacter(
   s: ServicesPlanification,
   d: QueryDocumentSnapshot,
   maintenant: number,
-): Promise<'planifie' | 'arrete'> {
+): Promise<'planifie' | 'arrete' | 'interrompu'> {
   const date = Timestamp.fromMillis(maintenant);
   const etape = (d.get('sequence.etape') as number | undefined) ?? 0;
   const suite = etapeProspection(etape, maintenant);
@@ -297,6 +334,7 @@ async function contacter(
       ...((d.get('sources') as string[] | undefined)?.includes('rge') ? { sourceAdeme: true } : {}),
     },
   })) as { email?: string; ignores?: Record<string, string> } | undefined;
+  if (res?.ignores?.email === 'prospection_arretee') return 'interrompu';
   if (!res?.email) {
     // Adresse désabonnée ou en erreur : plus jamais contactée. Autre refus : on n'insiste pas.
     return arreter(res?.ignores?.email === 'bloque_suppression' ? 'desinscrit' : undefined);

@@ -71,6 +71,8 @@ export const entrepriseProspect = z.object({
   /** Fiche validée par l'artisan : l'entreprise compte parmi les « actifs ». */
   artisanId: id.optional(),
   valideLe: horodatage.optional(),
+  /** Fiche supprimée à la demande : quand, et par quel chemin (formulaire public ou admin). */
+  retrait: z.object({ le: horodatage, origine: z.enum(['formulaire', 'admin']) }).optional(),
   /**
    * File d'envoi : présent seulement si un email est dû. Avant 2020 = rang d'attente du premier
    * contact ; ensuite = échéance d'une relance. Absent = plus rien à envoyer.

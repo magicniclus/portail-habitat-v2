@@ -2,6 +2,7 @@ import {
   PUBLICATION_DEFAUT,
   ficheEntreprisePublique,
   quotaPublication,
+  sansFiche,
   siretDuSlug,
   slugEntreprise,
   type ConfigPublication,
@@ -72,8 +73,14 @@ export async function publierEntreprises(
     const ecritures = db.batch();
     const parSitemap = new Map<number, Record<string, string>>();
     let indexables = 0;
+    let ecartees = 0;
     for (const d of lot.docs) {
       const e = d.data() as EntreprisePubliable & { publication: { priorite: number } };
+      if (sansFiche(e.contact)) {
+        ecritures.update(d.ref, { 'publication.etat': 'retiree', updatedAt: date });
+        ecartees += 1;
+        continue;
+      }
       const indexable = e.publication.priorite <= config.indexerJusqua;
       if (indexable) {
         if (places >= PLACES_PAR_SITEMAP) {
@@ -109,7 +116,7 @@ export async function publierEntreprises(
     }
     const compteurs = {
       schemaVersion: SCHEMA_VERSION,
-      publiees: FieldValue.increment(lot.size),
+      publiees: FieldValue.increment(lot.size - ecartees),
       indexables: FieldValue.increment(indexables),
       updatedAt: date,
     };
@@ -120,7 +127,7 @@ export async function publierEntreprises(
       { merge: true },
     );
     await ecritures.commit();
-    bilan.publiees += lot.size;
+    bilan.publiees += lot.size - ecartees;
     bilan.indexables += indexables;
     quota -= lot.size;
   }
@@ -150,15 +157,29 @@ export async function lireFicheEntreprise(
  * Retire une fiche à la demande de l'entreprise : hors ligne tout de suite, hors des plans de
  * site, et plus jamais contactée. Un nouvel import ne la remet pas en ligne.
  */
+/** Retraits par jour, tous visiteurs confondus : au-delà, c'est un robot, on bloque et on regarde. */
+const PLAFOND_RETRAITS_JOUR = 300;
+
+export type IssueRetrait =
+  { issue: 'retiree' | 'deja'; slug: string } | { issue: 'absente' | 'inscrite' | 'plafond' };
+
 export async function retirerFicheEntreprise(
   db: Firestore,
   siret: string,
   maintenant: number,
-): Promise<boolean> {
+  origine: 'formulaire' | 'admin' = 'formulaire',
+): Promise<IssueRetrait> {
   const ref = db.doc(chemins.entrepriseProspect(siret));
-  return db.runTransaction(async (t) => {
+  const refJour = db.doc(chemins.statsProspection(new Date(maintenant).toISOString().slice(0, 10)));
+  return db.runTransaction(async (t): Promise<IssueRetrait> => {
     const d = await t.get(ref);
-    if (!d.exists || d.get('publication.etat') === 'retiree') return false;
+    if (!d.exists) return { issue: 'absente' };
+    // Entreprise inscrite : la fiche est la sienne, elle se gère depuis son compte.
+    if (d.get('artisanId')) return { issue: 'inscrite' };
+    const slug = slugEntreprise(d.data() as { siret: string; nom: string; commune: string });
+    if (d.get('publication.etat') === 'retiree') return { issue: 'deja', slug };
+    const duJour = ((await t.get(refJour)).get('retirees') as number | undefined) ?? 0;
+    if (origine === 'formulaire' && duJour >= PLAFOND_RETRAITS_JOUR) return { issue: 'plafond' };
     const date = Timestamp.fromMillis(maintenant);
     const etaitEnLigne = d.get('publication.etat') === 'publiee';
     const n = d.get('publication.sitemap') as number | undefined;
@@ -167,9 +188,15 @@ export async function retirerFicheEntreprise(
       'publication.le': date,
       'publication.indexable': false,
       contact: 'desinscrit',
+      retrait: { le: date, origine },
       aContacterLe: FieldValue.delete(),
       updatedAt: date,
     });
+    t.set(
+      refJour,
+      { schemaVersion: SCHEMA_VERSION, retirees: FieldValue.increment(1), updatedAt: date },
+      { merge: true },
+    );
     if (n !== undefined) {
       t.update(db.doc(chemins.sitemapEntreprises(n)), {
         [`urls.${siret}`]: FieldValue.delete(),
@@ -183,7 +210,7 @@ export async function retirerFicheEntreprise(
         { merge: true },
       );
     }
-    return true;
+    return { issue: 'retiree', slug };
   });
 }
 

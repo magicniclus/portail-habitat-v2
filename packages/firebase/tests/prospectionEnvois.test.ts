@@ -6,6 +6,7 @@ import { chemins, collections } from '../src/chemins';
 import { appliquerEvenement } from '../src/serveur/notifications';
 import { empreinteEmail, notifier, type Envoi } from '../src/serveur/notifications/notifier';
 import {
+  autoriserEnvoiProspection,
   importerEntreprisesProspect,
   lancerProspectionAdmin,
   lireConfigProspection,
@@ -195,6 +196,32 @@ describe('envois de prospection', () => {
     expect(bilan).toEqual({ planifies: 1, arretes: 1 });
     expect((await fiche(SOCIETE)).contact).toBe('desinscrit');
     expect((await envois()).filter((x) => x.modele === 'prospection-relance-1')).toHaveLength(1);
+  });
+
+  it('arrêt entre la mise en file et le départ : rien ne part, l’étape n’est pas sautée', async () => {
+    await lancerProspectionAdmin(
+      { db, horloge: () => T - 1000 },
+      { acteurUid: 'proprio', motif: 'Lancement' },
+    );
+    await planifierProspection(services(T));
+    expect((await fiche(RGE)).sequence.etape).toBe(1);
+    await db.doc(chemins.configProspection()).set({ actif: false }, { merge: true });
+    const enFile = (await db.collection(collections.emails).get()).docs.find(
+      (d) => d.get('refObjet') === chemins.entrepriseProspect(RGE),
+    )!;
+    expect(
+      await autoriserEnvoiProspection(
+        db,
+        { id: enFile.id, refObjet: chemins.entrepriseProspect(RGE) },
+        T + 1000,
+      ),
+    ).toBe(false);
+    const f = await fiche(RGE);
+    expect(f.sequence).toBeUndefined();
+    expect(f.aContacterLe.toMillis()).toBeLessThan(Date.UTC(2020, 0, 1));
+    // Éteinte : le passage horaire ne touche à rien.
+    expect(await planifierProspection(services(T + 3_600_000))).toMatchObject({ planifies: 0 });
+    expect((await fiche(RGE)).aContacterLe).toBeDefined();
   });
 
   it('plafond du jour : réparti sur les heures, jamais dépassé au départ', async () => {

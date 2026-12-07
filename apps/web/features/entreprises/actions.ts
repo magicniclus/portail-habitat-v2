@@ -22,8 +22,10 @@ const retirer = action(
     const siret = siretDuSlug(e.slug);
     if (!siret) throw new ErreurMetier('INTROUVABLE');
     // Déjà retirée : même réponse, la demande est satisfaite.
-    await retirerFicheEntreprise(getFirestore(appAdmin()), siret, Date.now());
-    revalidatePath(routes.ficheEntreprise(e.slug));
+    const r = await retirerFicheEntreprise(getFirestore(appAdmin()), siret, Date.now());
+    if (r.issue === 'plafond') throw new ErreurMetier('TROP_DE_REQUETES');
+    // L'adresse officielle de la fiche, pas celle reçue (seul le SIRET en fin d'adresse compte).
+    if ('slug' in r) revalidatePath(routes.ficheEntreprise(r.slug));
     return {};
   },
 );

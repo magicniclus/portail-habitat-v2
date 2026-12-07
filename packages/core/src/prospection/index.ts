@@ -21,7 +21,7 @@ export {
   type ConfigProspection,
   type DecisionEnvoiProspection,
 } from './interrupteur';
-export { contactApresVerification, type EtatContact } from './contact';
+export { contactApresVerification, sansFiche, type EtatContact } from './contact';
 export {
   METIERS_PAR_NAF,
   entrepriseDepuisSirene,

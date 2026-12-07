@@ -1,4 +1,5 @@
 import { estSiretValide } from '../format/siren';
+import { sansFiche } from './contact';
 import { slugifier } from '../format/slug';
 
 /**
@@ -40,6 +41,7 @@ export interface EntreprisePubliable {
   rge?: { domaines: string[]; organismes: string[]; valideJusquau: string };
   publication?: PublicationEntreprise;
   artisanId?: string;
+  contact?: string;
 }
 
 export function slugEntreprise(e: { siret: string; nom: string; commune: string }): string {
@@ -59,7 +61,7 @@ export function ficheEntreprisePublique(
   e: EntreprisePubliable,
   aujourdHui?: string,
 ): FicheEntreprisePublique | null {
-  if (e.publication?.etat !== 'publiee' || e.artisanId) return null;
+  if (e.publication?.etat !== 'publiee' || e.artisanId || sansFiche(e.contact)) return null;
   const rgeValide = e.rge && (!aujourdHui || e.rge.valideJusquau >= aujourdHui);
   return {
     slug: slugEntreprise(e),

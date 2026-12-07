@@ -102,6 +102,24 @@ describe('ordre de mise en ligne', () => {
   });
 });
 
+describe('entreprise fermée ou en diffusion partielle', () => {
+  it('jamais de fiche publique, même marquée en ligne', () => {
+    const base = {
+      siret: '73282932000074',
+      nom: 'X',
+      commune: 'BORDEAUX',
+      codePostal: '33000',
+      departement: '33',
+      metiers: ['plombier'],
+      metierPrincipal: 'plombier',
+      publication: { etat: 'publiee' as const, priorite: 2 },
+    };
+    expect(ficheEntreprisePublique({ ...base, contact: 'sans_email' })).not.toBeNull();
+    for (const contact of ['fermee', 'diffusion_partielle', 'introuvable'])
+      expect(ficheEntreprisePublique({ ...base, contact })).toBeNull();
+  });
+});
+
 describe('quota de mise en ligne du jour', () => {
   const ouverte: ConfigPublication = { ...PUBLICATION_DEFAUT, actif: true, parJour: 300 };
   it('livrée fermée : rien n’est mis en ligne par défaut', () => {

@@ -20,6 +20,11 @@ describe('état du contact après vérification au répertoire', () => {
     expect(contactApresVerification('sans_email', 'contactable')).toBe('sans_email');
     expect(contactApresVerification('email_partage', 'opposition')).toBe('email_partage');
     expect(contactApresVerification('sans_email', 'fermee')).toBe('fermee');
+    // Diffusion partielle ou introuvable : mémorisé même sans email, la fiche ne doit pas exister.
+    expect(contactApresVerification('sans_email', 'diffusion_partielle')).toBe(
+      'diffusion_partielle',
+    );
+    expect(contactApresVerification('email_partage', 'introuvable')).toBe('introuvable');
   });
   it('pas encore vérifiée : jamais contactable', () => {
     expect(contactApresVerification('a_verifier', undefined)).toBe('a_verifier');
