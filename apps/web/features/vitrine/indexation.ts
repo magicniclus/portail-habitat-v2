@@ -68,7 +68,7 @@ export function reglesRobots(production: boolean): MetadataRoute.Robots {
 }
 
 /** Index des plans de site des fiches d'entreprises (un plan par tranche de 5 000 adresses). */
-export const PLAN_ENTREPRISES = '/sitemaps/entreprises.xml';
+const PLAN_ENTREPRISES = '/sitemaps/entreprises.xml';
 const cheminPlanEntreprises = (n: number) => `/sitemaps/entreprises/${n}`;
 const XML = '<?xml version="1.0" encoding="UTF-8"?>';
 const NS = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
