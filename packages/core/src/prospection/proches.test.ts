@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEPARTEMENTS_GRANDES_VILLES,
   GRANDES_VILLES,
+  entreprisesPourAnnuaire,
   entreprisesProches,
   pageEntreprisesIndexee,
   pagesGrandesVilles,
@@ -106,5 +107,24 @@ describe('plan de site : pages « métier dans une grande ville »', () => {
     expect(DEPARTEMENTS_GRANDES_VILLES).toContain('33');
     expect(new Set(DEPARTEMENTS_GRANDES_VILLES).size).toBe(DEPARTEMENTS_GRANDES_VILLES.length);
     expect(GRANDES_VILLES).toHaveLength(50);
+  });
+});
+
+describe('annuaire : quelques entreprises seulement, pour combler une page presque vide', () => {
+  const liste = Array.from({ length: 40 }, (_, i) => ({
+    slug: `e-${i}`,
+    nom: `E${i}`,
+    commune: 'Bordeaux',
+    distanceKm: i,
+    rge: false,
+  }));
+
+  it('peu d’artisans inscrits : les 12 plus proches', () => {
+    expect(entreprisesPourAnnuaire(0, liste)).toEqual(liste.slice(0, 12));
+    expect(entreprisesPourAnnuaire(5, liste)).toHaveLength(12);
+  });
+
+  it('assez d’artisans inscrits : aucune entreprise non inscrite', () => {
+    expect(entreprisesPourAnnuaire(6, liste)).toEqual([]);
   });
 });

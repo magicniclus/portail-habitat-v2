@@ -67,6 +67,22 @@ export function entreprisesProches(
  * Grandes villes (slug de la commune) : leurs pages « métier à une ville » sont liées depuis
  * chaque page métier, et peuvent être indexées sur la seule liste des entreprises du secteur.
  */
+/**
+ * Annuaire des artisans vérifiés : les entreprises non inscrites n'y servent qu'à combler une
+ * page presque vide. Dès que le secteur compte assez d'artisans inscrits, elles disparaissent ;
+ * la liste complète reste sur la page « métier à une ville ».
+ */
+const INSCRITS_SUFFISANTS = 6;
+const ENTREPRISES_DANS_ANNUAIRE = 12;
+
+export const annuaireACombler = (nbInscrits: number) => nbInscrits < INSCRITS_SUFFISANTS;
+
+export const entreprisesPourAnnuaire = (
+  nbInscrits: number,
+  entreprises: readonly EntrepriseProche[],
+): EntrepriseProche[] =>
+  annuaireACombler(nbInscrits) ? entreprises.slice(0, ENTREPRISES_DANS_ANNUAIRE) : [];
+
 /** Nom et département de chaque grande ville. */
 const VILLES: readonly (readonly [string, string])[] = [
   ['Paris', '75'],

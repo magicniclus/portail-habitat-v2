@@ -77,6 +77,8 @@ export {
   GRANDES_VILLES,
   NOMS_GRANDES_VILLES,
   RAYON_ENTREPRISES_KM,
+  annuaireACombler,
+  entreprisesPourAnnuaire,
   entreprisesProches,
   pageEntreprisesIndexee,
   pagesGrandesVilles,

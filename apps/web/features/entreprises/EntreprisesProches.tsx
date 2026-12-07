@@ -1,4 +1,5 @@
 import type { EntrepriseProche } from '@ph/core/prospection';
+import type { Route } from 'next';
 import Link from 'next/link';
 import { JsonLd } from '@/features/vitrine/JsonLd';
 import { absolue } from '@/features/vitrine/seo';
@@ -13,11 +14,14 @@ export function EntreprisesProches({
   entreprises,
   metier,
   ville,
+  suite,
 }: {
   entreprises: readonly EntrepriseProche[];
   /** Nom du métier au singulier (« Plombier »). */
   metier: string;
   ville: string;
+  /** Liste courte (annuaire) : lien vers la page qui les montre toutes. */
+  suite?: Route;
 }) {
   if (!entreprises.length) return null;
   const titre = `Autres entreprises : ${metier.toLowerCase()} à ${ville} et à moins de 50 km`;
@@ -64,6 +68,17 @@ export function EntreprisesProches({
           </li>
         ))}
       </ul>
+      {suite ? (
+        <p className="m-0">
+          <Link
+            href={suite}
+            prefetch={false}
+            className="inline-flex min-h-11 items-center font-semibold text-accent-700 underline"
+          >
+            Voir toutes les entreprises : {metier.toLowerCase()} à {ville}
+          </Link>
+        </p>
+      ) : null}
     </section>
   );
 }

@@ -5,6 +5,7 @@ import {
   ecrireFiltresAnnuaire,
   lireFiltresAnnuaire,
 } from '@ph/core/annuaire';
+import { annuaireACombler, entreprisesPourAnnuaire } from '@ph/core/prospection';
 import { trierResultats } from '@ph/firebase/annuaire';
 import { bouton } from '@ph/ui';
 import type { Metadata, Route } from 'next';
@@ -106,8 +107,12 @@ export default async function PageAnnuaire({ searchParams }: { searchParams: Par
       r,
     );
   // Un métier et une ville : les entreprises non inscrites du secteur, sous les artisans vérifiés.
+  // Quelques-unes seulement, et seulement si le secteur compte peu d'artisans inscrits.
+  const nbInscrits = r.premium.length + r.standards.length;
   const entreprises =
-    metierSeul && f.ville && !lieu.inconnu ? await entreprisesDuSecteur(metierSeul, lieu) : [];
+    metierSeul && f.ville && !lieu.inconnu && annuaireACombler(nbInscrits)
+      ? entreprisesPourAnnuaire(nbInscrits, await entreprisesDuSecteur(metierSeul, lieu))
+      : [];
   const options = optionsAnnuaire(f.metier);
   const cle = ecrireFiltresAnnuaire(f);
   const nbActifs = chipsFiltres(f, nomMetier).length;
@@ -171,6 +176,7 @@ export default async function PageAnnuaire({ searchParams }: { searchParams: Par
               entreprises={entreprises}
               metier={nomMetier(metierSeul)}
               ville={lieu.nom}
+              suite={routes.metierVille(metierSeul, lieu.nom)}
             />
           </div>
         ) : null}
