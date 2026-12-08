@@ -140,3 +140,10 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - Bloc « Image » de l’éditeur : bouton d’envoi de fichier (JPEG ou PNG) en plus de l’adresse https. Le navigateur réduit l’image (1 200 px de large, JPEG, 600 Ko au plus) avant l’envoi.
 - Le serveur (action `adminImageEmailProspection`, permission `conversion.configurer`, audit) relit les octets : seuls JPEG et PNG passent, jamais de SVG ; le type annoncé n’est pas cru. Nom tiré du contenu : `prospection/images/{empreinte}.jpg|png`.
 - Règle Storage : lecture publique (les boîtes mail doivent afficher l’image), écriture refusée depuis les navigateurs (serveur seulement) ; couverte par `storage.test.ts`.
+
+## 6 decies. Écrans façon Lemlist : campagne, entreprises, rapports
+
+- **Séquence** : « Début de la séquence » (cible), cartes d’étapes reliées par des « + », réglages de l’étape et éditeur d’email à droite.
+- **Entreprises** : liste filtrable (département, métier, état) avec l’état (à contacter, en séquence, terminée, fiche reprise, retirée, non contactable), l’étape atteinte et le prochain email. Jamais d’email ni de téléphone dans cette liste. `lireEtat`, `etatEntreprise` : `packages/core/src/prospection/etatEntreprise.ts`.
+- **Rapports** : période de 7, 14, 30 ou 90 jours, tuiles (envoyés, délivrés, ouverts, clics, erreurs, spam), barres par jour, détail par email avec objets A et B.
+- **Réponses** : grisé tant que le serveur d’envoi maison (D97) n’existe pas : la détection des réponses en dépend.

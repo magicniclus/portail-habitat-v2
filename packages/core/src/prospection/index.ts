@@ -88,6 +88,13 @@ export {
   type ProjetProposable,
 } from './projetPourProspect';
 export {
+  ETATS_ENTREPRISE,
+  LIBELLES_ETAT_ENTREPRISE,
+  etatEntreprise,
+  lireEtat,
+  type EtatEntreprise,
+} from './etatEntreprise';
+export {
   lirePeriode,
   PERIODES_RAPPORT,
   tauxPct,

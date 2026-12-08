@@ -63,3 +63,4 @@ export {
   reinitialiserModeleEmailAdmin,
 } from './modelesEmail';
 export { enregistrerImageEmail, type BucketImages } from './imagesEmail';
+export { listerEntreprisesProspect, type LigneEntreprise } from './listeEntreprises';

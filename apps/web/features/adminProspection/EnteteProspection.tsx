@@ -4,6 +4,7 @@ import Link from 'next/link';
 const ONGLETS = [
   ['/admin/prospection', 'Tableau'],
   ['/admin/prospection/sequences', 'Séquence'],
+  ['/admin/prospection/entreprises', 'Entreprises'],
   ['/admin/prospection/rapports', 'Rapports'],
   ['/admin/prospection/domaines', 'Domaines d’envoi'],
   ['/admin/prospection/reglages', 'Réglages'],
@@ -30,6 +31,13 @@ export function EnteteProspection({ actif }: { actif: OngletProspection }) {
             {nom}
           </Link>
         ))}
+        <span
+          aria-disabled="true"
+          title="Disponible avec le serveur d’envoi maison (D97)"
+          className="flex min-h-11 items-center px-3 text-sm text-neutre-600"
+        >
+          Réponses (bientôt)
+        </span>
       </nav>
     </>
   );
