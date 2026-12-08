@@ -30,7 +30,7 @@ import { verifierDnsDomaine } from '@/server/dnsDomaine';
  */
 const services = () => ({ db: getFirestore(appAdmin()), horloge: Date.now });
 const fini = (r: { ok: true; data: string | null } | { ok: false; message: string }) => {
-  revalidatePath('/admin/prospection');
+  revalidatePath('/admin/prospection', 'layout');
   return r.ok ? r.data : r.message;
 };
 

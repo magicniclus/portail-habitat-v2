@@ -19,7 +19,7 @@ import { actionAdmin } from '@/server/actionAdmin';
 /** Back-office › Prospection : écritures avec motif et audit. */
 const services = () => ({ db: getFirestore(appAdmin()), horloge: Date.now });
 const fini = (r: { ok: boolean; message?: string }) => {
-  revalidatePath('/admin/prospection');
+  revalidatePath('/admin/prospection', 'layout');
   return r.ok ? null : (r.message ?? 'Erreur');
 };
 
