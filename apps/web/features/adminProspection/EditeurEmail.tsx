@@ -7,7 +7,7 @@ import {
   type ModeleEmailEdite,
 } from '@ph/core/prospection';
 import { Banner, Button, Field, Input, Select } from '@ph/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ConfirmationAdmin } from '@/features/admin/ConfirmationAdmin';
 import {
   enregistrerEmailProspection,
@@ -68,12 +68,15 @@ export function EditeurEmail({
   initial,
   modifie,
   peutConfigurer,
+  onSujet,
 }: {
   nom: string;
   libelle: string;
   initial: ModeleEmailEdite;
   modifie: boolean;
   peutConfigurer: boolean;
+  /** Prévient la séquence quand l'objet change (la carte de l'étape se met à jour en direct). */
+  onSujet?: (sujet: string) => void;
 }) {
   const [m, setM] = useState<ModeleEmailEdite>(initial);
   const [essai, setEssai] = useState<{ ton: 'succes' | 'danger'; texte: string } | null>(null);
@@ -93,10 +96,11 @@ export function EditeurEmail({
     const { sujetB, ...reste } = m;
     return sujetB?.trim() ? { ...reste, sujetB } : reste;
   };
+  useEffect(() => onSujet?.(m.sujet), [m.sujet, onSujet]);
   const contraste = contrasteBlancSur(m.style.bouton);
   const desactive = peutConfigurer ? undefined : 'Permission requise : conversion.configurer';
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="grid content-start gap-3">
         <PanneauIaEmail nom={nom} contenu={m} onProposition={setM} desactive={!peutConfigurer} />
         <section className="grid gap-3 rounded-lg border border-neutre-300 bg-white p-3 sm:grid-cols-2">

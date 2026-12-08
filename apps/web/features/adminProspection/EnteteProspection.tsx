@@ -4,7 +4,6 @@ import Link from 'next/link';
 const ONGLETS = [
   ['/admin/prospection', 'Tableau'],
   ['/admin/prospection/sequences', 'Séquence'],
-  ['/admin/prospection/emails', 'Emails'],
   ['/admin/prospection/domaines', 'Domaines d’envoi'],
   ['/admin/prospection/reglages', 'Réglages'],
 ] as const;
