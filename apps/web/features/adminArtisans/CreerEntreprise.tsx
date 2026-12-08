@@ -3,7 +3,7 @@
 import { Field, Input, Select } from '@ph/ui';
 import { useState } from 'react';
 import { ConfirmationAdmin } from '@/features/admin/ConfirmationAdmin';
-import { creerEntreprise } from './actionsEntreprise';
+import { creerEntreprise } from './actionsEntrepriseServeur';
 
 /** « Créer une entreprise non revendiquée » (COMPTES §3.5) : SIREN obligatoire, hors ligne. */
 export function CreerEntreprise({

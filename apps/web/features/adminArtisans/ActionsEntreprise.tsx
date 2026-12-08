@@ -8,7 +8,7 @@ import {
   recalculerFiche,
   supprimerEntreprise,
   transfererPropriete,
-} from './actionsEntreprise';
+} from './actionsEntrepriseServeur';
 
 const requise = (ok: boolean, p: string) => (ok ? undefined : `Permission requise : ${p}`);
 

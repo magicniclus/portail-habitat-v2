@@ -1,6 +1,6 @@
 'use client';
 
-import { SCRIPT_BANDEAU_COOKIES } from './scriptBandeau';
+import { SCRIPT_BANDEAU_COOKIES } from './scriptBandeauTexte';
 
 /**
  * Script en ligne du bandeau, écrit dans le HTML du serveur seulement : il s'exécute avant le

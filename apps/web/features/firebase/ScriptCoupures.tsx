@@ -1,6 +1,6 @@
 'use client';
 
-import { SCRIPT_COUPURES_FIRESTORE } from './scriptCoupures';
+import { SCRIPT_COUPURES_FIRESTORE } from './scriptCoupuresTexte';
 
 /** Script en ligne écrit par le serveur seulement (même principe que `ScriptBandeau`). */
 export function ScriptCoupures() {

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { SCRIPT_BANDEAU_COOKIES } from '@/features/cookies/scriptBandeau';
-import { SCRIPT_COUPURES_FIRESTORE } from '@/features/firebase/scriptCoupures';
+import { SCRIPT_BANDEAU_COOKIES } from '@/features/cookies/scriptBandeauTexte';
+import { SCRIPT_COUPURES_FIRESTORE } from '@/features/firebase/scriptCoupuresTexte';
 import { doitAfficherMaintenance } from '@/features/erreurs/maintenance';
 import { SCRIPT_APERCU } from '@/features/siteArtisan/apercu';
 import { SCRIPT_SITE } from '@/features/siteArtisan/document';

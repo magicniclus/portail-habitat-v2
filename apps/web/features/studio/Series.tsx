@@ -6,7 +6,7 @@ import { Banner, Button, Field, Input } from '@ph/ui';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
-import { creerSerie, episodeSuivant, supprimerSerie } from './series';
+import { creerSerie, episodeSuivant, supprimerSerie } from './seriesServeur';
 
 /**
  * Séries : une promesse tenue à chaque épisode (« Les erreurs de devis, épisode 3 »). Les séries
