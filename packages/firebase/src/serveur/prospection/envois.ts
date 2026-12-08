@@ -3,8 +3,10 @@ import type { NomModele } from '@ph/core/notifications';
 import {
   creneauEnvoi,
   deciderEnvoiProspection,
+  conditionRemplie,
   etapeProspection,
   type EtapeSequence,
+  varianteSujet,
   projetPourProspect,
   plafondDuJour,
   slugEntreprise,
@@ -28,6 +30,7 @@ import type { Notifier } from '../comptes/services';
 import { lireProjetsPublies } from '../projets/lecture';
 import { lireConfigProspection } from './admin';
 import { compterRetourDomaine } from './domaines';
+import { lireModeleEmailProspection } from './modelesEmail';
 import { compterEmailParModele } from './statsEmails';
 import { rangPremierContact, repartition } from './rang';
 
@@ -129,9 +132,19 @@ export async function autoriserEnvoiProspection(
     return false;
   }
   if (envoi.reserveProspection) return true;
-  await db.collection(collections.emails).doc(envoi.id).update({ reserveProspection: true });
+  // Test A/B : la variante est figée sur l'email au moment de la réservation, pour les retours.
+  const ab = envoi.modele
+    ? await lireModeleEmailProspection(db, envoi.modele).catch(() => null)
+    : null;
+  const variante = ab?.sujetB ? varianteSujet(envoi.refObjet, envoi.modele!) : undefined;
+  await db
+    .collection(collections.emails)
+    .doc(envoi.id)
+    .update({ reserveProspection: true, ...(variante ? { abSujet: variante } : {}) });
   // Une seule fois par email (la nouvelle tentative après panne passe par `reserveProspection`).
-  await compterEmailParModele(db, envoi.modele, 'envoyes', maintenant).catch(() => undefined);
+  await compterEmailParModele(db, envoi.modele, 'envoyes', maintenant, variante).catch(
+    () => undefined,
+  );
   return true;
 }
 
@@ -187,7 +200,13 @@ const CHAMP_EVENEMENT = {
  */
 export async function suivreEvenementProspection(
   db: Firestore,
-  envoi: { refObjet: string; dejaCompte: boolean; domaine?: string; modele?: string },
+  envoi: {
+    refObjet: string;
+    dejaCompte: boolean;
+    domaine?: string;
+    modele?: string;
+    variante?: 'A' | 'B';
+  },
   type: keyof typeof CHAMP_EVENEMENT,
   maintenant: number,
 ): Promise<void> {
@@ -203,9 +222,13 @@ export async function suivreEvenementProspection(
     );
   }
   if (!envoi.dejaCompte)
-    await compterEmailParModele(db, envoi.modele, CHAMP_EVENEMENT[type], maintenant).catch(
-      () => undefined,
-    );
+    await compterEmailParModele(
+      db,
+      envoi.modele,
+      CHAMP_EVENEMENT[type],
+      maintenant,
+      envoi.variante,
+    ).catch(() => undefined);
   if (type !== 'rebond' && type !== 'plainte') return;
   // Le retour compte aussi pour le domaine d'envoi d'où l'email est parti (sa propre réputation).
   if (envoi.domaine && !envoi.dejaCompte) {
@@ -320,7 +343,7 @@ export async function planifierProspection(s: ServicesPlanification): Promise<Bi
             departement: d.get('departement'),
             metierPrincipal: d.get('metierPrincipal'),
           });
-      } else bilan.arretes += 1;
+      } else if (issue === 'arrete') bilan.arretes += 1;
     }
   }
   if (bilan.planifies > 0) {
@@ -390,7 +413,7 @@ async function contacter(
   maintenant: number,
   projets: readonly ProjetProposable[],
   etapes?: readonly EtapeSequence[],
-): Promise<'planifie' | 'arrete' | 'interrompu'> {
+): Promise<'planifie' | 'arrete' | 'interrompu' | 'saute'> {
   const date = Timestamp.fromMillis(maintenant);
   const etape = (d.get('sequence.etape') as number | undefined) ?? 0;
   const suite = etapeProspection(etape, maintenant, etapes);
@@ -411,6 +434,30 @@ async function contacter(
     d.get('publication.etat') !== 'publiee'
   )
     return arreter();
+
+  // Condition sur l'email précédent : non remplie, l'étape est sautée (le délai de cette étape
+  // s'écoule comme si elle était partie). Sans trace de l'email précédent, la condition est ignorée.
+  const condition = etapes?.[etape]?.condition;
+  const idPrecedent = d.get('sequence.dernierEmailId') as string | undefined;
+  if (condition && condition !== 'toujours' && idPrecedent) {
+    const p = await s.db.collection(collections.emails).doc(idPrecedent).get();
+    if (
+      !conditionRemplie(condition, {
+        ouvert: Boolean(p.get('ouvertLe')),
+        clique: Boolean(p.get('cliqueLe')),
+      })
+    ) {
+      await d.ref.update({
+        'sequence.etape': etape + 1,
+        aContacterLe:
+          suite.suivantLe !== undefined
+            ? Timestamp.fromMillis(suite.suivantLe)
+            : FieldValue.delete(),
+        updatedAt: date,
+      });
+      return 'saute';
+    }
+  }
 
   const metier = d.get('metierPrincipal') as string;
   // Un vrai projet ouvert du même département et du même métier, pas encore montré : sinon rien.
@@ -440,6 +487,7 @@ async function contacter(
     sequence: {
       etape: etape + 1,
       dernierLe: date,
+      dernierEmailId: res.email,
       premierLe: (d.get('sequence.premierLe') as Timestamp | undefined) ?? date,
       ...(projet || dejaMontres.length > 0
         ? { projets: [...dejaMontres, ...(projet ? [projet.numero] : [])] }

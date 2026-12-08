@@ -11,12 +11,17 @@ export async function compterEmailParModele(
   modele: string | undefined,
   champ: ChampStatEmail,
   maintenant: number,
+  /** Test A/B de l'objet : les destinataires de l'objet B sont aussi comptés sous « modèle:B ». */
+  variante?: 'A' | 'B',
 ): Promise<void> {
   if (!modele) return;
   await db.doc(chemins.statsProspection('total')).set(
     {
       schemaVersion: 1,
-      parModele: { [modele]: { [champ]: FieldValue.increment(1) } },
+      parModele: {
+        [modele]: { [champ]: FieldValue.increment(1) },
+        ...(variante === 'B' ? { [`${modele}:B`]: { [champ]: FieldValue.increment(1) } } : {}),
+      },
       updatedAt: Timestamp.fromMillis(maintenant),
     },
     { merge: true },

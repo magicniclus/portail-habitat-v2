@@ -16,6 +16,38 @@ export type ModeleProspection = (typeof ETAPES_PROSPECTION)[number]['modele'];
 export interface EtapeSequence {
   modele: string;
   puisJours?: number;
+  /** Condition sur l'email précédent ; non remplie : l'étape est sautée. Absente = toujours. */
+  condition?: ConditionEtape;
+}
+
+export const CONDITIONS = ['toujours', 'ouvert', 'pas_ouvert', 'clique', 'pas_clique'] as const;
+export type ConditionEtape = (typeof CONDITIONS)[number];
+
+export const LIBELLES_CONDITION: Record<ConditionEtape, string> = {
+  toujours: 'Toujours',
+  ouvert: 'Si l’email précédent a été ouvert',
+  pas_ouvert: 'Si l’email précédent n’a pas été ouvert',
+  clique: 'Si l’email précédent a été cliqué',
+  pas_clique: 'Si l’email précédent n’a pas été cliqué',
+};
+
+/** La condition est-elle remplie, au vu de ce qu'a fait l'entreprise de l'email précédent ? */
+export function conditionRemplie(
+  condition: ConditionEtape | undefined,
+  precedent: { ouvert: boolean; clique: boolean },
+): boolean {
+  switch (condition) {
+    case 'ouvert':
+      return precedent.ouvert;
+    case 'pas_ouvert':
+      return !precedent.ouvert;
+    case 'clique':
+      return precedent.clique;
+    case 'pas_clique':
+      return !precedent.clique;
+    default:
+      return true;
+  }
 }
 
 /** Libellés des modèles d'email utilisables comme étape, pour l'écran des séquences. */
@@ -58,6 +90,12 @@ export function validerSequence(
   if (etapes.length > ETAPES_MAX) return non(`Une séquence a ${ETAPES_MAX} étapes au plus.`);
   for (const [i, e] of etapes.entries()) {
     if (!modelesConnus.includes(e.modele)) return non(`Étape ${i + 1} : modèle inconnu.`);
+    if (e.condition !== undefined) {
+      if (!(CONDITIONS as readonly string[]).includes(e.condition))
+        return non(`Étape ${i + 1} : condition inconnue.`);
+      if (i === 0 && e.condition !== 'toujours')
+        return non('La première étape n’a pas d’email précédent : pas de condition.');
+    }
     const derniere = i === etapes.length - 1;
     if (derniere && e.puisJours !== undefined) return non('La dernière étape n’a pas de délai.');
     if (!derniere) {

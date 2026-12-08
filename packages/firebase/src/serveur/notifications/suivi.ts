@@ -113,6 +113,7 @@ export async function appliquerEvenement(
         refObjet: doc.get('refObjet') as string,
         dejaCompte: vus.includes(type),
         ...(doc.get('modele') ? { modele: doc.get('modele') as string } : {}),
+        ...(doc.get('abSujet') ? { variante: doc.get('abSujet') as 'A' | 'B' } : {}),
         ...(doc.get('domaineEnvoi') ? { domaine: doc.get('domaineEnvoi') as string } : {}),
       },
       type,

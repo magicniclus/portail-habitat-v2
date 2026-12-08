@@ -4,6 +4,7 @@ import {
   etapeProspection,
   tailleLot,
   validerSequence,
+  conditionRemplie,
   ETAPES_PROSPECTION,
   LIBELLES_MODELE_PROSPECTION,
   SEQUENCE_PRODUITS,
@@ -83,6 +84,48 @@ describe('séquence de prospection', () => {
       ok: true,
     });
     expect(SEQUENCE_PRODUITS.map((e) => e.modele).join()).not.toMatch(/vis-|prem-|offre/);
+  });
+
+  describe('conditions entre étapes', () => {
+    const connus = ['prospection-fiche', 'prospection-relance-1'];
+    const dessus = { ouvert: true, clique: false };
+    it('une condition porte sur l’email précédent', () => {
+      expect(conditionRemplie(undefined, dessus)).toBe(true);
+      expect(conditionRemplie('toujours', dessus)).toBe(true);
+      expect(conditionRemplie('ouvert', dessus)).toBe(true);
+      expect(conditionRemplie('pas_ouvert', dessus)).toBe(false);
+      expect(conditionRemplie('clique', dessus)).toBe(false);
+      expect(conditionRemplie('pas_clique', dessus)).toBe(true);
+    });
+    it('acceptée sur une étape qui a un email avant elle', () => {
+      expect(
+        validerSequence(
+          [
+            { modele: 'prospection-fiche', puisJours: 5 },
+            { modele: 'prospection-relance-1', condition: 'pas_clique' },
+          ],
+          connus,
+        ),
+      ).toEqual({ ok: true });
+    });
+    it('refusée sur la première étape ou si elle est inconnue', () => {
+      const r1 = validerSequence(
+        [
+          { modele: 'prospection-fiche', puisJours: 5, condition: 'pas_clique' },
+          { modele: 'prospection-relance-1' },
+        ],
+        connus,
+      );
+      expect(r1.ok).toBe(false);
+      const r2 = validerSequence(
+        [
+          { modele: 'prospection-fiche', puisJours: 5 },
+          { modele: 'prospection-relance-1', condition: 'bizarre' as never },
+        ],
+        connus,
+      );
+      expect(r2.ok).toBe(false);
+    });
   });
 
   it('créneau : du lundi au vendredi, de 9 h à 17 h, heure de Paris', () => {

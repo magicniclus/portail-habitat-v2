@@ -125,7 +125,11 @@ export const configProspection = z.object({
   /** Séquence d'emails réglée dans l'admin (1 à 6 étapes) ; absente = séquence du code. */
   sequence: z
     .array(
-      z.strictObject({ modele: z.string().min(3).max(60), puisJours: z.number().int().optional() }),
+      z.strictObject({
+        modele: z.string().min(3).max(60),
+        puisJours: z.number().int().optional(),
+        condition: z.enum(['toujours', 'ouvert', 'pas_ouvert', 'clique', 'pas_clique']).optional(),
+      }),
     )
     .max(6)
     .optional(),
@@ -200,7 +204,11 @@ export const entreeRetraitFiche = z.strictObject({
 export const entreeSequenceProspection = z.strictObject({
   etapes: z
     .array(
-      z.strictObject({ modele: z.string().min(3).max(60), puisJours: z.number().int().optional() }),
+      z.strictObject({
+        modele: z.string().min(3).max(60),
+        puisJours: z.number().int().optional(),
+        condition: z.enum(['toujours', 'ouvert', 'pas_ouvert', 'clique', 'pas_clique']).optional(),
+      }),
     )
     .min(1)
     .max(6),
@@ -255,6 +263,7 @@ const blocEdite = z.discriminatedUnion('type', [
 /** Contenu d'un email de prospection modifié dans l'admin (blocs typés, jamais de HTML). */
 export const contenuEmailProspection = z.strictObject({
   sujet: z.string().min(3).max(70),
+  sujetB: z.string().min(3).max(70).optional(),
   preheader: z.string().max(140),
   style: z.strictObject({
     accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),

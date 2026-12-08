@@ -9,6 +9,7 @@ import {
   signerJeton,
   type EnvoiEnFile,
 } from '@ph/firebase/notifications';
+import { varianteSujet } from '@ph/core/prospection';
 import { lireModeleEmailProspection } from '@ph/firebase/prospection';
 import type { Firestore } from 'firebase-admin/firestore';
 import { encoreValable } from './conditions';
@@ -119,6 +120,8 @@ export async function traiterEnvoi(
       : null;
     const rendu = await rendreEmail(nom, donnees, {
       ...(surcharge ? { surcharge } : {}),
+      // Test A/B de l'objet : choix stable par entreprise, seulement si un objet B existe.
+      ...(surcharge?.sujetB ? { variante: varianteSujet(envoi.refObjet, nom) } : {}),
       espace: envoi.artisanId ? 'pro' : 'particulier',
       pied: { preferences, desabonnement, aide: `${c.urlSite}/aide`, editeur: c.editeur },
     });

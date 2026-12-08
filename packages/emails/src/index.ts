@@ -68,6 +68,8 @@ function blocDepuisEdite(b: BlocEdite, v: Record<string, string>): Bloc {
 export interface ContexteRendu {
   /** Version de l'email modifiée dans l'admin (prospection) : remplace le texte et les couleurs du code. */
   surcharge?: ModeleEmailEdite;
+  /** Objet à utiliser quand l'email modifié a un objet B (test A/B). */
+  variante?: 'A' | 'B';
   /** Espace de la personne, pour les modèles communs (sécurité). */
   espace?: Theme;
   pied: PiedEmail;
@@ -118,7 +120,7 @@ export async function rendreEmail(
   const [html, texte] = await Promise.all([render(element), render(element, { plainText: true })]);
   return {
     sujet: sur
-      ? `${essai ? '[Essai] ' : ''}${remplirVariables(sur.sujet, valeurs)}`
+      ? `${essai ? '[Essai] ' : ''}${remplirVariables(ctx.variante === 'B' && sur.sujetB ? sur.sujetB : sur.sujet, valeurs)}`
       : donnees.variante === 'B' && m.sujetB
         ? m.sujetB(donnees)
         : m.sujet(donnees),

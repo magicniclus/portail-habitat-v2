@@ -18,6 +18,8 @@ export type BlocEdite =
 
 export interface ModeleEmailEdite {
   sujet: string;
+  /** Objet B d'un test A/B : la moitié des entreprises le reçoit (choix stable par entreprise). */
+  sujetB?: string;
   preheader: string;
   style: { accent: string; bouton: string };
   blocs: BlocEdite[];
@@ -26,6 +28,17 @@ export interface ModeleEmailEdite {
 export const BLOCS_MAX = 20;
 export const SUJET_MAX = 70;
 const HEX = /^#[0-9a-f]{6}$/i;
+
+/** Variante d'objet (A ou B) d'une entreprise pour un email : stable, répartie à peu près moitié-moitié. */
+export function varianteSujet(refObjet: string, modele: string): 'A' | 'B' {
+  // FNV-1a, puis brassage final : une répartition régulière même sur des numéros qui se suivent.
+  let h = 0x811c9dc5;
+  for (const c of `${refObjet}:${modele}`) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+  h ^= h >>> 15;
+  h = Math.imul(h, 0x2c1b3c6d) >>> 0;
+  h ^= h >>> 12;
+  return (h & 1) === 0 ? 'A' : 'B';
+}
 
 export const remplirVariables = (texte: string, valeurs: Partial<Record<string, string>>) =>
   texte.replace(/\{\{(\w+)\}\}/g, (_m, v: string) => valeurs[v] ?? '');
@@ -43,6 +56,7 @@ export const contrasteBlancSur = (hex: string) => 1.05 / (luminance(hex) + 0.05)
 
 const textesDe = (m: ModeleEmailEdite) => [
   m.sujet,
+  ...(m.sujetB ? [m.sujetB] : []),
   m.preheader,
   ...m.blocs.flatMap((b) => ('texte' in b ? [b.texte] : b.type === 'image' ? [b.alt] : [])),
 ];
@@ -58,6 +72,8 @@ export function controlerModeleEmail(
   const non = (message: string) => ({ ok: false as const, message });
   if (m.sujet.trim().length < 3 || m.sujet.length > SUJET_MAX)
     return non(`Le sujet fait de 3 à ${SUJET_MAX} caractères.`);
+  if (m.sujetB !== undefined && (m.sujetB.trim().length < 3 || m.sujetB.length > SUJET_MAX))
+    return non(`L’objet B fait de 3 à ${SUJET_MAX} caractères.`);
   if (m.blocs.length < 1 || m.blocs.length > BLOCS_MAX)
     return non(`Un email a de 1 à ${BLOCS_MAX} blocs.`);
   const textes = textesDe(m);

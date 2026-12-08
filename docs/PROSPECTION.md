@@ -121,3 +121,9 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - **Par email** : `prospectionStats/total.parModele.{modèle}` cumule partis, délivrés, ouverts, clics, erreurs et spam. Un email est compté une seule fois au départ (`reserveProspection`) et une seule fois par type de retour. Affiché sur chaque carte de l'onglet Emails (ouvertures indicatives, erreurs et spam avec pastille de santé). Aucun chiffre avant le premier envoi.
 - **« M'envoyer un essai »** : envoie l'email tel qu'il est à l'écran (couleurs, blocs, mention d'origine) **à l'adresse de la personne connectée, jamais à une entreprise**, par `notifier()` avec le modèle `prospection-essai` (catégorie transactionnelle : indépendant de l'interrupteur des envois, hors statistiques et hors séquence). Objet préfixé « [Essai] ». Contrôles de contenu identiques à l'enregistrement ; 20 essais par heure au plus ; audit `adminEssaiEmailProspection`.
 - Avant le serveur d'envoi maison, un essai reste en file tant qu'aucun fournisseur n'est configuré.
+
+## 6 septies. Conditions entre étapes et test A/B de l’objet
+
+- **Condition d’une étape** (à partir de la 2ᵉ) : « toujours », ou selon que l’email précédent a été ouvert / cliqué. Si la condition n’est pas remplie, l’étape est sautée et son délai s’écoule quand même. Les clics sont fiables ; les ouvertures sont indicatives (protection de confidentialité d’Apple).
+- **Test A/B** : un objet B facultatif par email ; la moitié des entreprises (répartition stable par fiche) le reçoit. Les chiffres de B sont comptés à part (`parModele.{modèle}:B`), A = total − B. Pas de conclusion avant 100 envois par version ; comparer les clics.
+- Aucun envoi réel : tout reste derrière l’interrupteur, livré sur arrêt.

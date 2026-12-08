@@ -1,8 +1,11 @@
 'use client';
 
 import {
+  CONDITIONS,
+  LIBELLES_CONDITION,
   LIBELLES_MODELE_PROSPECTION,
   SEQUENCE_PRODUITS,
+  type ConditionEtape,
   type EtapeSequence,
 } from '@ph/core/prospection';
 import { Button, Field, Input, Select } from '@ph/ui';
@@ -10,10 +13,14 @@ import { useState } from 'react';
 import { ConfirmationAdmin } from '@/features/admin/ConfirmationAdmin';
 import { enregistrerSequenceProspection } from './actions';
 
-type Etape = { modele: string; puisJours: number };
+type Etape = { modele: string; puisJours: number; condition: ConditionEtape };
 
 const versSaisie = (e: readonly EtapeSequence[]): Etape[] =>
-  e.map((x) => ({ modele: x.modele, puisJours: x.puisJours ?? 5 }));
+  e.map((x) => ({
+    modele: x.modele,
+    puisJours: x.puisJours ?? 5,
+    condition: x.condition ?? 'toujours',
+  }));
 
 /** Jour (à partir du premier email) où part chaque étape. */
 const jours = (etapes: Etape[]) =>
@@ -62,6 +69,20 @@ export function EditeurSequence({
                   </option>
                 ))}
               </Select>
+              {i > 0 ? (
+                <Select
+                  aria-label={`Condition de l’étape ${i + 1}`}
+                  value={e.condition}
+                  onChange={(ev) => modifier(i, { condition: ev.target.value as ConditionEtape })}
+                  className="mt-2"
+                >
+                  {CONDITIONS.map((c) => (
+                    <option key={c} value={c}>
+                      {LIBELLES_CONDITION[c]}
+                    </option>
+                  ))}
+                </Select>
+              ) : null}
             </Field>
             {i < etapes.length - 1 ? (
               <Field label="Puis attendre (jours)">
@@ -115,7 +136,9 @@ export function EditeurSequence({
             {j === 0 ? 'jour 0' : `jour ${j}`}
           </span>
         ))}
-        . Les envois partent du lundi au vendredi, de 9 h à 17 h.
+        . Les envois partent du lundi au vendredi, de 9 h à 17 h. Une étape dont la condition n’est
+        pas remplie est sautée, son délai s’écoule comme si elle était partie. Les clics sont
+        fiables ; les ouvertures sont indicatives.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -126,7 +149,7 @@ export function EditeurSequence({
             setEtapes([
               ...etapes.slice(0, -1),
               { ...etapes.at(-1)!, puisJours: 7 },
-              { modele: 'prospection-relance-2', puisJours: 5 },
+              { modele: 'prospection-relance-2', puisJours: 5, condition: 'toujours' },
             ])
           }
         >
@@ -149,6 +172,8 @@ export function EditeurSequence({
               etapes: etapes.map((e, i) => ({
                 modele: e.modele,
                 ...(i < etapes.length - 1 ? { puisJours: e.puisJours } : {}),
+                // Pas de condition sur la première étape : aucun email avant elle.
+                ...(i > 0 && e.condition !== 'toujours' ? { condition: e.condition } : {}),
               })),
               motif,
             })

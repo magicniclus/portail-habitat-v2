@@ -88,6 +88,11 @@ export function EditeurEmail({
     [c[i], c[j]] = [c[j]!, c[i]!];
     setM({ ...m, blocs: c });
   };
+  // Un objet B vide n'existe pas : on ne l'envoie pas au serveur.
+  const propre = (): ModeleEmailEdite => {
+    const { sujetB, ...reste } = m;
+    return sujetB?.trim() ? { ...reste, sujetB } : reste;
+  };
   const contraste = contrasteBlancSur(m.style.bouton);
   const desactive = peutConfigurer ? undefined : 'Permission requise : conversion.configurer';
   return (
@@ -97,6 +102,13 @@ export function EditeurEmail({
         <section className="grid gap-3 rounded-lg border border-neutre-300 bg-white p-3 sm:grid-cols-2">
           <Field label="Objet (70 caractères au plus)">
             <Input value={m.sujet} onChange={(e) => setM({ ...m, sujet: e.target.value })} />
+          </Field>
+          <Field label="Objet B : test A/B, facultatif (la moitié des entreprises le reçoit)">
+            <Input
+              value={m.sujetB ?? ''}
+              placeholder="Laissez vide pour ne pas tester"
+              onChange={(e) => setM({ ...m, sujetB: e.target.value })}
+            />
           </Field>
           <Field label="Texte d’aperçu (dans la boîte de réception)">
             <Input
@@ -165,7 +177,7 @@ export function EditeurEmail({
             titre={`Enregistrer : ${libelle}`}
             description="Cette version sera utilisée à la place de celle du code pour les prochains envois. Les envois restent sur arrêt tant que vous ne les lancez pas."
             desactive={desactive}
-            onConfirmer={(motif) => enregistrerEmailProspection({ nom, contenu: m, motif })}
+            onConfirmer={(motif) => enregistrerEmailProspection({ nom, contenu: propre(), motif })}
           />
           <Button
             type="button"
@@ -174,7 +186,7 @@ export function EditeurEmail({
             onClick={async () => {
               setEssaiEnCours(true);
               setEssai(null);
-              const e = await envoyerEssaiEmailProspection(nom, m);
+              const e = await envoyerEssaiEmailProspection(nom, propre());
               setEssaiEnCours(false);
               setEssai(
                 e

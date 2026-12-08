@@ -21,6 +21,7 @@ interface Services {
 
 const contenu = (d: FirebaseFirestore.DocumentData): ModeleEmailEdite => ({
   sujet: d.sujet,
+  ...(d.sujetB ? { sujetB: d.sujetB } : {}),
   preheader: d.preheader,
   style: d.style,
   blocs: d.blocs,

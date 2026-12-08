@@ -4,6 +4,7 @@ import {
   controlerModeleEmail,
   MODELES_DE_DEPART,
   remplirVariables,
+  varianteSujet,
   type ModeleEmailEdite,
 } from './modeleEmail';
 
@@ -118,6 +119,30 @@ describe('contrôle d’un modèle d’email de prospection', () => {
     { ...BON, blocs: Array.from({ length: 21 }, () => BON.blocs[1]!) },
     /blocs/i,
   );
+});
+
+describe('test A/B de l’objet', () => {
+  it('la variante est stable pour une entreprise et un email, et se répartit', () => {
+    const v = varianteSujet('entreprisesProspect/55210055400013', 'prospection-fiche');
+    expect(['A', 'B']).toContain(v);
+    expect(varianteSujet('entreprisesProspect/55210055400013', 'prospection-fiche')).toBe(v);
+    const tirage = Array.from({ length: 400 }, (_, i) =>
+      varianteSujet(`entreprisesProspect/${i}`, 'prospection-fiche'),
+    );
+    const b = tirage.filter((x) => x === 'B').length;
+    expect(b).toBeGreaterThan(150);
+    expect(b).toBeLessThan(250);
+  });
+  it('l’objet B suit les mêmes règles que l’objet A', () => {
+    expect(controlerModeleEmail({ ...BON, sujetB: 'Votre fiche {{nom}}' })).toEqual({ ok: true });
+    for (const sujetB of [
+      'Des leads pour vous',
+      'Dès 29 € par mois',
+      'Bonjour {{prenom}}',
+      'x'.repeat(71),
+    ])
+      expect(controlerModeleEmail({ ...BON, sujetB }).ok).toBe(false);
+  });
 });
 
 describe('points de départ', () => {

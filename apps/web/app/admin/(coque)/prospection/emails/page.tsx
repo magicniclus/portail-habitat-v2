@@ -40,7 +40,7 @@ export default async function PageEmailsProspection() {
                 <Badge tone="neutre">Version d’origine</Badge>
               )}
             </p>
-            <StatsEmail c={stats[nom]} />
+            <StatsEmail c={stats[nom]} b={stats[`${nom}:B`]} />
             <Link
               href={`/admin/prospection/emails/${nom}` as Route}
               className="text-sm font-semibold text-accent-700"

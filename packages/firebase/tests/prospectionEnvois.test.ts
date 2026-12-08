@@ -9,6 +9,8 @@ import { empreinteEmail, notifier, type Envoi } from '../src/serveur/notificatio
 import {
   alerterProspects,
   autoriserEnvoiProspection,
+  enregistrerModeleEmailAdmin,
+  lireStatsParModele,
   importerEntreprisesProspect,
   lancerProspectionAdmin,
   lireConfigProspection,
@@ -314,6 +316,94 @@ describe('envois de prospection', () => {
       'prospection-relance-2',
     ]);
     expect((await fiche(RGE)).aContacterLe).toBeUndefined();
+  });
+
+  it('condition « pas cliqué » : l’étape est sautée pour ceux qui ont cliqué, les autres la reçoivent', async () => {
+    await lancerProspectionAdmin(
+      { db, horloge: () => T - 1000 },
+      { acteurUid: 'proprio', motif: 'Lancement' },
+    );
+    await db.doc(chemins.configProspection()).set(
+      {
+        sequence: [
+          { modele: 'prospection-fiche', puisJours: 5 },
+          { modele: 'prospection-relance-1', puisJours: 7, condition: 'pas_clique' },
+          { modele: 'prospection-relance-2' },
+        ],
+      },
+      { merge: true },
+    );
+    await planifierProspection(services(T));
+    // L'entreprise RGE a cliqué sur le premier email.
+    const idRge = (await fiche(RGE)).sequence.dernierEmailId as string;
+    await db
+      .collection(collections.emails)
+      .doc(idRge)
+      .update({ cliqueLe: Timestamp.fromMillis(T + J) });
+    expect((await planifierProspection(services(T + 6 * J))).planifies).toBe(2);
+    expect((await fiche(RGE)).sequence.etape).toBe(2);
+    expect((await planifierProspection(services(T + 20 * J))).planifies).toBe(3);
+    const mesModeles = (await envois())
+      .filter((m) => m.refObjet.endsWith(RGE))
+      .map((m) => m.modele);
+    expect(mesModeles.sort()).toEqual(['prospection-fiche', 'prospection-relance-2']);
+  });
+
+  it('test A/B de l’objet : variante figée sur l’email, comptée à part, seulement si un objet B existe', async () => {
+    await lancerProspectionAdmin(
+      { db, horloge: () => T - 1000 },
+      { acteurUid: 'proprio', motif: 'Lancement' },
+    );
+    await enregistrerModeleEmailAdmin(
+      { db, horloge: () => T },
+      {
+        acteurUid: 'a1',
+        nom: 'prospection-fiche',
+        contenu: {
+          sujet: 'La fiche de {{nom}}',
+          sujetB: 'Votre fiche est en ligne, {{nom}}',
+          preheader: 'Reprenez-la ou faites-la supprimer',
+          style: { accent: '#0a6650', bouton: '#0a6650' },
+          blocs: [
+            { type: 'titre', texte: 'Bonjour {{nom}}' },
+            { type: 'bouton', texte: 'Voir ma fiche', url: '{{lien}}' },
+          ],
+        },
+        motif: 'Test A/B',
+      },
+    );
+    await planifierProspection(services(T));
+    const docs = (await db.collection(collections.emails).get()).docs;
+    for (const d of docs)
+      await autoriserEnvoiProspection(
+        db,
+        { id: d.id, refObjet: d.get('refObjet'), modele: d.get('modele') },
+        T,
+      );
+    const apres = (await db.collection(collections.emails).get()).docs;
+    const b = apres.filter((d) => d.get('abSujet') === 'B').length;
+    expect(apres.every((d) => ['A', 'B'].includes(d.get('abSujet')))).toBe(true);
+    const stats = await lireStatsParModele(db);
+    expect(stats['prospection-fiche']!.envoyes).toBe(docs.length);
+    expect(stats['prospection-fiche:B']?.envoyes ?? 0).toBe(b);
+  });
+
+  it('sans objet B : aucune variante, aucun compteur B', async () => {
+    await lancerProspectionAdmin(
+      { db, horloge: () => T - 1000 },
+      { acteurUid: 'proprio', motif: 'Lancement' },
+    );
+    await planifierProspection(services(T));
+    const d = (await db.collection(collections.emails).get()).docs[0]!;
+    await autoriserEnvoiProspection(
+      db,
+      { id: d.id, refObjet: d.get('refObjet'), modele: d.get('modele') },
+      T,
+    );
+    expect(
+      (await db.collection(collections.emails).doc(d.id).get()).get('abSujet'),
+    ).toBeUndefined();
+    expect(Object.keys(await lireStatsParModele(db))).toEqual(['prospection-fiche']);
   });
 
   it('en cours de séquence : fiche supprimée ou adresse désabonnée, la suite ne part pas', async () => {
