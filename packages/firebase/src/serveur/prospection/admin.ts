@@ -39,6 +39,12 @@ export async function lireConfigProspection(db: Firestore): Promise<ConfigProspe
   const brute = d.sequence as EtapeSequence[] | undefined;
   const sequence =
     Array.isArray(brute) && validerSequence(brute, MODELES_SEQUENCE).ok ? brute : undefined;
+  const listes = (v: unknown): string[] =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  const c = d.cible as { departements?: unknown; metiers?: unknown } | undefined;
+  const cible = c
+    ? { departements: listes(c.departements), metiers: listes(c.metiers) }
+    : undefined;
   return {
     actif: d.actif === true,
     plafondJour: nombre(d.plafondJour, CONFIG_PROSPECTION_DEFAUT.plafondJour),
@@ -47,6 +53,7 @@ export async function lireConfigProspection(db: Firestore): Promise<ConfigProspe
     seuilPlaintePct: nombre(d.seuilPlaintePct, CONFIG_PROSPECTION_DEFAUT.seuilPlaintePct),
     ...(allumeLe !== undefined ? { allumeLe } : {}),
     ...(sequence ? { sequence } : {}),
+    ...(cible && (cible.departements.length || cible.metiers.length) ? { cible } : {}),
     ...(arretLe !== undefined
       ? {
           arretAuto: {
@@ -104,11 +111,23 @@ export async function reglerProspectionAdmin(
 /** Séquence d'emails de la prospection : étapes, délais, modèles. Ne touche jamais à l'interrupteur. */
 export async function reglerSequenceProspectionAdmin(
   s: Services,
-  e: { acteurUid: string; etapes: EtapeSequence[]; motif: string },
+  e: {
+    acteurUid: string;
+    etapes: EtapeSequence[];
+    cible?: { departements: string[]; metiers: string[] } | undefined;
+    motif: string;
+  },
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   const v = validerSequence(e.etapes, MODELES_SEQUENCE);
   if (!v.ok) return v;
-  await ecrire(s, e, 'adminSequenceProspection', { sequence: e.etapes }, { sequence: e.etapes });
+  const cible = e.cible ?? { departements: [], metiers: [] };
+  await ecrire(
+    s,
+    e,
+    'adminSequenceProspection',
+    { sequence: e.etapes, cible },
+    { sequence: e.etapes, cible },
+  );
   return { ok: true };
 }
 

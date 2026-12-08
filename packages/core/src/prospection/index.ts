@@ -87,6 +87,13 @@ export {
   type ProjetDansEmail,
   type ProjetProposable,
 } from './projetPourProspect';
+export {
+  CIBLE_TOUTE_LA_FRANCE,
+  cibleVide,
+  dansCible,
+  lireDepartements,
+  type CibleProspection,
+} from './segment';
 export { cleNom, rapprocher } from './rapprochement';
 export {
   ALERTES_MAX_PAR_PROJET,

@@ -5,6 +5,8 @@ import {
   LIBELLES_CONDITION,
   LIBELLES_MODELE_PROSPECTION,
   SEQUENCE_PRODUITS,
+  lireDepartements,
+  type CibleProspection,
   type ConditionEtape,
   type EtapeSequence,
 } from '@ph/core/prospection';
@@ -33,11 +35,18 @@ const jours = (etapes: Etape[]) =>
  */
 export function EditeurSequence({
   initiale,
+  cibleInitiale,
+  metiers,
   peutConfigurer,
 }: {
   initiale: readonly EtapeSequence[];
+  cibleInitiale: CibleProspection | undefined;
+  metiers: readonly { id: string; nom: string }[];
   peutConfigurer: boolean;
 }) {
+  const [deps, setDeps] = useState((cibleInitiale?.departements ?? []).join(', '));
+  const [choisis, setChoisis] = useState<string[]>([...(cibleInitiale?.metiers ?? [])]);
+  const [erreurCible, setErreurCible] = useState<string | null>(null);
   const [etapes, setEtapes] = useState<Etape[]>(versSaisie(initiale));
   const modifier = (i: number, patch: Partial<Etape>) =>
     setEtapes(etapes.map((e, j) => (j === i ? { ...e, ...patch } : e)));
@@ -128,6 +137,45 @@ export function EditeurSequence({
           </li>
         ))}
       </ol>
+      <fieldset className="grid gap-3 rounded-lg border border-neutre-300 bg-white p-3">
+        <legend className="px-1 text-sm font-bold text-neutre-900">
+          Qui contacter en premier ? (vide = toute la France, tous les métiers)
+        </legend>
+        <Field label="Départements (numéros séparés par des virgules)">
+          <Input
+            value={deps}
+            placeholder="69, 01, 38"
+            onChange={(ev) => setDeps(ev.target.value)}
+          />
+        </Field>
+        {erreurCible ? (
+          <p role="alert" className="m-0 text-sm font-semibold text-neutre-900">
+            {erreurCible}
+          </p>
+        ) : null}
+        <Field label="Métiers (cochez ; rien de coché = tous)">
+          <div className="grid max-h-56 grid-cols-2 gap-x-3 gap-y-1 overflow-auto md:grid-cols-3">
+            {metiers.map((m) => (
+              <label key={m.id} className="flex min-h-11 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={choisis.includes(m.id)}
+                  onChange={(ev) =>
+                    setChoisis(
+                      ev.target.checked ? [...choisis, m.id] : choisis.filter((x) => x !== m.id),
+                    )
+                  }
+                />
+                {m.nom}
+              </label>
+            ))}
+          </div>
+        </Field>
+        <p className="m-0 text-sm text-neutre-800">
+          La cible ne vise que les nouveaux premiers contacts : les entreprises déjà contactées
+          finissent leur séquence.
+        </p>
+      </fieldset>
       <p className="m-0 text-sm text-neutre-800">
         Calendrier :{' '}
         {quand.map((j, i) => (
@@ -167,8 +215,15 @@ export function EditeurSequence({
           titre="Enregistrer la séquence"
           description="Les entreprises déjà en cours passent aux nouvelles étapes au prochain passage. Les envois restent sur arrêt tant que vous ne les lancez pas."
           desactive={peutConfigurer ? undefined : 'Permission requise : conversion.configurer'}
-          onConfirmer={(motif) =>
-            enregistrerSequenceProspection({
+          onConfirmer={(motif) => {
+            const lues = lireDepartements(deps);
+            if (!lues.ok) {
+              setErreurCible(lues.message);
+              return Promise.resolve(lues.message);
+            }
+            setErreurCible(null);
+            return enregistrerSequenceProspection({
+              cible: { departements: lues.departements, metiers: choisis },
               etapes: etapes.map((e, i) => ({
                 modele: e.modele,
                 ...(i < etapes.length - 1 ? { puisJours: e.puisJours } : {}),
@@ -176,8 +231,8 @@ export function EditeurSequence({
                 ...(i > 0 && e.condition !== 'toujours' ? { condition: e.condition } : {}),
               })),
               motif,
-            })
-          }
+            });
+          }}
         />
       </div>
     </div>

@@ -4,6 +4,8 @@ import {
   creneauEnvoi,
   deciderEnvoiProspection,
   conditionRemplie,
+  dansCible,
+  cibleVide,
   etapeProspection,
   type EtapeSequence,
   varianteSujet,
@@ -11,6 +13,7 @@ import {
   plafondDuJour,
   slugEntreprise,
   tailleLot,
+  type CibleProspection,
   type CompteursProspection,
   type DecisionEnvoiProspection,
   type ProjetDansEmail,
@@ -23,6 +26,7 @@ import {
   Timestamp,
   type DocumentSnapshot,
   type Firestore,
+  type Query,
   type QueryDocumentSnapshot,
 } from 'firebase-admin/firestore';
 import { chemins, collections } from '../../chemins';
@@ -293,6 +297,37 @@ async function projetsOuverts(s: ServicesPlanification, maintenant: number) {
     .filter((p) => p.ouvert);
 }
 
+/** Pages de 400 fiches lues au plus pour remplir un lot dans la cible (borne les lectures). */
+const PAGES_CIBLE_MAX = 10;
+
+/**
+ * Lot de fiches à contacter. Sans cible : les `reste` premières. Avec cible : on parcourt la file
+ * par pages et on ne garde que les fiches du bon département et du bon métier.
+ */
+async function lotDuRang(
+  requete: Query,
+  reste: number,
+  cible: CibleProspection | undefined,
+): Promise<QueryDocumentSnapshot[]> {
+  if (!cible) return (await requete.limit(reste).get()).docs;
+  const gardes: QueryDocumentSnapshot[] = [];
+  let apres: QueryDocumentSnapshot | undefined;
+  for (let page = 0; page < PAGES_CIBLE_MAX && gardes.length < reste; page += 1) {
+    const lu = await (apres ? requete.startAfter(apres) : requete).limit(400).get();
+    for (const d of lu.docs) {
+      const metiers = (d.get('metiers') as string[] | undefined) ?? [
+        d.get('metierPrincipal') as string,
+      ];
+      if (dansCible(cible, { departement: d.get('departement') as string, metiers }))
+        gardes.push(d);
+      if (gardes.length >= reste) break;
+    }
+    if (lu.size < 400) break;
+    apres = lu.docs.at(-1);
+  }
+  return gardes;
+}
+
 /**
  * Passage horaire : met en file les emails de prospection dus, relances d'abord, puis premiers
  * contacts, dans la limite du plafond du jour réparti sur les heures de bureau. Ne fait rien tant
@@ -325,10 +360,16 @@ export async function planifierProspection(s: ServicesPlanification): Promise<Bi
   ];
   const premiers: { departement?: unknown; metierPrincipal?: unknown }[] = [];
   const projets = await projetsOuverts(s, maintenant);
-  for (const requete of requetes) {
+  for (const [rang, requete] of requetes.entries()) {
     if (reste <= 0 || bilan.raison) break;
-    const lot = await requete.orderBy('aContacterLe').limit(reste).get();
-    for (const d of lot.docs) {
+    // Le filtre ne vise que les premiers contacts : une entreprise déjà contactée finit sa séquence.
+    const filtre = rang === 1 && !cibleVide(config.cible);
+    const lot = await lotDuRang(
+      requete.orderBy('aContacterLe'),
+      reste,
+      filtre ? config.cible : undefined,
+    );
+    for (const d of lot) {
       const issue = await contacter(s, d, maintenant, projets, config.sequence);
       if (issue === 'interrompu') {
         // Arrêt posé pendant le passage : on s'arrête là, la file reste intacte.

@@ -4,6 +4,7 @@
  * l'allume, depuis l'admin. Il sert aussi d'arrêt d'urgence.
  */
 import type { EtapeSequence } from './sequence';
+import type { CibleProspection } from './segment';
 
 export interface ConfigProspection {
   actif: boolean;
@@ -19,6 +20,8 @@ export interface ConfigProspection {
   arretAuto?: { le: number; motif: 'rebonds' | 'plaintes' };
   /** Séquence réglée dans l'admin ; absente = celle du code (un email, deux relances). */
   sequence?: EtapeSequence[];
+  /** Cible des premiers contacts (départements, métiers) ; absente = toute la France. */
+  cible?: CibleProspection;
 }
 
 export const CONFIG_PROSPECTION_DEFAUT: ConfigProspection = {

@@ -9,6 +9,7 @@ import {
   EnteteProspection,
 } from '@/features/adminProspection/EnteteProspection';
 import { pageAdmin } from '@/server/sessionAdmin';
+import { tousLesMetiers } from '@/server/metiers';
 
 export const metadata: Metadata = { title: 'Séquence · Prospection' };
 
@@ -21,6 +22,8 @@ export default async function PageSequenceProspection() {
       <EnteteProspection actif="/admin/prospection/sequences" />
       <EditeurSequence
         initiale={config.sequence ?? ETAPES_PROSPECTION}
+        cibleInitiale={config.cible}
+        metiers={tousLesMetiers()}
         peutConfigurer={peut('conversion.configurer')}
       />
     </main>

@@ -18,6 +18,12 @@ const PROPOSES = [
   'macon',
 ];
 
+/** Tous les métiers du catalogue, par ordre alphabétique (réglage de la cible de prospection). */
+export const tousLesMetiers = () =>
+  Object.values(METIERS)
+    .map(({ id, nom }) => ({ id, nom }))
+    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+
 export const metiersFiltre = (choisis: readonly string[]) =>
   [...new Set([...PROPOSES, ...choisis])]
     .filter((id) => METIERS[id])

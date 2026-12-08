@@ -60,8 +60,8 @@ const sequence = actionAdmin(
     nom: 'adminSequenceProspection',
     permission: 'conversion.configurer',
   },
-  async ({ motif, etapes }, ctx) => {
-    await reglerSequenceProspectionAdmin(services(), { acteurUid: ctx.uid!, etapes, motif });
+  async ({ motif, etapes, cible }, ctx) => {
+    await reglerSequenceProspectionAdmin(services(), { acteurUid: ctx.uid!, etapes, cible, motif });
   },
 );
 

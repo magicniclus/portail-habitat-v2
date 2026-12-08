@@ -133,6 +133,11 @@ export const configProspection = z.object({
     )
     .max(6)
     .optional(),
+  /** Cible des premiers contacts : départements et métiers ; absente ou vide = toute la France. */
+  cible: z.strictObject({
+  departements: z.array(z.string().regex(/^(\d{2,3}|2[AB])$/)).max(101),
+  metiers: z.array(z.string().min(2).max(60)).max(120),
+}).optional(),
   /** Mise en ligne progressive des fiches publiques : fermée par défaut. */
   publication: z
     .object({
@@ -212,6 +217,10 @@ export const entreeSequenceProspection = z.strictObject({
     )
     .min(1)
     .max(6),
+  cible: z.strictObject({
+  departements: z.array(z.string().regex(/^(\d{2,3}|2[AB])$/)).max(101),
+  metiers: z.array(z.string().min(2).max(60)).max(120),
+}).optional(),
   motif: motifAdmin,
 });
 

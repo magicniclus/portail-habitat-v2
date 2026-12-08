@@ -349,6 +349,25 @@ describe('envois de prospection', () => {
     expect(mesModeles.sort()).toEqual(['prospection-fiche', 'prospection-relance-2']);
   });
 
+  it('cible : seuls les premiers contacts du bon département et du bon métier partent ; les relances continuent', async () => {
+    await lancerProspectionAdmin(
+      { db, horloge: () => T - 1000 },
+      { acteurUid: 'proprio', motif: 'Lancement' },
+    );
+    const cible = (departements: string[], metiers: string[]) =>
+      db.doc(chemins.configProspection()).set({ cible: { departements, metiers } }, { merge: true });
+    await cible(['69'], []);
+    expect((await planifierProspection(services(T))).planifies).toBe(0);
+    await cible(['33'], ['peintre']);
+    expect((await planifierProspection(services(T))).planifies).toBe(0);
+    expect(await envois()).toHaveLength(0);
+    await cible(['33'], ['plombier']);
+    expect((await planifierProspection(services(T))).planifies).toBe(3);
+    // La cible change : les entreprises déjà contactées reçoivent quand même leur relance.
+    await cible(['69'], []);
+    expect((await planifierProspection(services(T + 6 * J))).planifies).toBe(3);
+  });
+
   it('test A/B de l’objet : variante figée sur l’email, comptée à part, seulement si un objet B existe', async () => {
     await lancerProspectionAdmin(
       { db, horloge: () => T - 1000 },

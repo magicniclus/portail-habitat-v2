@@ -127,3 +127,10 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - **Condition d’une étape** (à partir de la 2ᵉ) : « toujours », ou selon que l’email précédent a été ouvert / cliqué. Si la condition n’est pas remplie, l’étape est sautée et son délai s’écoule quand même. Les clics sont fiables ; les ouvertures sont indicatives (protection de confidentialité d’Apple).
 - **Test A/B** : un objet B facultatif par email ; la moitié des entreprises (répartition stable par fiche) le reçoit. Les chiffres de B sont comptés à part (`parModele.{modèle}:B`), A = total − B. Pas de conclusion avant 100 envois par version ; comparer les clics.
 - Aucun envoi réel : tout reste derrière l’interrupteur, livré sur arrêt.
+
+## 6 octies. Segments : cibler par département et par métier
+
+- Réglage dans admin › Prospection › Séquence, « Qui contacter en premier ? » : numéros de départements (séparés par des virgules) et métiers cochés. Vide = toute la France, tous les métiers (D99). Département ET métier doivent correspondre ; un seul métier commun suffit.
+- Stocké dans `config/prospection.cible` (`{ departements, metiers }`), écrit avec la séquence, motif obligatoire, audité.
+- La cible ne vise que les **nouveaux premiers contacts** : une entreprise déjà contactée finit sa séquence. Le filtre se fait à la lecture de la file (pages de 400, 10 pages au plus par passage), sans nouvel index.
+- Logique pure : `packages/core/src/prospection/segment.ts` (`dansCible`, `lireDepartements`).
