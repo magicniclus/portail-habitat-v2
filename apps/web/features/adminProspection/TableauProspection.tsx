@@ -1,6 +1,7 @@
 import { formatNombre } from '@ph/core/format';
 import type { TableauProspection as Tableau } from '@ph/firebase/prospection';
-import { Card, CardBody, CardHeader, CardTitle } from '@ph/ui';
+import { Badge, Card, CardBody, CardHeader, CardTitle, type Tone } from '@ph/ui';
+import { CourbeJours, Entonnoir } from './GraphiquesProspection';
 
 const OBJECTIF = 4000;
 const pct = (n: number, sur: number) => (sur ? `${formatNombre((n / sur) * 100, 1)} %` : '—');
@@ -10,19 +11,28 @@ function Chiffre({
   libelle,
   valeur,
   detail,
+  pastille,
 }: {
   libelle: string;
-  valeur: number;
+  valeur: string;
   detail?: string;
+  pastille?: { tone: Tone; texte: string };
 }) {
   return (
-    <li className="rounded-lg border border-trait p-4">
-      <p className="m-0 text-sm text-neutre-700">{libelle}</p>
-      <p className="m-0 text-2xl font-bold">{formatNombre(valeur)}</p>
+    <li className="grid content-between gap-1 rounded-xl border border-trait bg-white p-4 shadow-sm">
+      <p className="m-0 flex items-center justify-between gap-2 text-sm text-neutre-700">
+        {libelle}
+        {pastille ? <Badge tone={pastille.tone}>{pastille.texte}</Badge> : null}
+      </p>
+      <p className="m-0 text-3xl font-bold tabular-nums">{valeur}</p>
       {detail ? <p className="m-0 text-sm text-neutre-700">{detail}</p> : null}
     </li>
   );
 }
+
+/** Repères de santé d'un domaine d'envoi : au-delà, la délivrabilité se dégrade. */
+const tonSeuil = (taux: number, bon: number, limite: number): Tone =>
+  taux <= bon ? 'succes' : taux <= limite ? 'attention' : 'danger';
 
 type Ligne = { importees?: number; contactees?: number; validees?: number; besoins?: number };
 
@@ -97,7 +107,7 @@ function Repartition({
   );
 }
 
-/** Tableau de bord de la prospection : progression vers l'objectif, entonnoir, 14 derniers jours. */
+/** Tableau de bord de la prospection : objectif, entonnoir, santé des envois, 14 derniers jours. */
 export function TableauProspection({
   t,
   nomMetier,
@@ -105,71 +115,127 @@ export function TableauProspection({
   t: Tableau;
   nomMetier: (id: string) => string;
 }) {
-  const envoyes = t.jours.reduce((n, j) => n + j.envoyes, 0);
   const somme = (c: 'ouverts' | 'clics' | 'rebonds' | 'plaintes') =>
     t.jours.reduce((n, j) => n + j[c], 0);
+  const envoyes = t.jours.reduce((n, j) => n + j.envoyes, 0);
+  const tauxRebond = envoyes ? (somme('rebonds') / envoyes) * 100 : 0;
+  const tauxPlainte = envoyes ? (somme('plaintes') / envoyes) * 100 : 0;
   const avancement = Math.min(100, (t.artisansValides / OBJECTIF) * 100);
+  const enLigne = t.publiees - t.retirees;
   return (
     <div className="grid gap-5">
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            Objectif : {formatNombre(t.artisansValides)} artisans sur {formatNombre(OBJECTIF)}
-          </CardTitle>
-        </CardHeader>
-        <CardBody className="grid gap-2">
-          <div
-            role="progressbar"
-            aria-label="Progression vers 4 000 artisans avec une fiche validée"
-            aria-valuemin={0}
-            aria-valuemax={OBJECTIF}
-            aria-valuenow={Math.min(t.artisansValides, OBJECTIF)}
-            className="h-3 overflow-hidden rounded-pill bg-neutre-100"
-          >
-            <div className="h-full bg-accent-600" style={{ width: `${avancement}%` }} />
+      <section className="grid gap-4 rounded-2xl bg-gradient-to-br from-accent-700 to-accent-900 p-5 text-white shadow-md md:grid-cols-[auto_1fr] md:items-center md:gap-8 md:p-7">
+        <div
+          role="progressbar"
+          aria-label="Progression vers 4 000 artisans avec une fiche validée"
+          aria-valuemin={0}
+          aria-valuemax={OBJECTIF}
+          aria-valuenow={Math.min(t.artisansValides, OBJECTIF)}
+          className="relative mx-auto grid size-32 place-items-center rounded-full"
+          style={{
+            background: `conic-gradient(white ${avancement * 3.6}deg, rgb(255 255 255 / 0.2) 0)`,
+          }}
+        >
+          <div className="grid size-[100px] place-items-center rounded-full bg-accent-800 text-center">
+            <span className="text-2xl font-bold tabular-nums">{formatNombre(avancement, 1)} %</span>
           </div>
-          <p className="m-0 text-sm text-neutre-800">
-            Artisans dont la fiche est validée, toutes origines. Dont {formatNombre(t.validees)}{' '}
-            entreprises de la liste ({formatNombre(t.valideesApresEmail)} après un email) et{' '}
+        </div>
+        <div className="grid gap-1.5">
+          <p className="m-0 text-sm uppercase tracking-wide opacity-80">Objectif</p>
+          <p className="m-0 text-[clamp(26px,4vw,40px)] font-bold leading-tight tabular-nums">
+            {formatNombre(t.artisansValides)} artisans sur {formatNombre(OBJECTIF)}
+          </p>
+          <p className="m-0 text-sm opacity-90">
+            Fiches validées, toutes origines. Dont {formatNombre(t.validees)} entreprises de la
+            liste ({formatNombre(t.valideesApresEmail)} après un email) et{' '}
             {formatNombre(t.viaFacebook)} venus de Facebook.
           </p>
-        </CardBody>
-      </Card>
-      <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-4">
-        <Chiffre libelle="Entreprises recensées" valeur={t.importees} />
+        </div>
+      </section>
+      <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 lg:grid-cols-4">
+        <Chiffre
+          libelle="Emails partis (14 j)"
+          valeur={formatNombre(envoyes)}
+          detail={`${formatNombre(t.enAttente)} entreprises attendent leur premier email`}
+        />
+        <Chiffre
+          libelle="Ouverts (indicatif)"
+          valeur={pct(somme('ouverts'), envoyes)}
+          detail="Les protections de messagerie gonflent ce chiffre."
+        />
+        <Chiffre
+          libelle="Clics"
+          valeur={pct(somme('clics'), envoyes)}
+          detail={`${formatNombre(somme('clics'))} clics sur la fiche`}
+        />
+        <Chiffre
+          libelle="Fiches reprises"
+          valeur={pct(t.valideesApresEmail, t.contactees)}
+          detail={`${formatNombre(t.valideesApresEmail)} sur ${formatNombre(t.contactees)} contactées`}
+        />
+        <Chiffre
+          libelle="Adresses en erreur"
+          valeur={pct(somme('rebonds'), envoyes)}
+          pastille={{
+            tone: tonSeuil(tauxRebond, 2, 5),
+            texte: tauxRebond <= 2 ? 'Sain' : tauxRebond <= 5 ? 'À surveiller' : 'Trop haut',
+          }}
+        />
+        <Chiffre
+          libelle="Signalements spam"
+          valeur={pct(somme('plaintes'), envoyes)}
+          pastille={{
+            tone: tonSeuil(tauxPlainte, 0.1, 0.3),
+            texte: tauxPlainte <= 0.1 ? 'Sain' : tauxPlainte <= 0.3 ? 'À surveiller' : 'Trop haut',
+          }}
+        />
         <Chiffre
           libelle="Fiches en ligne"
-          valeur={t.publiees - t.retirees}
-          detail={`${formatNombre(t.indexables)} proposées à Google · ${formatNombre(t.retirees)} supprimées`}
+          valeur={formatNombre(enLigne)}
+          detail={`${formatNombre(t.indexables)} proposées à Google`}
         />
         <Chiffre
           libelle="Contactables par email"
-          valeur={t.contactables}
-          detail={`${formatNombre(t.enAttente)} attendent leur premier email`}
-        />
-        <Chiffre
-          libelle="Entreprises contactées"
-          valeur={t.contactees}
-          detail={`${pct(t.valideesApresEmail, t.contactees)} ont repris leur fiche`}
+          valeur={formatNombre(t.contactables)}
+          detail={`sur ${formatNombre(t.importees)} recensées`}
         />
       </ul>
-      <Card>
-        <CardHeader>
-          <CardTitle>14 derniers jours</CardTitle>
-        </CardHeader>
-        <CardBody className="grid gap-3 overflow-x-auto">
-          <p className="m-0 text-sm text-neutre-800">
-            {formatNombre(envoyes)} emails partis · ouverts {pct(somme('ouverts'), envoyes)} · clics{' '}
-            {pct(somme('clics'), envoyes)} · adresses en erreur {pct(somme('rebonds'), envoyes)} ·
-            signalements {pct(somme('plaintes'), envoyes)}
-          </p>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Entonnoir</CardTitle>
+          </CardHeader>
+          <CardBody>
+            <Entonnoir
+              etapes={[
+                { libelle: 'Recensées', valeur: t.importees },
+                { libelle: 'Contactables par email', valeur: t.contactables, sur: t.importees },
+                { libelle: 'Contactées', valeur: t.contactees, sur: t.contactables },
+                { libelle: 'Ont cliqué (14 j)', valeur: somme('clics'), sur: envoyes },
+                { libelle: 'Fiche reprise', valeur: t.valideesApresEmail, sur: t.contactees },
+              ]}
+            />
+          </CardBody>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>14 derniers jours</CardTitle>
+          </CardHeader>
+          <CardBody>
+            <CourbeJours jours={t.jours} />
+          </CardBody>
+        </Card>
+      </div>
+      <details className="rounded-xl border border-trait bg-white p-4">
+        <summary className="cursor-pointer text-sm font-semibold">Détail jour par jour</summary>
+        <div className="mt-3 overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="text-left text-neutre-700">
                 {[
                   'Jour',
                   'Fiches en ligne',
-                  'Emails partis',
+                  'Partis',
                   'Ouverts',
                   'Clics',
                   'Erreurs',
@@ -202,8 +268,8 @@ export function TableauProspection({
               ))}
             </tbody>
           </table>
-        </CardBody>
-      </Card>
+        </div>
+      </details>
       <div className="grid gap-5 lg:grid-cols-2">
         <Repartition
           titre="Par département"
