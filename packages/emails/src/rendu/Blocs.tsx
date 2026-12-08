@@ -69,14 +69,16 @@ export function RenduBloc({ bloc: b, charte: t }: { bloc: Bloc; charte: CharteEm
           href={b.url}
           style={{
             display: 'inline-block',
-            padding: '14px 26px',
+            // Hauteur d'environ 45 px obtenue par le calage (13 + 19 + 13), pas par minHeight : le texte reste centré.
+            padding: '13px 28px',
             borderRadius: 10,
             background: t.action,
             color: c.blanc,
             fontSize: 16,
+            lineHeight: '20px',
             fontWeight: 700,
+            textAlign: 'center',
             textDecoration: 'none',
-            minHeight: 44,
           }}
         >
           {b.texte}
