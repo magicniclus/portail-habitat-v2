@@ -8,7 +8,8 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const [fichier, cle] = process.argv.slice(2);
-if (!fichier) throw new Error('Usage : node scripts/envVersVercel.mjs <cles.env> [compte-de-service.json]');
+if (!fichier)
+  throw new Error('Usage : node scripts/envVersVercel.mjs <cles.env> [compte-de-service.json]');
 const PROJET = 'portail-travaux';
 const variables = {};
 for (const ligne of readFileSync(fichier, 'utf8').split(/\r?\n/)) {
@@ -22,7 +23,19 @@ if (cle) {
 }
 let ok = 0;
 for (const [nom, valeur] of Object.entries(variables)) {
-  const args = ['dlx', 'vercel', 'env', 'add', nom, '--environment', 'production,preview', '--force', '--yes', '-p', PROJET];
+  const args = [
+    'dlx',
+    'vercel',
+    'env',
+    'add',
+    nom,
+    '--environment',
+    'production,preview',
+    '--force',
+    '--yes',
+    '-p',
+    PROJET,
+  ];
   args.push(nom.startsWith('NEXT_PUBLIC_') ? '--no-sensitive' : '--sensitive');
   const r = spawnSync('pnpm', args, { input: valeur, encoding: 'utf8', shell: true });
   if (r.status === 0) ok += 1;

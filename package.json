@@ -7,6 +7,8 @@
   },
   "scripts": {
     "dev": "turbo run dev emulateurs",
+    "vercel:env": "node scripts/envVersVercel.mjs",
+    "functions:preparer": "node scripts/preparerFunctionsDeploiement.mjs",
     "dev:web": "node -e \"require('fs').rmSync('apps/web/.next',{recursive:true,force:true})\" && pnpm --filter @ph/web dev",
     "emulateurs": "firebase emulators:start --project demo-portail-travaux --import=.emulateurs --export-on-exit",
     "build": "turbo run build",

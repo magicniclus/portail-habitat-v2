@@ -33,5 +33,8 @@ writeFileSync(
   `${cible}/firebase.json`,
   JSON.stringify({ functions: [{ ...fonctions, source: '.', ignore: ['node_modules'] }] }, null, 2),
 );
-execSync('npm install --omit=dev --no-audit --no-fund --ignore-scripts', { cwd: cible, stdio: 'inherit' });
+execSync('npm install --omit=dev --no-audit --no-fund --ignore-scripts', {
+  cwd: cible,
+  stdio: 'inherit',
+});
 console.log(`Prêt : ${cible}/ (déployer avec -c ${cible}/firebase.json)`);
