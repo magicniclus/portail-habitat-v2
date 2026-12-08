@@ -247,8 +247,8 @@ export function EtapeCoordonnees({
             defaultChecked
             className="rounded-[10px] bg-accent-100 px-3.5 text-sm leading-[22px]"
           >
-            Recevoir aussi jusqu&apos;à 3 devis gratuits d&apos;artisans vérifiés près de chez moi,
-            sans engagement.
+            J&apos;accepte d&apos;être recontacté par des professionnels partenaires pour mon
+            projet.
           </Checkbox>
           {contexte.planId ? <OptionsPlan /> : null}
           <div>
