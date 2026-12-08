@@ -355,7 +355,9 @@ describe('envois de prospection', () => {
       { acteurUid: 'proprio', motif: 'Lancement' },
     );
     const cible = (departements: string[], metiers: string[]) =>
-      db.doc(chemins.configProspection()).set({ cible: { departements, metiers } }, { merge: true });
+      db
+        .doc(chemins.configProspection())
+        .set({ cible: { departements, metiers } }, { merge: true });
     await cible(['69'], []);
     expect((await planifierProspection(services(T))).planifies).toBe(0);
     await cible(['33'], ['peintre']);
