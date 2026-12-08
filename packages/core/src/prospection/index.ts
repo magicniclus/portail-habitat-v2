@@ -50,7 +50,7 @@ export {
   VARIABLES_EMAIL,
   contrasteBlancSur,
   controlerModeleEmail,
-  MODELES_DE_DEPART,
+  modelesDeDepart,
   remplirVariables,
   type BlocEdite,
   type ModeleEmailEdite,

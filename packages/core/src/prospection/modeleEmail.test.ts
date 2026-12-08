@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   contrasteBlancSur,
   controlerModeleEmail,
-  MODELES_DE_DEPART,
+  modelesDeDepart,
   remplirVariables,
   type ModeleEmailEdite,
 } from './modeleEmail';
@@ -108,7 +108,10 @@ describe('contrôle d’un modèle d’email de prospection', () => {
 });
 
 describe('points de départ', () => {
-  it.each(Object.entries(MODELES_DE_DEPART))('%s respecte les règles de contenu', (_nom, m) => {
-    expect(controlerModeleEmail(m)).toEqual({ ok: true });
-  });
+  it.each(Object.entries(modelesDeDepart({ accent: '#0a6650', bouton: '#0a6650' })))(
+    '%s respecte les règles de contenu',
+    (_nom, m) => {
+      expect(controlerModeleEmail(m)).toEqual({ ok: true });
+    },
+  );
 });

@@ -1,4 +1,4 @@
-import { LIBELLES_MODELE_PROSPECTION, MODELES_DE_DEPART } from '@ph/core/prospection';
+import { LIBELLES_MODELE_PROSPECTION } from '@ph/core/prospection';
 import { appAdmin } from '@ph/firebase/admin';
 import { lireModeleEmailProspection, MODELES_MODIFIABLES } from '@ph/firebase/prospection';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -6,6 +6,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { EditeurEmail } from '@/features/adminProspection/EditeurEmail';
+import { MODELES_DE_DEPART } from '@/features/adminProspection/modelesDepart';
 import {
   CLASSES_PAGE_PROSPECTION,
   EnteteProspection,

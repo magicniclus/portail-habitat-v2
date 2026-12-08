@@ -2,7 +2,6 @@
 
 import {
   controlerModeleEmail,
-  MODELES_DE_DEPART,
   VARIABLES_EMAIL,
   type BlocEdite,
   type ModeleEmailEdite,
@@ -14,6 +13,7 @@ import {
 } from '@ph/core/schemas';
 import type { z } from '@ph/core/zod';
 import { MODELES_EMAIL, rendreEmail } from '@ph/emails';
+import { MODELES_DE_DEPART } from './modelesDepart';
 import { appAdmin } from '@ph/firebase/admin';
 import { clientAnthropic } from '@ph/firebase/ia';
 import {

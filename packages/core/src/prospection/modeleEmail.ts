@@ -4,7 +4,6 @@
  * désabonnement, éditeur) sont ajoutées par le rendu et ne peuvent ni être retirées ni modifiées.
  */
 export const VARIABLES_EMAIL = ['nom', 'metier', 'ville', 'lien'] as const;
-export type VariableEmail = (typeof VARIABLES_EMAIL)[number];
 
 export type BlocEdite =
   | { type: 'titre'; texte: string }
@@ -94,18 +93,19 @@ export function controlerModeleEmail(
   return { ok: true };
 }
 
-const STYLE_DEPART = { accent: '#0a6650', bouton: '#0a6650' };
-
 /**
  * Point de départ d'un email modifiable : le texte courant des emails de prospection, avec des
  * variables. Le bloc « projet ouvert » du code n'est pas repris : un email modifié ne parle jamais
- * d'un projet réel (il ne pourrait pas être vérifié).
+ * d'un projet réel (il ne pourrait pas être vérifié). Les couleurs de départ viennent des tokens de
+ * @ph/ui, passés par l'appelant (aucune couleur en dur dans le cœur).
  */
-export const MODELES_DE_DEPART: Record<string, ModeleEmailEdite> = {
+export const modelesDeDepart = (
+  style: ModeleEmailEdite['style'],
+): Record<string, ModeleEmailEdite> => ({
   'prospection-fiche': {
     sujet: 'La fiche de {{nom}} sur Portail Travaux',
     preheader: 'Vous pouvez la reprendre ou la faire supprimer.',
-    style: STYLE_DEPART,
+    style,
     blocs: [
       { type: 'titre', texte: '{{nom}} a une fiche sur Portail Travaux' },
       {
@@ -125,7 +125,7 @@ export const MODELES_DE_DEPART: Record<string, ModeleEmailEdite> = {
   'prospection-relance-1': {
     sujet: 'Votre fiche est toujours sans propriétaire',
     preheader: 'Trois minutes pour la reprendre, un clic pour la supprimer.',
-    style: STYLE_DEPART,
+    style,
     blocs: [
       { type: 'titre', texte: 'Votre fiche est toujours sans propriétaire' },
       {
@@ -144,7 +144,7 @@ export const MODELES_DE_DEPART: Record<string, ModeleEmailEdite> = {
   'prospection-relance-2': {
     sujet: 'Dernier message au sujet de votre fiche',
     preheader: 'Nous ne vous écrirons plus ensuite.',
-    style: STYLE_DEPART,
+    style,
     blocs: [
       { type: 'titre', texte: 'Dernier message de notre part' },
       {
@@ -160,4 +160,4 @@ export const MODELES_DE_DEPART: Record<string, ModeleEmailEdite> = {
       { type: 'bouton', texte: 'Voir ma fiche', url: '{{lien}}' },
     ],
   },
-};
+});
