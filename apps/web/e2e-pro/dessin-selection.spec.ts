@@ -13,6 +13,9 @@ test.describe('Plans — sélection multiple et verrous (DES-29)', () => {
 
     // Maj + clic : deux murs choisis ensemble.
     await murs.nth(0).click({ force: true });
+    // Premier mur bien choisi avant le Maj + clic (la CI est lente : sinon le second clic arrive
+    // avant que le premier soit pris en compte et le remplace).
+    await expect(annonce).toHaveText(/^Mur choisi/);
     await murs.nth(1).click({ force: true, modifiers: ['Shift'] });
     await expect(annonce).toHaveText('2 éléments choisis.');
 
