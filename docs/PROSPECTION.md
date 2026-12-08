@@ -67,9 +67,9 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 
 ## 7. Points ouverts (à trancher par le propriétaire, voir DECISIONS §9)
 - D96 : validation juridique de la prospection par email (adresses personnelles du type gmail, entrepreneurs individuels, mentions).
-- D97 : fournisseur d'envoi (les conditions de Resend interdisent l'email à froid).
+- D97 ✅ : outil d'envoi maison (pas de Resend pour la prospection) ; reste à construire : domaine d'envoi à part, SPF/DKIM/DMARC, serveur d'envoi, retours en erreur.
 - D98 : SMS « une demande près de chez vous » aux entreprises non inscrites (coût et cadre légal).
-- D99 : ordre d'ouverture des départements.
+- D99 ✅ : France entière dès le départ ; la montée progressive porte sur le volume par jour.
 - Relecture sécurité du 07/12/2026, à décider : la permission `conversion.configurer` suffit pour monter le plafond du jour (jusqu'à 20 000), couper la montée progressive et ouvrir la mise en ligne des fiches ; faut-il réserver ces réglages au propriétaire ? Le nom d'un entrepreneur individuel apparaît dans l'adresse de sa fiche (D96).
 
 ## 8. Reste à faire
