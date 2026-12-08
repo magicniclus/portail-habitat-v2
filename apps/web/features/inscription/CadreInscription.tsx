@@ -20,8 +20,8 @@ function MaisonDecor() {
 }
 
 /**
- * Cadre des étapes 2 et 3 (maquettes Onboarding) : logo, avancement, contenu ; à droite (dessous
- * sur mobile) la colonne claire du secteur. La barre d'action fixe est rendue par l'étape.
+ * Cadre des étapes 2 et 3 (maquettes Onboarding) : logo, avancement, contenu ; à droite la colonne
+ * claire du secteur (ordinateur seulement). La barre d'action fixe est rendue par l'étape.
  */
 export function CadreInscription({
   etape,
@@ -73,7 +73,8 @@ export function CadreInscription({
           {children}
         </main>
       </div>
-      <aside className="relative flex min-w-0 flex-col justify-center gap-[22px] overflow-hidden bg-accent-100 p-[clamp(28px,4vw,56px)] md:h-dvh md:pb-[124px]">
+      {/* Téléphone (08/12/2026) : colonne retirée, son contenu est déjà dans l'étape. */}
+      <aside className="relative flex min-w-0 flex-col justify-center gap-[22px] overflow-hidden bg-accent-100 p-[clamp(28px,4vw,56px)] max-md:hidden md:h-dvh md:pb-[124px]">
         <MaisonDecor />
         <div className="relative grid max-w-[460px] gap-[22px]">{aside}</div>
       </aside>

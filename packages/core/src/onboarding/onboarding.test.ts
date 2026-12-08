@@ -57,25 +57,21 @@ describe('barre fixe (ONB-07)', () => {
       statut: 'Mérignac · 30 km',
     });
   });
-  it('compte par mot de passe : entreprise, mot de passe solide et confirmé (conditions acceptées à l’étape 1)', () => {
+  it('compte par mot de passe : entreprise et mot de passe solide, sans confirmation (08/12/2026, l’œil la remplace)', () => {
     const base = {
       methode: 'motDePasse',
       entrepriseChoisie: true,
       motDePasse: 'Chantier-2026!',
-      confirmation: 'Chantier-2026!',
     } as const;
     expect(statutCompte(base).complete).toBe(true);
     expect(statutCompte({ ...base, entrepriseChoisie: false }).complete).toBe(false);
-    expect(statutCompte({ ...base, motDePasse: 'court' }).complete).toBe(false);
-    expect(statutCompte({ ...base, confirmation: 'autre' }).statut).toMatch(/différents/);
+    expect(statutCompte({ ...base, motDePasse: 'court' })).toEqual({
+      complete: false,
+      statut: 'Choisissez un mot de passe d’au moins 10 caractères',
+    });
   });
   it('compte Google : l’entreprise suffit, aucun mot de passe', () => {
-    const g = {
-      methode: 'google',
-      entrepriseChoisie: true,
-      motDePasse: '',
-      confirmation: '',
-    } as const;
+    const g = { methode: 'google', entrepriseChoisie: true, motDePasse: '' } as const;
     expect(statutCompte(g)).toEqual({ complete: true, statut: 'Tout est prêt' });
     expect(statutCompte({ ...g, entrepriseChoisie: false }).complete).toBe(false);
   });

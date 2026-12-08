@@ -43,21 +43,19 @@ export function statutZone(z: { ville?: string; rayonKm?: number }) {
 }
 
 /**
- * Étape 3 (décision du 15/11/2026) : entreprise, puis Google ou mot de passe confirmé ; les
+ * Étape 3 (décision du 15/11/2026) : entreprise, puis Google ou mot de passe (sans confirmation
+ * depuis le 08/12/2026 : l’œil permet de relire la saisie) ; les
  * conditions générales sont acceptées une seule fois, à l'étape 1.
  */
 export function statutCompte(c: {
   methode: 'google' | 'motDePasse';
   entrepriseChoisie: boolean;
   motDePasse: string;
-  confirmation: string;
 }) {
   if (!c.entrepriseChoisie) return { complete: false, statut: 'Indiquez votre entreprise (SIREN)' };
   if (c.methode === 'motDePasse') {
     if (forceMotDePasse(c.motDePasse) < 3)
       return { complete: false, statut: 'Choisissez un mot de passe d’au moins 10 caractères' };
-    if (c.motDePasse !== c.confirmation)
-      return { complete: false, statut: 'Les deux mots de passe sont différents' };
   }
   return { complete: true, statut: 'Tout est prêt' };
 }

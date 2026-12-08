@@ -83,8 +83,9 @@ export function EnTetePublic({
         <p
           className={cn(
             'm-0 px-5 text-center leading-5 text-blanc',
+            // Téléphone : déjà dit par le titre et le formulaire, le bandeau est retiré.
             acquisition
-              ? 'bg-accent-action py-2.5 text-sm'
+              ? 'bg-accent-action py-2.5 text-sm max-md:hidden'
               : 'bg-accent-900 py-[9px] text-[13.5px]',
           )}
         >

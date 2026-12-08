@@ -7,13 +7,11 @@ import { useState } from 'react';
 
 const NIVEAUX = ['à définir', 'faible', 'correcte', 'bonne', 'excellente'];
 
-/** Mot de passe et confirmation de l'étape 3, avec la jauge de sécurité. */
-export function MotDePasseCompte(p: {
-  motDePasse: string;
-  confirmation: string;
-  onMotDePasse: (v: string) => void;
-  onConfirmation: (v: string) => void;
-}) {
+/**
+ * Mot de passe de l'étape 3, avec la jauge de sécurité ; sans champ de confirmation depuis le
+ * 08/12/2026 (l'œil permet de relire la saisie).
+ */
+export function MotDePasseCompte(p: { motDePasse: string; onMotDePasse: (v: string) => void }) {
   const [visible, setVisible] = useState(false);
   const force = forceMotDePasse(p.motDePasse);
   return (
@@ -56,15 +54,6 @@ export function MotDePasseCompte(p: {
           Sécurité : <strong>{NIVEAUX[force]}</strong> · 10 caractères, une majuscule ou un chiffre
         </span>
       </div>
-      <Field label="Confirmer le mot de passe" requis>
-        <Input
-          champ="motDePasseNouveau"
-          type={visible ? 'text' : 'password'}
-          placeholder="Retapez votre mot de passe"
-          value={p.confirmation}
-          onChange={(e) => p.onConfirmation(e.target.value)}
-        />
-      </Field>
     </>
   );
 }

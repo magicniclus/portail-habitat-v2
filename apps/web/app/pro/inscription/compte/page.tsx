@@ -42,7 +42,6 @@ export default async function PageCompte() {
       <EtapeCompte
         email={b.identite.email}
         nom={b.identite.nom}
-        zone={zone}
         {...(ouvert ? { projet: ouvert.numero } : {})}
       />
     </CadreInscription>

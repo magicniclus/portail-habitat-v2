@@ -34,17 +34,20 @@ export function AccrochePro({ bandeau }: { bandeau: ReactNode }) {
   );
 }
 
-/** Paragraphe, pastilles et avis : sous le titre sur ordinateur, sous le formulaire sur téléphone. */
+/**
+ * Paragraphe, pastilles et avis : sous le titre sur ordinateur ; sur téléphone, seulement la ligne
+ * d'avis sous le formulaire (le reste redisait le titre et le formulaire).
+ */
 export function DetailsPro({ preuve }: { preuve: ReturnType<typeof preuveHeroPro> }) {
   return (
     <div>
-      <p className="m-0 mb-6 max-w-[56ch] text-lg leading-[29px] text-texte">
+      <p className="m-0 mb-6 max-w-[56ch] text-lg leading-[29px] text-texte max-md:hidden">
         Créez votre fiche en 3 minutes : les particuliers de votre secteur vous envoient leur
         projet, jusqu&apos;à 10 demandes gratuites et exclusives par mois. Vous rappelez ceux qui
         vous intéressent et vous signez. Pas de commission, pas d&apos;engagement, et tous les
         outils pour gérer vos chantiers sont offerts.
       </p>
-      <ul className="m-0 mb-6 flex list-none flex-wrap gap-x-3 gap-y-2.5 p-0">
+      <ul className="m-0 mb-6 flex list-none flex-wrap gap-x-3 gap-y-2.5 p-0 max-md:hidden">
         {ARGUMENTS.map((a) => (
           <li
             key={a}
@@ -56,7 +59,7 @@ export function DetailsPro({ preuve }: { preuve: ReturnType<typeof preuveHeroPro
       </ul>
       {preuve.note || preuve.artisans ? (
         <div className="flex flex-wrap items-center gap-4">
-          <span aria-hidden="true" className="flex">
+          <span aria-hidden="true" className="flex max-md:hidden">
             {PASTILLES.map((p, i) => (
               <span
                 key={p}

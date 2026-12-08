@@ -81,7 +81,9 @@ export default async function AcquisitionArtisans() {
             video={VSL_CHANTIERS_COMPLET}
           />
         </section>
-        <Zone id="exemples">
+        {/* Téléphone (08/12/2026) : haut de page, vidéo, étapes, outils, FAQ et appel final ;
+            les autres sections restent sur ordinateur. */}
+        <Zone id="exemples" className="max-md:hidden">
           <FilDemandes />
         </Zone>
         <Zone id="etapes">
@@ -92,22 +94,24 @@ export default async function AcquisitionArtisans() {
         <Zone id="espace">
           <EspaceArtisan />
         </Zone>
-        <Zone id="plans">
+        <Zone id="plans" className="max-md:hidden">
           <PlansPro />
         </Zone>
-        <Zone id="fiche">
+        <Zone id="fiche" className="max-md:hidden">
           <FichePro />
         </Zone>
-        <Zone id="calcul">
+        <Zone id="calcul" className="max-md:hidden">
           <CalculPro />
         </Zone>
-        <Zone id="application">
+        <Zone id="application" className="max-md:hidden">
           <ApplicationPro />
         </Zone>
         <Zone id="faq">
           <FaqPro />
         </Zone>
-        <AvisDefilants avis={avis} />
+        <div className="max-md:hidden">
+          <AvisDefilants avis={avis} />
+        </div>
         <Zone id="appel-final">
           <AppelFinal
             titre="Des clients vous contactent gratuitement. Mais pas que."

@@ -30,9 +30,10 @@ export function EspaceArtisan() {
             clients sont dans le même espace, sur l&apos;ordinateur comme sur le téléphone.
           </p>
         </div>
+        {/* Captures sur ordinateur seulement : sur téléphone, la liste des outils suffit. */}
         <div
           aria-hidden="true"
-          className="relative mx-auto w-full max-w-[1000px] pr-[12%] max-md:pr-0"
+          className="relative mx-auto w-full max-w-[1000px] pr-[12%] max-md:hidden"
         >
           <div className="overflow-hidden rounded-[14px] border border-trait bg-blanc shadow-2xl">
             <div className="flex items-center gap-3 border-b border-trait bg-neutre-100/70 px-3.5 py-2">
@@ -70,9 +71,9 @@ export function EspaceArtisan() {
           {ATOUTS_ESPACE.map((a) => (
             <li
               key={a.titre}
-              className="grid content-start gap-2.5 rounded-card border border-trait bg-blanc p-5 shadow-sm"
+              className="grid content-start gap-2.5 rounded-card border border-trait bg-blanc p-5 shadow-sm max-md:grid-cols-[44px_minmax(0,1fr)] max-md:gap-x-3.5 max-md:gap-y-1 max-md:p-4"
             >
-              <span className="flex size-11 items-center justify-center rounded-[12px] bg-accent-100">
+              <span className="flex size-11 items-center justify-center rounded-[12px] bg-accent-100 max-md:row-span-2">
                 <svg
                   width="22"
                   height="22"

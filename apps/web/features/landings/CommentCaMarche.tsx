@@ -5,8 +5,8 @@ import { conteneur, pastille, titreFort } from './styles';
 
 /**
  * « Comment ça marche » : en-tête centré puis trois étapes, chacune avec la vraie capture
- * téléphone de l'écran concerné (`etapes[].ecran`), un numéro et le texte. Sur téléphone, les
- * étapes défilent à l'horizontale (une carte par écran, la suivante dépasse).
+ * téléphone de l'écran concerné (`etapes[].ecran`), un numéro et le texte. Sur téléphone (08/12/2026) :
+ * les trois étapes empilées, numéro et texte seulement, sans capture (lisibles d'un coup d'œil).
  */
 export function CommentCaMarche({ etapes }: { etapes: ContenuLanding['etapes'] }) {
   return (
@@ -20,18 +20,22 @@ export function CommentCaMarche({ etapes }: { etapes: ContenuLanding['etapes'] }
             téléphone ou votre ordinateur.
           </p>
         </div>
-        {/* Défilement horizontal sur téléphone : la liste reçoit le focus pour le clavier. */}
         <ol
-          tabIndex={0}
           aria-label="Les 3 étapes"
-          className="m-0 -mx-[clamp(18px,4vw,44px)] flex list-none snap-x snap-mandatory gap-5 overflow-x-auto px-[clamp(18px,4vw,44px)] pb-3 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-[clamp(20px,3vw,40px)] md:overflow-visible md:px-0 md:pb-0 focus-visible:outline-2 focus-visible:outline-accent"
+          className="m-0 grid list-none gap-4 p-0 md:grid-cols-3 md:gap-[clamp(20px,3vw,40px)]"
         >
           {etapes.map((e, i) => (
             <li
               key={e.titre}
-              className="grid w-[78%] flex-none snap-center content-start gap-5 md:w-auto"
+              className="grid content-start gap-5 max-md:grid-cols-[40px_minmax(0,1fr)] max-md:gap-3.5 max-md:rounded-[16px] max-md:border max-md:border-trait max-md:bg-blanc max-md:p-4"
             >
-              <div className="relative rounded-[24px] border border-trait bg-blanc px-[12%] pt-6 shadow-md">
+              <span
+                aria-hidden="true"
+                className="flex size-10 items-center justify-center rounded-full bg-accent text-[17px] font-bold text-blanc md:hidden"
+              >
+                {i + 1}
+              </span>
+              <div className="relative rounded-[24px] border border-trait bg-blanc px-[12%] pt-6 shadow-md max-md:hidden">
                 <span
                   aria-hidden="true"
                   className="absolute top-4 left-4 z-[2] flex size-10 items-center justify-center rounded-full bg-accent text-[17px] font-bold text-blanc shadow-[0_0_0_5px_var(--accent-100)]"
@@ -49,9 +53,11 @@ export function CommentCaMarche({ etapes }: { etapes: ContenuLanding['etapes'] }
                   ) : null}
                 </div>
               </div>
-              <div className="grid gap-1.5 px-1">
+              <div className="grid gap-1.5 px-1 max-md:px-0">
                 <h3 className="m-0 text-[clamp(19px,2vw,23px)] leading-[1.2]">
-                  <span className="text-accent-700">{String(i + 1).padStart(2, '0')}.</span>{' '}
+                  <span className="text-accent-700 max-md:hidden">
+                    {String(i + 1).padStart(2, '0')}.
+                  </span>{' '}
                   {e.titre}
                 </h3>
                 <p className="m-0 text-[15.5px] leading-[25px] text-neutre-800">{e.texte}</p>

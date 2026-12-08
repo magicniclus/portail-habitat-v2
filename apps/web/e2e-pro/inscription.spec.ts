@@ -130,16 +130,16 @@ test.describe('Inscription pro', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Créez votre compte' })).toBeVisible();
     await expect(page.getByRole('checkbox', { name: /conditions générales/ })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Continuer avec Google' })).toBeVisible();
-    await expect(
-      page.getByText(/autour de Mérignac, dans un rayon de 50 km/).first(),
-    ).toBeVisible();
+    // Téléphone (08/12/2026) : l'encadré des demandes n'est plus répété à l'étape 3.
     const activer = page.getByRole('button', { name: 'Activer mon espace' });
     await expect(activer).toBeDisabled();
     const recherche = page.getByLabel(/^Nom ou numéro SIREN/);
     const entreprises = page.getByRole('list', { name: 'Entreprises trouvées' });
 
+    // Plus de bouton « Rechercher » (08/12/2026) : recherche pendant la frappe, ou Entrée.
+    await expect(page.getByRole('button', { name: 'Rechercher' })).toHaveCount(0);
     await recherche.fill(SIRENS.fermee);
-    await page.getByRole('button', { name: 'Rechercher' }).click();
+    await recherche.press('Enter');
     await expect(page.getByText('Cette entreprise est fermée')).toBeVisible();
     await expect(entreprises).toHaveCount(0);
     await expect(
@@ -147,20 +147,22 @@ test.describe('Inscription pro', () => {
     ).toBeVisible();
 
     await recherche.fill(SIRENS.inscrite);
-    await page.getByRole('button', { name: 'Rechercher' }).click();
+    await recherche.press('Enter');
     await expect(entreprises).toContainText('Cette entreprise a déjà un compte.');
     await expect(entreprises.getByRole('link', { name: 'Demander à rejoindre' })).toBeVisible();
 
     // Un seul résultat possible : sélectionné d'office.
+    // Sans Entrée : la recherche part seule après la frappe.
     await recherche.fill(SIRENS.libre);
-    await page.getByRole('button', { name: 'Rechercher' }).click();
     await expect(entreprises).toContainText('SIREN 552 100 554');
     await expect(entreprises.getByRole('radio')).toBeChecked();
     // Email et mot de passe : le nom se demande ici (plus à l'étape 1).
     await page.getByLabel(/^Nom et prénom/).fill('Julien Bertrand');
-    await page.getByLabel(/^Mot de passe/).fill(MOT_DE_PASSE);
+    await page.getByLabel(/^Mot de passe/).fill('court');
     await expect(activer).toBeDisabled();
-    await page.getByLabel(/^Confirmer le mot de passe/).fill(MOT_DE_PASSE);
+    // Plus de confirmation (08/12/2026) : un mot de passe solide suffit.
+    await expect(page.getByLabel(/^Confirmer le mot de passe/)).toHaveCount(0);
+    await page.getByLabel(/^Mot de passe/).fill(MOT_DE_PASSE);
     await expect(activer).toBeEnabled();
     await activer.click();
     await expect(page).toHaveURL(/\/pro\/tableau-de-bord/, { timeout: 15_000 });
@@ -218,10 +220,10 @@ test.describe('Inscription pro', () => {
     await page.getByRole('option', { name: /Mérignac/ }).click();
     await page.getByRole('button', { name: 'Étape suivante' }).click();
     await expect(page).toHaveURL(/\/pro\/inscription\/compte$/);
-    await page.getByLabel(/^Nom ou numéro SIREN/).fill('Entreprise introuvable zzz');
     // Répertoire simulé : aucun résultat.
     await page.route('**/api/pro/entreprise', (r) => r.fulfill({ json: { ok: true, data: [] } }));
-    await page.getByRole('button', { name: 'Rechercher' }).click();
+    await page.getByLabel(/^Nom ou numéro SIREN/).fill('Entreprise introuvable zzz');
+    await page.getByLabel(/^Nom ou numéro SIREN/).press('Enter');
     await page.getByRole('button', { name: 'Je ne trouve pas mon entreprise' }).click();
     await page.getByLabel(/^Nom de l’entreprise/).fill('Toitures Martin');
     await page.getByLabel(/^Adresse du siège/).fill('3 rue des Lilas');
@@ -229,7 +231,6 @@ test.describe('Inscription pro', () => {
     await page.getByLabel(/^Ville/).fill('Mérignac');
     await page.getByLabel(/^Nom et prénom/).fill('Julien Bertrand');
     await page.getByLabel(/^Mot de passe/).fill(MOT_DE_PASSE);
-    await page.getByLabel(/^Confirmer le mot de passe/).fill(MOT_DE_PASSE);
     // Le répertoire est réel : on tire un SIREN au hasard jusqu'à en trouver un qu'il ne connaît pas.
     let siren = '';
     for (let essai = 0; essai < 10 && !siren; essai++) {
