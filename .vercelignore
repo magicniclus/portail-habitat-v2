@@ -1,0 +1,13 @@
+.claude
+.prospection
+.emulateurs
+firebase-export-*
+firebase.tmp-*.json
+firestore-debug.log
+.deploy-functions
+apps/studio
+apps/functions/lib
+**/.next
+**/.turbo
+**/test-results
+**/playwright-report

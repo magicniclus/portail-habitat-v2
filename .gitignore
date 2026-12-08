@@ -34,3 +34,6 @@ serviceAccount*.json
 # Données brutes de prospection (listes publiques téléchargées) : jamais dans le dépôt
 .prospection/
 .deploy-functions/
+
+.vercel
+.env*
