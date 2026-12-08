@@ -206,3 +206,31 @@ export const entreeLancerProspection = z.strictObject({
   motif: motifAdmin,
 });
 export const entreeArreterProspection = z.strictObject({ motif: motifAdmin });
+
+/**
+ * `domainesEnvoi/{id}` : un nom de domaine d'envoi de la prospection, ajouté par le propriétaire.
+ * Chacun monte en réputation seul (`demarreLe`) et se met en pause seul (`pauseAuto`). `jours` :
+ * envois et retours des derniers jours, pour répartir le trafic et juger la santé (aucune donnée
+ * personnelle). Écrit par le serveur uniquement.
+ */
+export const domaineEnvoi = z.object({
+  schemaVersion,
+  domaine: z.string().min(4).max(253),
+  de: z.string().min(3).max(300),
+  statut: z.enum(['actif', 'pause']),
+  demarreLe: z.number().int().optional(),
+  plafondJour: z.number().int().min(0).max(20_000),
+  verifie: z.object({ spf: z.boolean(), dkim: z.boolean(), dmarc: z.boolean() }),
+  pauseAuto: z.object({ le: z.number().int(), motif: z.enum(['rebonds', 'plaintes']) }).optional(),
+  jours: z
+    .record(
+      z.string(),
+      z.object({
+        envoyes: z.number().int().nonnegative().optional(),
+        rebonds: z.number().int().nonnegative().optional(),
+        plaintes: z.number().int().nonnegative().optional(),
+      }),
+    )
+    .optional(),
+  updatedAt: horodatage,
+});

@@ -33,3 +33,12 @@ export {
   suivreEvenementProspection,
   type BilanPlanification,
 } from './envois';
+export {
+  ajouterDomaineEnvoi,
+  compterRetourDomaine,
+  demarrerDomaineEnvoi,
+  enregistrerVerificationDns,
+  lireDomainesEnvoi,
+  reglerDomaineEnvoi,
+  reserverEnvoiDomaine,
+} from './domaines';

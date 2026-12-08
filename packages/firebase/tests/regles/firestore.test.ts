@@ -642,6 +642,16 @@ const CAS: Cas[] = [
     autorises: [],
   },
   {
+    nom: 'lire les domaines d’envoi de la prospection',
+    op: { get: 'domainesEnvoi/a-exemple-fr' },
+    autorises: staffAvec('cnv'),
+  },
+  {
+    nom: 'écrire un domaine d’envoi depuis un client',
+    op: { maj: 'domainesEnvoi/a-exemple-fr', donnees: { statut: 'actif' } },
+    autorises: [],
+  },
+  {
     nom: 'écrire un plan de site des entreprises depuis un client',
     op: { maj: 'sitemapsEntreprises/0', donnees: { urls: {} } },
     autorises: [],

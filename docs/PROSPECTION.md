@@ -65,6 +65,14 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - Coût : liste gardée un jour en cache par métier et par zone d'environ 5 km ; index `metiers + publication.etat + geohash`.
 - Vérifié à l'écran le 07/12/2026 sur une base de test séparée (4 000 entreprises de Gironde) : annuaire, page métier × ville, page métier, fiche.
 
+## 6 bis. Domaines d'envoi (outil maison, D97)
+- Le propriétaire ajoute autant de **noms de domaine d'envoi** qu'il veut (collection `domainesEnvoi`). Chacun a son expéditeur, son plafond, ses signatures (SPF, DKIM, DMARC) et sa propre réputation. Un domaine déjà utilisé par les emails du site est refusé.
+- **Mise en réputation par domaine** : 50 emails le premier jour, puis 100, 150, 250, 400, 600, 800, 1 000, 1 500, 2 000, sans dépasser le plafond réglé. Aucun envoi tant que les trois signatures ne sont pas vérifiées et que le domaine n'est pas démarré ; redémarrer ne remet pas la montée à zéro.
+- **Répartition** : chaque email part du domaine qui a le plus de marge aujourd'hui (`reserverEnvoiDomaine`, en transaction).
+- **Pause automatique d'un seul domaine** : mêmes seuils que l'arrêt général (rebonds, plaintes sur 7 jours, en absolu sur un petit volume). Les autres domaines continuent ; le propriétaire lève la pause.
+- Logique pure : `packages/core/src/prospection/domainesEnvoi.ts` ; base : `packages/firebase/src/serveur/prospection/domaines.ts`.
+- Reste à brancher : le départ de l'email (expéditeur du domaine choisi), le fournisseur « maison » (simulation puis vrai serveur), la vérification DNS, l'écran d'administration.
+
 ## 7. Points ouverts (à trancher par le propriétaire, voir DECISIONS §9)
 - D96 : validation juridique de la prospection par email (adresses personnelles du type gmail, entrepreneurs individuels, mentions).
 - D97 ✅ : outil d'envoi maison (pas de Resend pour la prospection) ; reste à construire : domaine d'envoi à part, SPF/DKIM/DMARC, serveur d'envoi, retours en erreur.
