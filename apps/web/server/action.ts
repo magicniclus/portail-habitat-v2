@@ -29,7 +29,9 @@ const envelopper = creerEnveloppe<ContexteBase>({
     // Journal Vercel : nom et message seulement, jamais le corps de la requête.
     console.error(
       '[action]',
-      erreur instanceof Error ? `${erreur.name}: ${erreur.message}`.slice(0, 500) : 'erreur inconnue',
+      erreur instanceof Error
+        ? `${erreur.name}: ${erreur.message}`.slice(0, 500)
+        : 'erreur inconnue',
     );
     Sentry.captureException(erreur);
   },
