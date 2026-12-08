@@ -150,6 +150,11 @@ type ChampJour = (typeof CHAMPS_JOUR)[number];
 type Repartition = Record<string, { importees?: number; contactees?: number; validees?: number }>;
 
 export interface TableauProspection {
+  /** Compteurs cumulés par email de la séquence (nom du modèle → compteurs). */
+  parModele: Record<
+    string,
+    Partial<Record<'envoyes' | 'delivres' | 'ouverts' | 'clics' | 'rebonds' | 'plaintes', number>>
+  >;
   /** Objectif : artisans dont la fiche est validée (reprise par l'artisan), toutes origines. */
   artisansValides: number;
   /** Pour information : artisans ayant proposé un devis sur au moins un projet. */
@@ -250,6 +255,7 @@ export async function lireTableauProspection(
       ) as Record<ChampJour, number>),
     })),
     parDepartement: (total.get('parDepartement') as Repartition | undefined) ?? {},
+    parModele: (total.get('parModele') as TableauProspection['parModele'] | undefined) ?? {},
     parMetier: (total.get('parMetier') as Repartition | undefined) ?? {},
     besoinsParDepartement,
   };

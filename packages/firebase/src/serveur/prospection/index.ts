@@ -22,6 +22,7 @@ export {
   type ReglagesProspection,
   type TableauProspection,
 } from './admin';
+export { compterEmailParModele, lireStatsParModele, type StatsEmail } from './statsEmails';
 export { marquerEntrepriseInscrite } from './inscription';
 export { listerEntreprisesProches } from './proches';
 export { alerterProspects, type BilanAlerte } from './alertes';

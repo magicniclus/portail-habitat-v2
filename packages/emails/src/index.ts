@@ -89,7 +89,13 @@ export async function rendreEmail(
 ): Promise<EmailRendu> {
   const m = MODELES_EMAIL[nom] as unknown as Modele<Record<string, unknown>>;
   const def = definition(nom);
-  const sur = def.categorie === 'prospection' ? ctx.surcharge : undefined;
+  // Essai envoyé à l'équipe : le contenu édité voyage dans les données, jamais envoyé à une entreprise.
+  const essai = nom === 'prospection-essai';
+  const sur = essai
+    ? (donnees.contenu as ModeleEmailEdite | undefined)
+    : def.categorie === 'prospection'
+      ? ctx.surcharge
+      : undefined;
   const valeurs = Object.fromEntries(
     ['nom', 'metier', 'ville', 'lien'].map((k) => [k, String(donnees[k] ?? '')]),
   );
@@ -112,7 +118,7 @@ export async function rendreEmail(
   const [html, texte] = await Promise.all([render(element), render(element, { plainText: true })]);
   return {
     sujet: sur
-      ? remplirVariables(sur.sujet, valeurs)
+      ? `${essai ? '[Essai] ' : ''}${remplirVariables(sur.sujet, valeurs)}`
       : donnees.variante === 'B' && m.sujetB
         ? m.sujetB(donnees)
         : m.sujet(donnees),

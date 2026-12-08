@@ -28,6 +28,7 @@ import type { Notifier } from '../comptes/services';
 import { lireProjetsPublies } from '../projets/lecture';
 import { lireConfigProspection } from './admin';
 import { compterRetourDomaine } from './domaines';
+import { compterEmailParModele } from './statsEmails';
 import { rangPremierContact, repartition } from './rang';
 
 /** Alerte « une demande près de chez vous » (`alertes.ts`). */
@@ -129,6 +130,8 @@ export async function autoriserEnvoiProspection(
   }
   if (envoi.reserveProspection) return true;
   await db.collection(collections.emails).doc(envoi.id).update({ reserveProspection: true });
+  // Une seule fois par email (la nouvelle tentative après panne passe par `reserveProspection`).
+  await compterEmailParModele(db, envoi.modele, 'envoyes', maintenant).catch(() => undefined);
   return true;
 }
 
@@ -184,7 +187,7 @@ const CHAMP_EVENEMENT = {
  */
 export async function suivreEvenementProspection(
   db: Firestore,
-  envoi: { refObjet: string; dejaCompte: boolean; domaine?: string },
+  envoi: { refObjet: string; dejaCompte: boolean; domaine?: string; modele?: string },
   type: keyof typeof CHAMP_EVENEMENT,
   maintenant: number,
 ): Promise<void> {
@@ -199,6 +202,10 @@ export async function suivreEvenementProspection(
       { merge: true },
     );
   }
+  if (!envoi.dejaCompte)
+    await compterEmailParModele(db, envoi.modele, CHAMP_EVENEMENT[type], maintenant).catch(
+      () => undefined,
+    );
   if (type !== 'rebond' && type !== 'plainte') return;
   // Le retour compte aussi pour le domaine d'envoi d'où l'email est parti (sa propre réputation).
   if (envoi.domaine && !envoi.dejaCompte) {

@@ -115,3 +115,9 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - Bouton « Charger un produit par mois » dans l'onglet Séquence : fiche (J0) → relance (J7) → site (J37) → devis et factures (J67) → dernier message (J88). À relire puis enregistrer ; les envois restent sur arrêt.
 - **But : l'inscription gratuite.** Les offres payantes ne sont jamais vendues avant l'inscription (aucun prix) : elles restent dans les séquences des inscrits (CONVERSION S4 à S6).
 - **À valider par le propriétaire** : cinq emails sur trois mois à une entreprise qui n'a pas répondu dépassent le rythme prévu à l'origine (un email, deux relances) ; D96 (avis du juriste sur la prospection) reste ⏳.
+
+## 6 sexies. Statistiques par email et essai (admin › Prospection › Emails)
+
+- **Par email** : `prospectionStats/total.parModele.{modèle}` cumule partis, délivrés, ouverts, clics, erreurs et spam. Un email est compté une seule fois au départ (`reserveProspection`) et une seule fois par type de retour. Affiché sur chaque carte de l'onglet Emails (ouvertures indicatives, erreurs et spam avec pastille de santé). Aucun chiffre avant le premier envoi.
+- **« M'envoyer un essai »** : envoie l'email tel qu'il est à l'écran (couleurs, blocs, mention d'origine) **à l'adresse de la personne connectée, jamais à une entreprise**, par `notifier()` avec le modèle `prospection-essai` (catégorie transactionnelle : indépendant de l'interrupteur des envois, hors statistiques et hors séquence). Objet préfixé « [Essai] ». Contrôles de contenu identiques à l'enregistrement ; 20 essais par heure au plus ; audit `adminEssaiEmailProspection`.
+- Avant le serveur d'envoi maison, un essai reste en file tant qu'aucun fournisseur n'est configuré.

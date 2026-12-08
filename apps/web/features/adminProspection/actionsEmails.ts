@@ -12,7 +12,7 @@ import {
   entreeModeleEmailProspection,
   entreeReinitModeleEmail,
 } from '@ph/core/schemas';
-import type { z } from '@ph/core/zod';
+import { z } from '@ph/core/zod';
 import { MODELES_EMAIL, rendreEmail } from '@ph/emails';
 import { appAdmin } from '@ph/firebase/admin';
 import { clientAnthropic } from '@ph/firebase/ia';
@@ -23,6 +23,7 @@ import {
 import { getFirestore } from 'firebase-admin/firestore';
 import { revalidatePath } from 'next/cache';
 import { actionAdmin } from '@/server/actionAdmin';
+import { servicesComptes } from '@/server/espace';
 import { lireSessionAdmin } from '@/server/sessionAdmin';
 
 /** Back-office › Prospection › Emails : modifier un email, l'aperçu et l'aide de l'IA (rien n'est envoyé). */
@@ -193,4 +194,45 @@ export async function proposerEmailProspection(
   } catch {
     return { erreur: 'L’IA n’a pas pu répondre. Réessayez.' };
   }
+}
+
+const entreeEssai = z.strictObject({
+  nom: z.string().min(3).max(60),
+  contenu: contenuEmailProspection,
+});
+
+const essai = actionAdmin(
+  {
+    schema: entreeEssai,
+    nom: 'adminEssaiEmailProspection',
+    permission: 'conversion.configurer',
+    rateLimit: { cle: 'admin-essai-email-prospection', max: 20, fenetre: '1h' },
+  },
+  async ({ nom, contenu }, ctx) => {
+    const l = await lireSessionAdmin();
+    if (l.etat !== 'ok') throw new Error('Session expirée.');
+    const modele = MODELES_EMAIL[nom as keyof typeof MODELES_EMAIL];
+    if (!nom.startsWith('prospection-') || !modele) throw new Error('Email inconnu.');
+    // Toujours et seulement à l'adresse de la personne connectée : jamais à une entreprise.
+    await servicesComptes().notifier({
+      modele: 'prospection-essai',
+      destinataire: { email: l.session.email },
+      refObjet: `admins/${ctx.uid}`,
+      variante: `essai:${Date.now()}`,
+      donnees: { ...(modele.exemple as Record<string, unknown>), contenu },
+    });
+  },
+);
+
+/** Envoie l'email tel qu'il est à l'écran à l'adresse de la personne connectée, pour le relire dans sa boîte. */
+export async function envoyerEssaiEmailProspection(
+  nom: string,
+  contenu: unknown,
+): Promise<string | null> {
+  const p = contenuEmailProspection.safeParse(contenu);
+  if (!p.success) return 'Contenu invalide.';
+  const v = controlerModeleEmail(p.data as ModeleEmailEdite);
+  if (!v.ok) return v.message;
+  const r = await essai({ nom, contenu: p.data });
+  return r.ok ? null : (r.message ?? 'Erreur');
 }

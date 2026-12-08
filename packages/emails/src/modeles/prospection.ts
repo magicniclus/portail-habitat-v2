@@ -186,6 +186,12 @@ export const modelesProspection = {
           ],
     exemple: EX,
   }),
+  'prospection-essai': modele<Fiche & { sujet?: string }>({
+    sujet: (d) => `[Essai] ${d.sujet ?? 'Aperçu'}`.slice(0, 59),
+    preheader: () => 'Essai envoyé depuis l’admin : rien n’est parti vers une entreprise.',
+    blocs: () => [note('Essai envoyé depuis l’admin. Rien n’est parti vers une entreprise.')],
+    exemple: EX,
+  }),
   'prospection-site': modele<Fiche>({
     sujet: (d) => `Un site internet gratuit pour ${d.nom}`.slice(0, 59),
     preheader: () => 'Une adresse en portailtravaux.fr, sans rien payer.',

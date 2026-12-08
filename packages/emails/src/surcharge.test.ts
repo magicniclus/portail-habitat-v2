@@ -44,3 +44,17 @@ describe('email de prospection modifié dans l’admin', () => {
     expect(r.html).not.toContain('#7a1fa2');
   });
 });
+
+describe('essai envoyé à l’équipe', () => {
+  it('rend le contenu édité avec ses couleurs, préfixe l’objet, garde l’origine', async () => {
+    const r = await rendreEmail(
+      'prospection-essai',
+      { ...DONNEES, contenu: SURCHARGE },
+      { pied: PIED },
+    );
+    expect(r.sujet).toBe('[Essai] La fiche de Bertrand Rénovation');
+    expect(r.html).toContain('Bonjour Bertrand Rénovation');
+    expect(r.html).toContain('#7a1fa2');
+    expect(r.html).toContain('Pourquoi ce message');
+  });
+});

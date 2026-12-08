@@ -6,10 +6,14 @@ import {
   type BlocEdite,
   type ModeleEmailEdite,
 } from '@ph/core/prospection';
-import { Button, Field, Input, Select } from '@ph/ui';
+import { Banner, Button, Field, Input, Select } from '@ph/ui';
 import { useState } from 'react';
 import { ConfirmationAdmin } from '@/features/admin/ConfirmationAdmin';
-import { enregistrerEmailProspection, reinitialiserEmailProspection } from './actionsEmails';
+import {
+  enregistrerEmailProspection,
+  envoyerEssaiEmailProspection,
+  reinitialiserEmailProspection,
+} from './actionsEmails';
 import { ApercuEmail } from './ApercuEmail';
 import { BlocEditable, LIBELLES_BLOC } from './BlocEditable';
 import { PanneauIaEmail } from './PanneauIaEmail';
@@ -72,6 +76,8 @@ export function EditeurEmail({
   peutConfigurer: boolean;
 }) {
   const [m, setM] = useState<ModeleEmailEdite>(initial);
+  const [essai, setEssai] = useState<{ ton: 'succes' | 'danger'; texte: string } | null>(null);
+  const [essaiEnCours, setEssaiEnCours] = useState(false);
   const [ajout, setAjout] = useState<BlocEdite['type']>('paragraphe');
   const maj = (i: number, b: BlocEdite) =>
     setM({ ...m, blocs: m.blocs.map((x, j) => (j === i ? b : x)) });
@@ -152,6 +158,7 @@ export function EditeurEmail({
           Ajoutés automatiquement à l’envoi : la mention d’origine de l’adresse, le désabonnement et
           l’éditeur.
         </p>
+        {essai ? <Banner tone={essai.ton}>{essai.texte}</Banner> : null}
         <div className="flex flex-wrap gap-2">
           <ConfirmationAdmin
             libelle="Enregistrer cet email"
@@ -160,6 +167,28 @@ export function EditeurEmail({
             desactive={desactive}
             onConfirmer={(motif) => enregistrerEmailProspection({ nom, contenu: m, motif })}
           />
+          <Button
+            type="button"
+            variant="secondaire"
+            disabled={!peutConfigurer || essaiEnCours}
+            onClick={async () => {
+              setEssaiEnCours(true);
+              setEssai(null);
+              const e = await envoyerEssaiEmailProspection(nom, m);
+              setEssaiEnCours(false);
+              setEssai(
+                e
+                  ? { ton: 'danger', texte: e }
+                  : {
+                      ton: 'succes',
+                      texte:
+                        'Essai mis en file : il arrive dans votre boîte avec l’objet « [Essai] … ».',
+                    },
+              );
+            }}
+          >
+            {essaiEnCours ? 'Envoi…' : 'M’envoyer un essai'}
+          </Button>
           {modifie ? (
             <ConfirmationAdmin
               libelle="Revenir à l’original"

@@ -1553,6 +1553,23 @@ Mes préférences https://portailtravaux.fr/preferences?t=exemple · Se désabon
 Portail Travaux · Raison sociale · Adresse postale"
 `;
 
+exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > prospection-essai : version texte 1`] = `
+"[Essai] Aperçu
+Essai envoyé depuis l’admin : rien n’est parti vers une entreprise.
+
+PORTAIL TRAVAUX PRO
+
+Essai envoyé depuis l’admin. Rien n’est parti vers une entreprise.
+
+L’équipe Portail Travaux Pro
+
+Vous recevez cet email suite à une action sur Portail Travaux.
+
+Mes préférences https://portailtravaux.fr/preferences?t=exemple · Aide https://portailtravaux.fr/aide
+
+Portail Travaux · Raison sociale · Adresse postale"
+`;
+
 exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > prospection-fiche : version texte 1`] = `
 "Projet à chiffrer à Bordeaux (33)
 Rénovation d’une salle de bain. Envoyer votre devis est gratuit.
