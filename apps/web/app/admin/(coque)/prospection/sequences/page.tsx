@@ -1,7 +1,10 @@
 import { ETAPES_PROSPECTION, MODELES_DE_DEPART } from '@ph/core/prospection';
+import { domaineVerifie } from '@ph/core/prospection';
 import { appAdmin } from '@ph/firebase/admin';
 import {
   lireConfigProspection,
+  lireDomainesEnvoi,
+  lireReglagesProspection,
   lireModelesEmailProspection,
   lireStatsParModele,
   MODELES_MODIFIABLES,
@@ -22,8 +25,10 @@ export const metadata: Metadata = { title: 'Séquence · Prospection' };
 export default async function PageSequenceProspection() {
   const s = await pageAdmin('/admin/prospection/sequences', 'prospection');
   const db = getFirestore(appAdmin());
-  const [config, modifies, stats] = await Promise.all([
+  const [config, reglages, domaines, modifies, stats] = await Promise.all([
     lireConfigProspection(db),
+    lireReglagesProspection(db),
+    lireDomainesEnvoi(db),
     lireModelesEmailProspection(db),
     lireStatsParModele(db),
   ]);
@@ -47,6 +52,17 @@ export default async function PageSequenceProspection() {
         emails={emails}
         stats={stats}
         actif={config.actif}
+        lancement={{
+          domaines: {
+            total: domaines.length,
+            verifies: domaines.filter(domaineVerifie).length,
+            actifs: domaines.filter(
+              (d) => domaineVerifie(d) && d.statut === 'actif' && d.demarreLe !== undefined,
+            ).length,
+          },
+          plafondJour: config.plafondJour,
+          publicationActive: reglages.publication.actif,
+        }}
         peutConfigurer={peut('conversion.configurer')}
       />
     </main>

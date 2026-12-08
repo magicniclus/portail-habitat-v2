@@ -79,7 +79,7 @@ export function BlocEditable({
             <input
               type="file"
               accept="image/jpeg,image/png"
-              className="min-h-11 text-base"
+              className="min-h-11 cursor-pointer text-base"
               onChange={(e) => void deposer(e.target.files?.[0])}
             />
           </Field>
