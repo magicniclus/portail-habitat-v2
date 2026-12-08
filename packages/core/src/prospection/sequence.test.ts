@@ -5,6 +5,8 @@ import {
   tailleLot,
   validerSequence,
   ETAPES_PROSPECTION,
+  LIBELLES_MODELE_PROSPECTION,
+  SEQUENCE_PRODUITS,
 } from './sequence';
 
 const J = 86_400_000;
@@ -74,6 +76,13 @@ describe('séquence de prospection', () => {
     ])('refuse : %s', (_nom, etapes) => {
       expect(validerSequence(etapes, connus).ok).toBe(false);
     });
+  });
+
+  it('la séquence « un produit par mois » est valide et ne vend aucune offre payante', () => {
+    expect(validerSequence(SEQUENCE_PRODUITS, Object.keys(LIBELLES_MODELE_PROSPECTION))).toEqual({
+      ok: true,
+    });
+    expect(SEQUENCE_PRODUITS.map((e) => e.modele).join()).not.toMatch(/vis-|prem-|offre/);
   });
 
   it('créneau : du lundi au vendredi, de 9 h à 17 h, heure de Paris', () => {

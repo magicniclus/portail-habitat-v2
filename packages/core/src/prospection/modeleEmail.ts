@@ -71,10 +71,11 @@ export function controlerModeleEmail(
   if (/abonnement/i.test(tout))
     return non('Le mot « abonnement » est interdit dans la prospection.');
   if (/€|\beuros?\b/i.test(tout)) return non('Aucun prix avant l’inscription (€ interdit).');
-  // Envoyer un devis est gratuit, mais 5 % seulement si le client signe (D95) : dit dans le même texte.
-  if (textes.some((t) => /gratuit/i.test(t) && /devis/i.test(t) && !/5\s?%/.test(t)))
+  // Envoyer un devis sur un projet est gratuit, mais 5 % seulement si le client signe (D95) : dit dans le même texte.
+  const surProjet = (t: string) => /projet|envoy\w+ (votre |un |des |le )?devis/i.test(t);
+  if (textes.some((t) => /gratuit/i.test(t) && surProjet(t) && !/5\s?%/.test(t)))
     return non(
-      '« Gratuit » à côté de « devis » doit s’accompagner de « 5 % seulement si le client signe ».',
+      '« Gratuit » à propos d’un projet ou de l’envoi d’un devis doit s’accompagner de « 5 % seulement si le client signe ».',
     );
   if (!HEX.test(m.style.accent) || !HEX.test(m.style.bouton)) return non('Couleur invalide.');
   if (contrasteBlancSur(m.style.bouton) < 4.5)
@@ -94,18 +95,15 @@ export function controlerModeleEmail(
   return { ok: true };
 }
 
-const STYLE_DEPART = { accent: '#0a6650', bouton: '#0a6650' };
-
 /**
  * Point de départ d'un email modifiable : le texte courant des emails de prospection, avec des
- * variables. Le bloc « projet ouvert » du code n'est pas repris : un email modifié ne parle jamais
+ * variables, sans couleurs (elles viennent de la charte « pro » à l'affichage). Le bloc « projet ouvert » du code n'est pas repris : un email modifié ne parle jamais
  * d'un projet réel (il ne pourrait pas être vérifié).
  */
-export const MODELES_DE_DEPART: Record<string, ModeleEmailEdite> = {
+export const MODELES_DE_DEPART: Record<string, Omit<ModeleEmailEdite, 'style'>> = {
   'prospection-fiche': {
     sujet: 'La fiche de {{nom}} sur Portail Travaux',
     preheader: 'Vous pouvez la reprendre ou la faire supprimer.',
-    style: STYLE_DEPART,
     blocs: [
       { type: 'titre', texte: '{{nom}} a une fiche sur Portail Travaux' },
       {
@@ -125,7 +123,6 @@ export const MODELES_DE_DEPART: Record<string, ModeleEmailEdite> = {
   'prospection-relance-1': {
     sujet: 'Votre fiche est toujours sans propriétaire',
     preheader: 'Trois minutes pour la reprendre, un clic pour la supprimer.',
-    style: STYLE_DEPART,
     blocs: [
       { type: 'titre', texte: 'Votre fiche est toujours sans propriétaire' },
       {
@@ -141,10 +138,44 @@ export const MODELES_DE_DEPART: Record<string, ModeleEmailEdite> = {
       { type: 'bouton', texte: 'Reprendre ma fiche', url: '{{lien}}' },
     ],
   },
+  'prospection-site': {
+    sujet: 'Un site internet gratuit pour {{nom}}',
+    preheader: 'Une adresse en portailtravaux.fr, sans rien payer.',
+    blocs: [
+      { type: 'titre', texte: 'Un site internet pour {{nom}}' },
+      {
+        type: 'paragraphe',
+        texte:
+          'Bonjour, une fois votre fiche reprise, vous pouvez aussi créer le site internet de votre entreprise, gratuitement : une adresse en portailtravaux.fr, toutes vos pages, un éditeur simple et des modèles prêts à l’emploi.',
+      },
+      {
+        type: 'paragraphe',
+        texte:
+          'Les demandes envoyées depuis votre site arrivent directement chez vous. Une petite ligne « Propulsé par Portail Travaux » figure en bas du site.',
+      },
+      { type: 'bouton', texte: 'Voir ma fiche', url: '{{lien}}' },
+    ],
+  },
+  'prospection-devis': {
+    sujet: 'Devis et factures gratuits pour {{nom}}',
+    preheader: 'Les mentions obligatoires sont vérifiées pour vous.',
+    blocs: [
+      { type: 'titre', texte: 'Vos devis et vos factures, gratuitement' },
+      {
+        type: 'paragraphe',
+        texte:
+          'Bonjour, avec un compte Portail Travaux, vous créez vos devis et vos factures sans frais : les mentions obligatoires sont vérifiées avant l’envoi et vous téléchargez le PDF.',
+      },
+      {
+        type: 'paragraphe',
+        texte: 'Cela vaut pour toutes les entreprises inscrites, même sans offre payante.',
+      },
+      { type: 'bouton', texte: 'Voir ma fiche', url: '{{lien}}' },
+    ],
+  },
   'prospection-relance-2': {
     sujet: 'Dernier message au sujet de votre fiche',
     preheader: 'Nous ne vous écrirons plus ensuite.',
-    style: STYLE_DEPART,
     blocs: [
       { type: 'titre', texte: 'Dernier message de notre part' },
       {

@@ -186,6 +186,36 @@ export const modelesProspection = {
           ],
     exemple: EX,
   }),
+  'prospection-site': modele<Fiche>({
+    sujet: (d) => `Un site internet gratuit pour ${d.nom}`.slice(0, 59),
+    preheader: () => 'Une adresse en portailtravaux.fr, sans rien payer.',
+    blocs: (d) => [
+      titre(`Un site internet pour ${d.nom}`),
+      para(
+        'Bonjour, une fois votre fiche reprise, vous pouvez aussi créer le site internet de votre entreprise, gratuitement : une adresse en portailtravaux.fr, toutes vos pages, un éditeur simple et des modèles prêts à l’emploi.',
+      ),
+      para(
+        'Les demandes envoyées depuis votre site arrivent directement chez vous. Une petite ligne « Propulsé par Portail Travaux » figure en bas du site.',
+      ),
+      bouton('Voir ma fiche', d.lien),
+      origine(d),
+    ],
+    exemple: EX,
+  }),
+  'prospection-devis': modele<Fiche>({
+    sujet: (d) => `Devis et factures gratuits pour ${d.nom}`.slice(0, 59),
+    preheader: () => 'Les mentions obligatoires sont vérifiées pour vous.',
+    blocs: (d) => [
+      titre('Vos devis et vos factures, gratuitement'),
+      para(
+        'Bonjour, avec un compte Portail Travaux, vous créez vos devis et vos factures sans frais : les mentions obligatoires sont vérifiées avant l’envoi et vous téléchargez le PDF.',
+      ),
+      para('Cela vaut pour toutes les entreprises inscrites, même sans offre payante.'),
+      bouton('Voir ma fiche', d.lien),
+      origine(d),
+    ],
+    exemple: EX,
+  }),
   'prospection-relance-2': modele<Fiche>({
     sujet: () => 'Dernier message au sujet de votre fiche',
     preheader: () => 'Nous ne vous écrirons plus ensuite.',

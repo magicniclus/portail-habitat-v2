@@ -64,6 +64,7 @@ export {
   DELAI_MAX_JOURS,
   DELAI_MIN_JOURS,
   ETAPES_MAX,
+  SEQUENCE_PRODUITS,
   LIBELLES_MODELE_PROSPECTION,
   type EtapeSequence,
   type ModeleProspection,

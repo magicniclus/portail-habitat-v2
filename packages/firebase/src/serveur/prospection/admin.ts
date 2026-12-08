@@ -3,7 +3,7 @@ import {
   type ConfigProspection,
   type ConfigPublication,
   type EtapeSequence,
-  ETAPES_PROSPECTION,
+  LIBELLES_MODELE_PROSPECTION,
   validerSequence,
 } from '@ph/core/prospection';
 import { departementDuCodePostal } from '@ph/core/stats';
@@ -15,7 +15,7 @@ import { lireConfigPublication } from './publication';
 const SCHEMA_VERSION = 1;
 
 /** Modèles d'email utilisables comme étape (les modèles créés dans l'éditeur s'y ajouteront). */
-const MODELES_SEQUENCE: readonly string[] = ETAPES_PROSPECTION.map((e) => e.modele);
+const MODELES_SEQUENCE: readonly string[] = Object.keys(LIBELLES_MODELE_PROSPECTION);
 
 interface Services {
   db: Firestore;

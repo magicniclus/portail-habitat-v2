@@ -62,7 +62,10 @@ describe('contrôle d’un modèle d’email de prospection', () => {
     '« gratuit » sans la mention des 5 %',
     {
       ...BON,
-      blocs: [...BON.blocs, { type: 'paragraphe', texte: 'Envoyer un devis est gratuit' }],
+      blocs: [
+        ...BON.blocs,
+        { type: 'paragraphe', texte: 'Envoyer un devis sur ce projet est gratuit' },
+      ],
     },
     /gratuit/i,
   );
@@ -72,6 +75,16 @@ describe('contrôle d’un modèle d’email de prospection', () => {
       blocs: [
         ...BON.blocs,
         { type: 'paragraphe', texte: 'Gratuit : 5 % seulement si le client signe.' } as const,
+      ],
+    };
+    expect(controlerModeleEmail(m)).toEqual({ ok: true });
+  });
+  it('« gratuit » pour les devis et factures de l’outil est permis sans les 5 %', () => {
+    const m = {
+      ...BON,
+      blocs: [
+        ...BON.blocs,
+        { type: 'paragraphe', texte: 'Vos devis et factures, gratuitement' } as const,
       ],
     };
     expect(controlerModeleEmail(m)).toEqual({ ok: true });
@@ -109,6 +122,6 @@ describe('contrôle d’un modèle d’email de prospection', () => {
 
 describe('points de départ', () => {
   it.each(Object.entries(MODELES_DE_DEPART))('%s respecte les règles de contenu', (_nom, m) => {
-    expect(controlerModeleEmail(m)).toEqual({ ok: true });
+    expect(controlerModeleEmail({ ...m, style: BON.style })).toEqual({ ok: true });
   });
 });

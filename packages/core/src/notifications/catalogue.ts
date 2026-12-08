@@ -188,6 +188,9 @@ export const MODELES = {
     differe: true,
     complet: true,
   },
+  // Emails « produit » de la séquence : le site internet gratuit, puis les devis et factures gratuits.
+  'prospection-site': { categorie: 'prospection', charte: 'pro', differe: true, complet: true },
+  'prospection-devis': { categorie: 'prospection', charte: 'pro', differe: true, complet: true },
   // Alerte « une demande près de chez vous » : un projet à chiffrer à moins de 50 km.
   'prospection-demande': {
     categorie: 'prospection',

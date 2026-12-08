@@ -23,7 +23,23 @@ export const LIBELLES_MODELE_PROSPECTION: Record<string, string> = {
   'prospection-fiche': 'Premier email : la fiche de l’entreprise',
   'prospection-relance-1': 'Relance 1',
   'prospection-relance-2': 'Dernière relance',
+  'prospection-site': 'Produit : le site internet gratuit',
+  'prospection-devis': 'Produit : devis et factures gratuits',
 };
+
+/**
+ * Séquence « un produit par mois » proposée dans l'admin (à charger, relire, enregistrer) : la fiche
+ * gratuite, une relance, puis le site internet gratuit, les devis et factures gratuits, et un dernier
+ * message. Le but est l'inscription gratuite ; les offres payantes ne sont jamais vendues avant
+ * l'inscription (aucun prix), elles viennent dans les séquences des inscrits.
+ */
+export const SEQUENCE_PRODUITS: readonly EtapeSequence[] = [
+  { modele: 'prospection-fiche', puisJours: 7 },
+  { modele: 'prospection-relance-1', puisJours: 30 },
+  { modele: 'prospection-site', puisJours: 30 },
+  { modele: 'prospection-devis', puisJours: 21 },
+  { modele: 'prospection-relance-2' },
+];
 
 export const ETAPES_MAX = 6;
 export const DELAI_MIN_JOURS = 2;

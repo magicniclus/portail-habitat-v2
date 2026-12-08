@@ -1,6 +1,10 @@
 'use client';
 
-import { LIBELLES_MODELE_PROSPECTION, type EtapeSequence } from '@ph/core/prospection';
+import {
+  LIBELLES_MODELE_PROSPECTION,
+  SEQUENCE_PRODUITS,
+  type EtapeSequence,
+} from '@ph/core/prospection';
 import { Button, Field, Input, Select } from '@ph/ui';
 import { useState } from 'react';
 import { ConfirmationAdmin } from '@/features/admin/ConfirmationAdmin';
@@ -127,6 +131,13 @@ export function EditeurSequence({
           }
         >
           Ajouter une étape
+        </Button>
+        <Button
+          type="button"
+          variant="fantome"
+          onClick={() => setEtapes(versSaisie(SEQUENCE_PRODUITS))}
+        >
+          Charger « un produit par mois »
         </Button>
         <ConfirmationAdmin
           libelle="Enregistrer la séquence"

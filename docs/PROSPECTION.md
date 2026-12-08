@@ -108,3 +108,10 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - **IA** (Haiku 5.5, `conversion.configurer`) : propose une version à partir d'une consigne ; la proposition passe les mêmes contrôles, n'est jamais enregistrée ni envoyée. Limite quotidienne propre à l'IA : à ajouter (voir COUTS).
 - Images : adresse https saisie à la main pour l'instant ; l'envoi d'images vers le stockage reste à faire.
 - Reste : créer de nouveaux emails (au-delà des trois étapes), qui demande d'ajouter des modèles au catalogue de notifications.
+
+## 6 quinquies. Séquence « un produit par mois » (proposée, jamais activée seule)
+
+- Deux emails « produit » s'ajoutent aux trois de la séquence : `prospection-site` (site internet gratuit : adresse en portailtravaux.fr, pages, éditeur, modèles) et `prospection-devis` (devis et factures gratuits, mentions obligatoires vérifiées, PDF). Textes limités à ce que DATABASE §8 bis et SITE_INTERNET §1 décrivent ; aucun prix.
+- Bouton « Charger un produit par mois » dans l'onglet Séquence : fiche (J0) → relance (J7) → site (J37) → devis et factures (J67) → dernier message (J88). À relire puis enregistrer ; les envois restent sur arrêt.
+- **But : l'inscription gratuite.** Les offres payantes ne sont jamais vendues avant l'inscription (aucun prix) : elles restent dans les séquences des inscrits (CONVERSION S4 à S6).
+- **À valider par le propriétaire** : cinq emails sur trois mois à une entreprise qui n'a pas répondu dépassent le rythme prévu à l'origine (un email, deux relances) ; D96 (avis du juriste sur la prospection) reste ⏳.

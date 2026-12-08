@@ -10,6 +10,8 @@ export const MODELES_MODIFIABLES = [
   'prospection-fiche',
   'prospection-relance-1',
   'prospection-relance-2',
+  'prospection-site',
+  'prospection-devis',
 ] as const;
 
 interface Services {
