@@ -26,6 +26,11 @@ const envelopper = creerEnveloppe<ContexteBase>({
   signalerErreur: (erreur) => {
     // En développement, l'erreur s'affiche aussi dans le terminal (sans Sentry, sinon rien ne s'y voit).
     if (process.env.NODE_ENV === 'development') console.error('[action]', erreur);
+    // Journal Vercel : nom et message seulement, jamais le corps de la requête.
+    console.error(
+      '[action]',
+      erreur instanceof Error ? `${erreur.name}: ${erreur.message}`.slice(0, 500) : 'erreur inconnue',
+    );
     Sentry.captureException(erreur);
   },
 });
