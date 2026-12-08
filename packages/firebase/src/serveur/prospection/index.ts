@@ -61,3 +61,4 @@ export {
   MODELES_MODIFIABLES,
   reinitialiserModeleEmailAdmin,
 } from './modelesEmail';
+export { enregistrerImageEmail, type BucketImages } from './imagesEmail';

@@ -123,6 +123,11 @@ service firebase.storage {
       allow read: if lit('std');
       allow write: if false;
     }
+    // Images des emails de prospection : lues par les boîtes mail, écrites par le serveur seulement.
+    match /prospection/images/{fichier} {
+      allow read: if true;
+      allow write: if false;
+    }
     // Tout le reste (photos et devis des demandes, replays) : Admin SDK et URL signées uniquement.
     match /{chemin=**} {
       allow read, write: if false;

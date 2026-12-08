@@ -88,6 +88,12 @@ export {
   type ProjetProposable,
 } from './projetPourProspect';
 export {
+  controlerImageEmail,
+  IMAGE_EMAIL_LARGEUR_MAX,
+  IMAGE_EMAIL_MAX_OCTETS,
+  type TypeImageEmail,
+} from './imageEmail';
+export {
   CIBLE_TOUTE_LA_FRANCE,
   cibleVide,
   dansCible,

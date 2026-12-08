@@ -2,6 +2,9 @@
 
 import type { BlocEdite } from '@ph/core/prospection';
 import { Button, Field, Input, Select, Textarea } from '@ph/ui';
+import { useState } from 'react';
+import { envoyerImageEmailProspection } from './actionsEmails';
+import { reduireImage } from './reduireImage';
 
 export const LIBELLES_BLOC: Record<BlocEdite['type'], string> = {
   titre: 'Titre',
@@ -28,6 +31,20 @@ export function BlocEditable({
   onDescendre: () => void;
   onRetirer: () => void;
 }) {
+  const [envoi, setEnvoi] = useState<string | null>(null);
+  const deposer = async (fichier: File | undefined) => {
+    if (!fichier || bloc.type !== 'image') return;
+    setEnvoi('Envoi en cours…');
+    try {
+      const r = await envoyerImageEmailProspection(await reduireImage(fichier));
+      if ('url' in r && r.url) {
+        onChange({ ...bloc, url: r.url });
+        setEnvoi('Image ajoutée.');
+      } else setEnvoi(('erreur' in r && r.erreur) || 'Envoi impossible.');
+    } catch {
+      setEnvoi('Cette image ne peut pas être lue.');
+    }
+  };
   return (
     <li className="grid gap-2 rounded-lg border border-neutre-300 bg-white p-3">
       <div className="flex items-center justify-between gap-2">
@@ -58,7 +75,20 @@ export function BlocEditable({
       </div>
       {bloc.type === 'separateur' ? null : bloc.type === 'image' ? (
         <>
-          <Field label="Adresse de l’image (https)">
+          <Field label="Envoyer une image depuis votre ordinateur (JPEG ou PNG)">
+            <input
+              type="file"
+              accept="image/jpeg,image/png"
+              className="min-h-11 text-base"
+              onChange={(e) => void deposer(e.target.files?.[0])}
+            />
+          </Field>
+          {envoi ? (
+            <p role="status" className="m-0 text-sm text-neutre-800">
+              {envoi}
+            </p>
+          ) : null}
+          <Field label="Ou l’adresse d’une image déjà en ligne (https)">
             <Input
               value={bloc.url}
               placeholder="https://…"

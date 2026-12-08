@@ -295,6 +295,16 @@ const CAS: Cas[] = [
     autorises: staffAvec('std'),
   },
   {
+    nom: 'lire une image d’email de prospection',
+    op: { lire: 'prospection/images/img1.jpg' },
+    autorises: PROFILS,
+  },
+  {
+    nom: 'écrire une image d’email depuis le navigateur',
+    op: { ecrire: 'prospection/images/{p}.jpg', type: 'image/jpeg', taille: 1000 },
+    autorises: [],
+  },
+  {
     nom: 'lire un rendu Studio',
     op: { lire: 'studioRendus/st1/video.mp4' },
     autorises: staffAvec('std'),
@@ -336,6 +346,7 @@ const FICHIERS = [
   'studio/sa/prise1/ecran.webm',
   'studio/sa/medias/m1.mp4',
   'studioRendus/st1/video.mp4',
+  'prospection/images/img1.jpg',
 ];
 
 let env: RulesTestEnvironment;

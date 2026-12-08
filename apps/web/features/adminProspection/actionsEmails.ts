@@ -14,9 +14,10 @@ import {
 } from '@ph/core/schemas';
 import { z } from '@ph/core/zod';
 import { MODELES_EMAIL, rendreEmail } from '@ph/emails';
-import { appAdmin } from '@ph/firebase/admin';
+import { appAdmin, bucketFichiers } from '@ph/firebase/admin';
 import { clientAnthropic } from '@ph/firebase/ia';
 import {
+  enregistrerImageEmail,
   enregistrerModeleEmailAdmin,
   reinitialiserModeleEmailAdmin,
 } from '@ph/firebase/prospection';
@@ -235,4 +236,24 @@ export async function envoyerEssaiEmailProspection(
   if (!v.ok) return v.message;
   const r = await essai({ nom, contenu: p.data });
   return r.ok ? null : (r.message ?? 'Erreur');
+}
+
+const televerserImage = actionAdmin(
+  {
+    // ~600 Ko d'image en base64 : reste sous la limite de 1 Mo d'une action serveur.
+    schema: z.strictObject({ base64: z.string().min(10).max(900_000) }),
+    nom: 'adminImageEmailProspection',
+    permission: 'conversion.configurer',
+  },
+  async ({ base64 }) => {
+    const r = await enregistrerImageEmail(bucketFichiers(), Buffer.from(base64, 'base64'));
+    return r.ok ? { url: r.url } : { erreur: r.message };
+  },
+);
+
+/** Dépose une image dans la médiathèque des emails ; rend son adresse publique. */
+export async function envoyerImageEmailProspection(base64: string) {
+  const r = await televerserImage({ base64 });
+  if (!r.ok) return { erreur: r.message };
+  return 'erreur' in r.data ? { erreur: r.data.erreur } : { url: r.data.url };
 }

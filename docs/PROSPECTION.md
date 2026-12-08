@@ -134,3 +134,9 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - Stocké dans `config/prospection.cible` (`{ departements, metiers }`), écrit avec la séquence, motif obligatoire, audité.
 - La cible ne vise que les **nouveaux premiers contacts** : une entreprise déjà contactée finit sa séquence. Le filtre se fait à la lecture de la file (pages de 400, 10 pages au plus par passage), sans nouvel index.
 - Logique pure : `packages/core/src/prospection/segment.ts` (`dansCible`, `lireDepartements`).
+
+## 6 nonies. Images des emails (envoi depuis l’ordinateur)
+
+- Bloc « Image » de l’éditeur : bouton d’envoi de fichier (JPEG ou PNG) en plus de l’adresse https. Le navigateur réduit l’image (1 200 px de large, JPEG, 600 Ko au plus) avant l’envoi.
+- Le serveur (action `adminImageEmailProspection`, permission `conversion.configurer`, audit) relit les octets : seuls JPEG et PNG passent, jamais de SVG ; le type annoncé n’est pas cru. Nom tiré du contenu : `prospection/images/{empreinte}.jpg|png`.
+- Règle Storage : lecture publique (les boîtes mail doivent afficher l’image), écriture refusée depuis les navigateurs (serveur seulement) ; couverte par `storage.test.ts`.
