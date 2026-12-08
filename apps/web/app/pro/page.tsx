@@ -11,7 +11,7 @@ import { FormulaireInscription } from '@/features/pro/FormulaireInscription';
 import { BandeauMetier } from '@/features/pro/BandeauMetier';
 import { chantiersParMetier, groupesMetiers } from '@/features/pro/metiers';
 import { enTetePro, piedPro } from '@/features/pro/navigation';
-import { AccrochePro, DetailsPro, PhotoHeroPro } from '@/features/pro/HeroPro';
+import { AccrochePro, DetailsPro } from '@/features/pro/HeroPro';
 import { VSL_CHANTIERS_COMPLET } from '@/features/landings/videosOutils';
 import { VslPro } from '@/features/pro/VslPro';
 import { ApplicationPro } from '@/features/pro/SectionApplication';
@@ -75,17 +75,15 @@ export default async function AcquisitionArtisans() {
           <div className="min-[900px]:col-start-1 min-[900px]:row-start-2 min-[900px]:mb-9">
             <DetailsPro preuve={preuveHeroPro(preuveSociale)} />
           </div>
-          {/* VSL en démonstration (dev, aperçus, flag) : elle cite un chiffre à prouver (LANDINGS §7). */}
-          {preuves ? (
-            <VslPro
-              className="min-[900px]:col-start-1 min-[900px]:row-start-3"
-              video={VSL_CHANTIERS_COMPLET}
-            />
-          ) : (
-            <PhotoHeroPro className="min-[900px]:col-start-1 min-[900px]:row-start-3" />
-          )}
+          {/* VSL affichée partout, à la demande du propriétaire (08/12/2026), y compris en production. */}
+          <VslPro
+            className="min-[900px]:col-start-1 min-[900px]:row-start-3"
+            video={VSL_CHANTIERS_COMPLET}
+          />
         </section>
-        <Zone id="exemples">
+        {/* Téléphone (08/12/2026) : haut de page, vidéo, étapes, outils, FAQ et appel final ;
+            les autres sections restent sur ordinateur. */}
+        <Zone id="exemples" className="max-md:hidden">
           <FilDemandes />
         </Zone>
         <Zone id="etapes">
@@ -96,22 +94,24 @@ export default async function AcquisitionArtisans() {
         <Zone id="espace">
           <EspaceArtisan />
         </Zone>
-        <Zone id="plans">
+        <Zone id="plans" className="max-md:hidden">
           <PlansPro />
         </Zone>
-        <Zone id="fiche">
+        <Zone id="fiche" className="max-md:hidden">
           <FichePro />
         </Zone>
-        <Zone id="calcul">
+        <Zone id="calcul" className="max-md:hidden">
           <CalculPro />
         </Zone>
-        <Zone id="application">
+        <Zone id="application" className="max-md:hidden">
           <ApplicationPro />
         </Zone>
         <Zone id="faq">
           <FaqPro />
         </Zone>
-        <AvisDefilants avis={avis} />
+        <div className="max-md:hidden">
+          <AvisDefilants avis={avis} />
+        </div>
         <Zone id="appel-final">
           <AppelFinal
             titre="Des clients vous contactent gratuitement. Mais pas que."

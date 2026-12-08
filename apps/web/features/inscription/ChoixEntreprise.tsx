@@ -1,7 +1,7 @@
 'use client';
 
 import type { EntrepriseProposee } from '@ph/firebase/comptes';
-import { Banner, Button, Field, Input, bouton } from '@ph/ui';
+import { Banner, Field, Input, bouton } from '@ph/ui';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { lireSirenFiche } from '@/features/entreprises/sirenFiche';
@@ -28,12 +28,16 @@ export function ChoixEntreprise({
   const [enCours, setEnCours] = useState(false);
   const [fermees, setFermees] = useState(false);
 
+  // Dernière recherche lancée : une réponse plus ancienne, arrivée après, est ignorée.
+  const derniere = useRef('');
   const rechercher = async (saisie = q) => {
     const q = saisie;
     if (q.trim().length < 2) return setErreur('Saisissez le nom ou le SIREN de votre entreprise.');
+    derniere.current = q.trim();
     setEnCours(true);
     setErreur(null);
     const r = await posterJson<EntrepriseProposee[]>('/api/pro/entreprise', { q: q.trim() });
+    if (derniere.current !== q.trim()) return;
     setEnCours(false);
     if (!r.ok) return setErreur(r.message);
     // Entreprises fermées jamais proposées (ONB-02 : un message seulement si rien d'autre n'est trouvé).
@@ -60,38 +64,42 @@ export function ChoixEntreprise({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, à l'ouverture
   }, []);
 
+  // Recherche pendant la frappe (08/12/2026, plus de bouton « Rechercher ») : 3 caractères au moins,
+  // après une courte pause ; Entrée lance tout de suite.
+  useEffect(() => {
+    const t = q.trim();
+    if (t.length < 3 || t === derniere.current) return;
+    const minuterie = setTimeout(() => void rechercher(t), 500);
+    return () => clearTimeout(minuterie);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- relancée à chaque frappe seulement
+  }, [q]);
+
   return (
     <section aria-labelledby="titre-entreprise" className="grid gap-3">
       <h2 id="titre-entreprise" className="m-0 text-lg">
         Votre entreprise
       </h2>
-      <div className="flex flex-wrap items-end gap-2">
-        <Field label="Nom ou numéro SIREN" className="min-w-[220px] flex-1">
-          <Input
-            type="text"
-            autoComplete="organization"
-            maxLength={120}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                void rechercher();
-              }
-            }}
-            placeholder="552 100 554 ou Bertrand Rénovation"
-          />
-        </Field>
-        <Button
-          chargement={enCours}
-          type="button"
-          variant="secondaire"
-          onClick={() => void rechercher()}
-          disabled={enCours}
-        >
-          {enCours ? 'Recherche…' : 'Rechercher'}
-        </Button>
-      </div>
+      <Field label="Nom ou numéro SIREN">
+        <Input
+          type="text"
+          autoComplete="organization"
+          maxLength={120}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              void rechercher();
+            }
+          }}
+          placeholder="552 100 554 ou Bertrand Rénovation"
+        />
+      </Field>
+      {enCours ? (
+        <p role="status" className="m-0 text-sm text-neutre-800">
+          Recherche de votre entreprise…
+        </p>
+      ) : null}
       {erreur ? <Banner tone="danger">{erreur}</Banner> : null}
       {resultats?.length === 0 ? (
         <Banner tone="attention">

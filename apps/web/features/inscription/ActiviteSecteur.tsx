@@ -33,28 +33,21 @@ export function DemandesRecentes({
     );
   const p = phraseDemandesRecentes(zone, zone.nombre);
   return (
-    <div
-      aria-live="polite"
-      className={cn(compact && 'rounded-[12px] border border-accent-300 bg-accent-100 px-3.5 py-3')}
-    >
+    <div aria-live="polite">
       <p
         className={cn(
           'm-0 font-semibold text-texte',
           compact
-            ? 'text-[15px] leading-[22px]'
+            ? 'text-[15px] leading-[22px] text-accent-800'
             : 'mb-2.5 text-[clamp(22px,2.4vw,28px)] leading-[1.22]',
         )}
       >
         {p.phrase}
       </p>
-      <p
-        className={cn(
-          'm-0 text-neutre-800',
-          compact ? 'mt-1 text-[13px] leading-5' : 'text-[15px] leading-[23px]',
-        )}
-      >
-        {p.precision}
-      </p>
+      {/* Version compacte (téléphone) : la phrase seule, sans encadré ni précision. */}
+      {compact ? null : (
+        <p className="m-0 text-[15px] leading-[23px] text-neutre-800">{p.precision}</p>
+      )}
     </div>
   );
 }

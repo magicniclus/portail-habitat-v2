@@ -10,7 +10,6 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { activerEspace, type EntrepriseInscription } from '@/features/connexion/sessionPro';
 import { routes } from '@/lib/routes';
-import { DemandesRecentes, type ZoneDemandes } from './ActiviteSecteur';
 import { BarreEtape } from './BarreEtape';
 import { ChoixEntreprise } from './ChoixEntreprise';
 import { MotDePasseCompte } from './MotDePasseCompte';
@@ -26,7 +25,6 @@ type Methode = 'google' | 'motDePasse';
 export function EtapeCompte({
   email,
   nom,
-  zone,
   projet,
 }: {
   /** Projet à chiffrer choisi (D95) : après l'inscription, l'écran de proposition de ce projet. */
@@ -34,14 +32,12 @@ export function EtapeCompte({
   email: string;
   /** Nom d'un ancien brouillon ; absent depuis le formulaire court (17/11/2026). */
   nom?: string;
-  zone: ZoneDemandes;
 }) {
   const router = useRouter();
   const [entreprise, setEntreprise] = useState<EntrepriseProposee | null>(null);
   const [manuelle, setManuelle] = useState<EntrepriseSaisie | null>(null);
   const [nomSaisi, setNomSaisi] = useState(nom ?? '');
   const [motDePasse, setMotDePasse] = useState('');
-  const [confirmation, setConfirmation] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState<Methode | null>(null);
 
@@ -56,7 +52,6 @@ export function EtapeCompte({
     methode: 'motDePasse',
     entrepriseChoisie: choisie !== null,
     motDePasse,
-    confirmation,
   });
 
   const activer = async (methode: Methode) => {
@@ -112,9 +107,6 @@ export function EtapeCompte({
             ? 'Dernière étape avant d’envoyer votre proposition.'
             : 'Dernière étape avant de recevoir vos demandes.'}
         </p>
-      </div>
-      <div className="md:hidden">
-        <DemandesRecentes zone={zone} compact />
       </div>
       {erreur ? (
         <Banner tone="danger">
@@ -172,12 +164,7 @@ export function EtapeCompte({
             onChange={(ev) => setNomSaisi(ev.target.value)}
           />
         </Field>
-        <MotDePasseCompte
-          motDePasse={motDePasse}
-          confirmation={confirmation}
-          onMotDePasse={setMotDePasse}
-          onConfirmation={setConfirmation}
-        />
+        <MotDePasseCompte motDePasse={motDePasse} onMotDePasse={setMotDePasse} />
       </section>
       <BarreEtape
         etape="Étape 3 sur 3 · Votre compte"
