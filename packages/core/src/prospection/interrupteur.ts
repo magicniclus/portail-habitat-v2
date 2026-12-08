@@ -40,6 +40,9 @@ export type DecisionEnvoiProspection =
 const JOUR_MS = 86_400_000;
 /** Envois par jour pendant la mise en réputation d'un nouveau domaine d'envoi. */
 const PALIERS = [50, 100, 150, 250, 400, 600, 800, 1000, 1500, 2000];
+
+/** Palier du jour de mise en réputation (0 = premier jour) ; `undefined` une fois la montée finie. */
+export const palierMiseEnReputation = (jour: number): number | undefined => PALIERS[jour];
 /** En dessous de ce volume sur 7 jours, un taux ne veut rien dire : on compte en absolu. */
 const ECHANTILLON_MIN = 200;
 const REBONDS_MAX_PETIT_VOLUME = 10;
@@ -51,6 +54,25 @@ export function plafondDuJour(config: ConfigProspection, maintenant: number): nu
   if (!config.monteeProgressive || config.allumeLe === undefined) return regle;
   const jour = Math.max(0, Math.floor((maintenant - config.allumeLe) / JOUR_MS));
   return Math.min(regle, PALIERS[jour] ?? regle);
+}
+
+/**
+ * Santé d'envoi sur 7 jours : motif d'arrêt, ou `null` si tout va bien. Sur un gros volume on
+ * compte en pourcentage, sur un petit en absolu (un taux ne veut rien dire sur 20 emails).
+ * Sert à l'arrêt général comme à la pause d'un seul domaine d'envoi.
+ */
+export function motifSante(
+  c: { envoyes7j: number; rebonds7j: number; plaintes7j: number },
+  seuils: { seuilRebondPct: number; seuilPlaintePct: number },
+): 'rebonds' | 'plaintes' | null {
+  if (c.envoyes7j >= ECHANTILLON_MIN) {
+    if ((c.rebonds7j / c.envoyes7j) * 100 > seuils.seuilRebondPct) return 'rebonds';
+    if ((c.plaintes7j / c.envoyes7j) * 100 > seuils.seuilPlaintePct) return 'plaintes';
+    return null;
+  }
+  if (c.rebonds7j >= REBONDS_MAX_PETIT_VOLUME) return 'rebonds';
+  if (c.plaintes7j >= PLAINTES_MAX_PETIT_VOLUME) return 'plaintes';
+  return null;
 }
 
 /**
@@ -67,18 +89,8 @@ export function deciderEnvoiProspection(
   }
   if (config.arretAuto) return { autorise: false, raison: 'arret_auto' };
 
-  const { envoyes7j, rebonds7j, plaintes7j } = compteurs;
-  if (envoyes7j >= ECHANTILLON_MIN) {
-    if ((rebonds7j / envoyes7j) * 100 > config.seuilRebondPct) {
-      return { autorise: false, raison: 'rebonds' };
-    }
-    if ((plaintes7j / envoyes7j) * 100 > config.seuilPlaintePct) {
-      return { autorise: false, raison: 'plaintes' };
-    }
-  } else {
-    if (rebonds7j >= REBONDS_MAX_PETIT_VOLUME) return { autorise: false, raison: 'rebonds' };
-    if (plaintes7j >= PLAINTES_MAX_PETIT_VOLUME) return { autorise: false, raison: 'plaintes' };
-  }
+  const sante = motifSante(compteurs, config);
+  if (sante) return { autorise: false, raison: sante };
 
   if (compteurs.envoyesAujourdHui >= plafondDuJour(config, maintenant)) {
     return { autorise: false, raison: 'plafond' };

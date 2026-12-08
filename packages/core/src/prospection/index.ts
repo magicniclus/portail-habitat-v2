@@ -84,3 +84,12 @@ export {
   pagesGrandesVilles,
   type EntrepriseProche,
 } from './proches';
+export {
+  choisirDomaine,
+  domaineVerifie,
+  motifPauseDomaine,
+  plafondDomaine,
+  validerNouveauDomaine,
+  type DomaineEnvoi,
+  type NouveauDomaine,
+} from './domainesEnvoi';
