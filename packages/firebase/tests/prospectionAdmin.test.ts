@@ -6,6 +6,7 @@ import {
   arreterProspectionAdmin,
   lancerProspectionAdmin,
   lireReglagesProspection,
+  lireJoursProspection,
   lireTableauProspection,
   reglerProspectionAdmin,
   reglerSequenceProspectionAdmin,
@@ -115,6 +116,23 @@ describe('réglages de la prospection (admin)', () => {
     const r = await lireReglagesProspection(db);
     expect(r.envois.actif).toBe(false);
     expect(r.publication.actif).toBe(true);
+  });
+
+  it('rapport : jours du plus ancien au plus récent, bornés à 90, zéro quand rien n’est écrit', async () => {
+    await db.doc(chemins.statsProspection('2026-12-07')).set({ envoyes: 5, ouverts: 2, clics: 1 });
+    const r = await lireJoursProspection(db, 7, T);
+    expect(r).toHaveLength(7);
+    expect(r[0]!.jour).toBe('2026-12-02');
+    expect(r.at(-1)!.jour).toBe('2026-12-08');
+    expect(r[5]).toMatchObject({
+      jour: '2026-12-07',
+      envoyes: 5,
+      ouverts: 2,
+      clics: 1,
+      rebonds: 0,
+    });
+    expect(r[0]).toMatchObject({ envoyes: 0, ouverts: 0 });
+    expect(await lireJoursProspection(db, 5000, T)).toHaveLength(90);
   });
 
   it('tableau de bord : vide au départ, objectif compté sur les fiches validées', async () => {

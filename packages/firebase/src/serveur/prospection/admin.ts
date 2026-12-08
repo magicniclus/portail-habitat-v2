@@ -3,6 +3,7 @@ import {
   type ConfigProspection,
   type ConfigPublication,
   type EtapeSequence,
+  type JourRapport,
   LIBELLES_MODELE_PROSPECTION,
   validerSequence,
 } from '@ph/core/prospection';
@@ -196,6 +197,30 @@ export interface TableauProspection {
   parMetier: Repartition;
   /** Demandes et projets des 90 derniers jours par département : aide à choisir où ouvrir d'abord. */
   besoinsParDepartement: Record<string, number>;
+}
+
+/** Compteurs jour par jour sur une période (au plus 90 jours), du plus ancien au plus récent. */
+export async function lireJoursProspection(
+  db: Firestore,
+  nbJours: number,
+  maintenant: number,
+): Promise<JourRapport[]> {
+  const n = Math.max(1, Math.min(90, Math.floor(nbJours)));
+  const jours = Array.from({ length: n }, (_, i) =>
+    new Date(maintenant - (n - 1 - i) * J).toISOString().slice(0, 10),
+  );
+  const docs = await db.getAll(...jours.map((j) => db.doc(chemins.statsProspection(j))));
+  const v = (d: FirebaseFirestore.DocumentSnapshot, c: string) =>
+    (d.get(c) as number | undefined) ?? 0;
+  return docs.map((d, i) => ({
+    jour: jours[i]!,
+    envoyes: v(d, 'envoyes'),
+    delivres: v(d, 'delivres'),
+    ouverts: v(d, 'ouverts'),
+    clics: v(d, 'clics'),
+    rebonds: v(d, 'rebonds'),
+    plaintes: v(d, 'plaintes'),
+  }));
 }
 
 /**

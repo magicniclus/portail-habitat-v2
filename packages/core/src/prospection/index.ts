@@ -88,6 +88,15 @@ export {
   type ProjetProposable,
 } from './projetPourProspect';
 export {
+  lirePeriode,
+  PERIODES_RAPPORT,
+  tauxPct,
+  totaux,
+  type JourRapport,
+  type PeriodeRapport,
+  type TotauxRapport,
+} from './rapport';
+export {
   controlerImageEmail,
   IMAGE_EMAIL_LARGEUR_MAX,
   IMAGE_EMAIL_MAX_OCTETS,

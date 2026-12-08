@@ -17,6 +17,7 @@ export {
   lireConfigProspection,
   lireReglagesProspection,
   lireTableauProspection,
+  lireJoursProspection,
   reglerProspectionAdmin,
   reglerSequenceProspectionAdmin,
   type ReglagesProspection,
