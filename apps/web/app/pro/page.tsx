@@ -11,7 +11,7 @@ import { FormulaireInscription } from '@/features/pro/FormulaireInscription';
 import { BandeauMetier } from '@/features/pro/BandeauMetier';
 import { chantiersParMetier, groupesMetiers } from '@/features/pro/metiers';
 import { enTetePro, piedPro } from '@/features/pro/navigation';
-import { AccrochePro, DetailsPro, PhotoHeroPro } from '@/features/pro/HeroPro';
+import { AccrochePro, DetailsPro } from '@/features/pro/HeroPro';
 import { VSL_CHANTIERS_COMPLET } from '@/features/landings/videosOutils';
 import { VslPro } from '@/features/pro/VslPro';
 import { ApplicationPro } from '@/features/pro/SectionApplication';
@@ -75,15 +75,11 @@ export default async function AcquisitionArtisans() {
           <div className="min-[900px]:col-start-1 min-[900px]:row-start-2 min-[900px]:mb-9">
             <DetailsPro preuve={preuveHeroPro(preuveSociale)} />
           </div>
-          {/* VSL en démonstration (dev, aperçus, flag) : elle cite un chiffre à prouver (LANDINGS §7). */}
-          {preuves ? (
-            <VslPro
-              className="min-[900px]:col-start-1 min-[900px]:row-start-3"
-              video={VSL_CHANTIERS_COMPLET}
-            />
-          ) : (
-            <PhotoHeroPro className="min-[900px]:col-start-1 min-[900px]:row-start-3" />
-          )}
+          {/* VSL affichée partout, à la demande du propriétaire (08/12/2026), y compris en production. */}
+          <VslPro
+            className="min-[900px]:col-start-1 min-[900px]:row-start-3"
+            video={VSL_CHANTIERS_COMPLET}
+          />
         </section>
         <Zone id="exemples">
           <FilDemandes />

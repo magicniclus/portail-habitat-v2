@@ -13,9 +13,6 @@ const ARGUMENTS = [
 /** Pastilles décoratives de la maquette, gardées telles quelles à la demande du propriétaire (D72). */
 const PASTILLES = ['JB', 'SM', 'MD'];
 
-/** Photo du hero (maquette Acquisition Artisans v2, emplacement `v2-hero`), README des photos. */
-const PHOTO_HERO = '/landing/photos/hero-acquisition.webp';
-
 /**
  * Haut du hero : titre et, sur téléphone, une seule phrase ; le formulaire suit juste après
  * (décision du 17/11/2026 : premier champ et bouton visibles sans défiler). Sur ordinateur, le
@@ -87,18 +84,5 @@ export function DetailsPro({ preuve }: { preuve: ReturnType<typeof preuveHeroPro
         </div>
       ) : null}
     </div>
-  );
-}
-
-/** Photo 21:9 aux coins arrondis, sous l'accroche (sous le formulaire sur mobile). */
-export function PhotoHeroPro({ className }: { className?: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`aspect-[21/9] w-full rounded-[16px] bg-cover bg-center ${className ?? ''}`}
-      style={{
-        backgroundImage: `url(${PHOTO_HERO}), linear-gradient(135deg, var(--accent-100), var(--accent-200))`,
-      }}
-    />
   );
 }
