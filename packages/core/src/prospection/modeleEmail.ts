@@ -4,7 +4,6 @@
  * désabonnement, éditeur) sont ajoutées par le rendu et ne peuvent ni être retirées ni modifiées.
  */
 export const VARIABLES_EMAIL = ['nom', 'metier', 'ville', 'lien'] as const;
-export type VariableEmail = (typeof VARIABLES_EMAIL)[number];
 
 export type BlocEdite =
   | { type: 'titre'; texte: string }

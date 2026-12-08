@@ -5,7 +5,7 @@ export const IMAGE_EMAIL_LARGEUR_MAX = 1200;
 export type TypeImageEmail = 'image/jpeg' | 'image/png';
 
 /** Type réel d'après les premiers octets ; null si ce n'est ni un JPEG ni un PNG (pas de SVG). */
-export function typeImageEmail(o: Uint8Array): TypeImageEmail | null {
+function typeImageEmail(o: Uint8Array): TypeImageEmail | null {
   if (o.length > 3 && o[0] === 0xff && o[1] === 0xd8 && o[2] === 0xff) return 'image/jpeg';
   if (o.length > 8 && [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((v, i) => o[i] === v))
     return 'image/png';
