@@ -4,6 +4,7 @@ import { pagesDuSitemap } from '@/features/vitrine/indexation';
 import { LANDINGS } from '@ph/core/landings';
 import { lireSlugs } from '@/server/annuaire';
 import { routes } from '@/lib/routes';
+import { pagesGrandesVillesSitemap } from '@/server/entreprises';
 import { flagActif } from '@/server/flags';
 import { pagesSecteurSitemap } from '@/server/pagesSecteur';
 import { projetsOuvertsSitemap } from '@/server/projets';
@@ -13,7 +14,7 @@ import { tousLesMetiers, toutesLesPrestations } from '@/server/seoLocal';
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [slugs, site, devis, dessin, dessinPublic, secteurs, projets] = await Promise.all([
+  const [slugs, site, devis, dessin, dessinPublic, secteurs, projets, villes] = await Promise.all([
     lireSlugs(),
     flagActif('landingSite'),
     flagActif('landingDevis'),
@@ -21,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     flagActif('dessinPublic'),
     pagesSecteurSitemap(),
     projetsOuvertsSitemap(),
+    pagesGrandesVillesSitemap(),
   ]);
   const landings = [
     LANDINGS.chantiers.route,
@@ -40,6 +42,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     routes.metiers,
     ...tousLesMetiers().map((m) => routes.metier(m.id)),
     ...secteurs.map((p) => routes.metierVille(p.metier, p.commune.slug)),
+    // Grandes villes dont le secteur compte assez d'entreprises en ligne (D103), sans doublon.
+    ...villes
+      .filter((v) => !secteurs.some((p) => p.metier === v.metier && p.commune.slug === v.ville))
+      .map((v) => routes.metierVille(v.metier, v.ville)),
     ...toutesLesPrestations().map((p) => routes.travauxVille(p.id, 'Bordeaux')),
   ];
   return pagesDuSitemap(new Date(), slugs, landings, locales);

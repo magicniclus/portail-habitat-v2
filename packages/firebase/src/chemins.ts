@@ -51,6 +51,10 @@ export const collections = {
   filesModeration: 'filesModeration',
   migrations: 'migrations',
   prospects: 'prospects',
+  entreprisesProspect: 'entreprisesProspect',
+  domainesEnvoi: 'domainesEnvoi',
+  prospectionStats: 'prospectionStats',
+  sitemapsEntreprises: 'sitemapsEntreprises',
   cycleEtat: 'cycleEtat',
   cycleTraces: 'cycleTraces',
   cycleStats: 'cycleStats',
@@ -190,6 +194,12 @@ export const chemins = {
   configPreuveSociale: () => 'config/preuveSociale',
   flagsArtisan: (aid: string) => `config/flags/artisans/${aid}`,
   configCycle: () => 'config/cycle',
+  configProspection: () => 'config/prospection',
+  domaineEnvoi: (id: string) => `domainesEnvoi/${id}`,
+  entrepriseProspect: (siret: string) => `entreprisesProspect/${siret}`,
+  statsProspection: (jourOuTotal: string) => `prospectionStats/${jourOuTotal}`,
+  secteurProspection: (departement: string) => `prospectionStats/secteur-${departement}`,
+  sitemapEntreprises: (n: number) => `sitemapsEntreprises/${n}`,
   configComportement: () => 'config/comportement',
   configIa: () => 'config/ia',
   projetStudio: (id: string) => `studioProjets/${id}`,
@@ -226,6 +236,9 @@ export const GROUPE_PLANS = 'plans';
 
 /** Collection group des attributions (demandes et diagnostics) : filtrer par `artisanId`. */
 export const GROUPE_ATTRIBUTIONS = 'attributions';
+
+/** Collection group des propositions sur projet (`projets/{id}/propositions/{artisanId}`). */
+export const GROUPE_PROPOSITIONS = 'propositions';
 
 /** Chemins Storage (storage.rules) : fichiers de l'entreprise. */
 export const fichiers = {

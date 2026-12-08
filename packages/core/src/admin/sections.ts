@@ -111,6 +111,13 @@ export const SECTIONS_ADMIN: readonly SectionAdmin[] = [
     icone: 'M3 5h18l-7 8v6l-4-2v-4z',
   },
   {
+    id: 'prospection',
+    libelle: 'Prospection',
+    chemin: 'prospection',
+    lecture: ['conversion.lire'],
+    icone: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  },
+  {
     id: 'comportement',
     libelle: 'Comportement',
     chemin: 'comportement',

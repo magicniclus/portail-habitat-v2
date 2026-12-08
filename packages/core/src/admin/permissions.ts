@@ -50,6 +50,8 @@ export const PERMISSIONS_ADMIN = [
   'studio.utiliser',
   'projets.lire',
   'projets.gerer',
+  // Allumer les envois de prospection : propriétaire (superadmin) seulement.
+  'prospection.lancer',
 ] as const;
 export type PermissionAdmin = (typeof PERMISSIONS_ADMIN)[number];
 
@@ -66,7 +68,9 @@ export type RoleAdminSysteme = (typeof ROLES_ADMIN_SYSTEME)[number];
 const tout = [...PERMISSIONS_ADMIN];
 const PAR_ROLE: Record<RoleAdminSysteme, readonly PermissionAdmin[]> = {
   superadmin: tout,
-  admin: tout.filter((p) => p !== 'equipe.gerer' && p !== 'artisans.supprimer'),
+  admin: tout.filter(
+    (p) => p !== 'equipe.gerer' && p !== 'artisans.supprimer' && p !== 'prospection.lancer',
+  ),
   // Maquette « Admin Portail Travaux » : vérification, contestations et litiges en plus.
   moderateur: [
     'artisans.lire',
@@ -138,6 +142,8 @@ export function permissionsEffectives(profil: ProfilAdmin): PermissionAdmin[] {
     ...(profil.permissionsPlus ?? []).filter(estPermission),
   ]);
   for (const p of profil.permissionsMoins ?? []) ensemble.delete(p as PermissionAdmin);
+  // Allumer la prospection : jamais par un rôle personnalisé ni par une permission ajoutée.
+  if (profil.role !== 'superadmin') ensemble.delete('prospection.lancer');
   return [...ensemble].sort();
 }
 

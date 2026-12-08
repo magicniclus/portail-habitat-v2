@@ -7,10 +7,21 @@ import {
   marquerEnvoye,
   noterEchec,
   signerJeton,
+  type EnvoiEnFile,
 } from '@ph/firebase/notifications';
 import type { Firestore } from 'firebase-admin/firestore';
 import { encoreValable } from './conditions';
 import { estAutorise, type EnvoiEmail, type EnvoiSms } from './fournisseurs';
+
+/**
+ * Réponse de la dernière porte : `null` = l'email est annulé. Sinon, `de` est l'expéditeur du
+ * domaine d'envoi choisi (absent : expéditeur par défaut de la configuration).
+ */
+interface AutorisationProspection {
+  de?: string;
+  /** Identifiant du domaine d'envoi choisi (pour compter ses retours). */
+  domaine?: string;
+}
 
 export interface ConfigEnvoi {
   db: Firestore;
@@ -25,6 +36,17 @@ export interface ConfigEnvoi {
   repondreA?: string;
   editeur: string;
   listeBlanche?: string;
+  /**
+   * Prospection : expéditeur et fournisseur à part (jamais le domaine des emails de service), et
+   * dernière porte avant le départ. Absent = aucun email de prospection ne part.
+   */
+  prospection?: {
+    email: EnvoiEmail;
+    de: string;
+    repondreA?: string;
+    /** Interrupteur, plafond du jour, taux de rebond, entreprise toujours contactable. */
+    autoriser: (envoi: EnvoiEnFile) => Promise<AutorisationProspection | null>;
+  };
 }
 
 export type IssueEnvoi = 'envoye' | 'ignore' | 'annule' | 'hors_liste_blanche';
@@ -71,6 +93,15 @@ export async function traiterEnvoi(
     await annulerEnvoi(s, envoiId);
     return 'hors_liste_blanche';
   }
+  // Prospection : relue au départ. Interrupteur sur arrêt, plafond atteint, entreprise inscrite ou
+  // opposée entre-temps, expéditeur non configuré : l'email est annulé, jamais envoyé.
+  const prospection = definition(nom).categorie === 'prospection';
+  const autorisation =
+    prospection && envoi.canal === 'email' ? await c.prospection?.autoriser(envoi) : undefined;
+  if (prospection && !autorisation) {
+    await annulerEnvoi(s, envoiId);
+    return 'annule';
+  }
 
   const sujet = envoi.uid ? `u:${envoi.uid}` : `e:${empreinteEmail(envoi.destinataire)}`;
   const expireLe = c.horloge() + 90 * JOUR;
@@ -88,17 +119,26 @@ export async function traiterEnvoi(
     if (envoi.canal === 'sms') {
       id = (await c.sms.envoyer({ a: envoi.destinataire, texte: rendu.sms ?? rendu.sujet })).id;
     } else {
-      const desabonnable = ['activite', 'relance', 'offres_pro', 'marketing'].includes(
-        def.categorie,
-      );
+      const desabonnable = [
+        'activite',
+        'relance',
+        'offres_pro',
+        'marketing',
+        'prospection',
+      ].includes(def.categorie);
+      const repondreA = prospection ? c.prospection!.repondreA : c.repondreA;
       id = (
-        await c.email.envoyer({
-          de: def.charte === 'pro' || envoi.artisanId ? c.expediteurs.pro : c.expediteurs.defaut,
+        await (prospection ? c.prospection!.email : c.email).envoyer({
+          de: prospection
+            ? (autorisation?.de ?? c.prospection!.de)
+            : def.charte === 'pro' || envoi.artisanId
+              ? c.expediteurs.pro
+              : c.expediteurs.defaut,
           a: envoi.destinataire,
           sujet: rendu.sujet,
           html: rendu.html,
           texte: rendu.texte,
-          ...(c.repondreA ? { repondreA: c.repondreA } : {}),
+          ...(repondreA ? { repondreA } : {}),
           ...(desabonnable
             ? {
                 entetes: {

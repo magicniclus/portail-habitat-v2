@@ -94,6 +94,7 @@ describe('registre des schémas (DATABASE §16)', () => {
       'rgpdDemandes',
       'filesModeration',
       'prospects',
+      'entreprisesProspect',
       'cycleEtat',
       'cycleTraces',
       'cycleStats',

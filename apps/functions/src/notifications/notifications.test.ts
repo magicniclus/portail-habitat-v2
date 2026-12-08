@@ -21,7 +21,7 @@ vi.mock('./conditions', () => ({
 }));
 
 const { traiterEnvoi, lienAbsolu } = await import('./envoyer');
-const { brevoSms, estAutorise, mailpit, resend } = await import('./fournisseurs');
+const { brevoSms, estAutorise, mailpit, resend, serveurEnvoi } = await import('./fournisseurs');
 
 const faux = (reponse: object, ok = true) => {
   const appels: { url: string; corps: Record<string, unknown>; entetes: Record<string, string> }[] =
@@ -59,6 +59,41 @@ describe('fournisseurs', () => {
       to: ['b@x.fr'],
       headers: { 'List-Unsubscribe': '<u>' },
     });
+  });
+  it('serveur d’envoi maison : jeton en en-tête, message complet transmis, identifiant rendu', async () => {
+    const { appels, f } = faux({ id: 'mx_1' });
+    const r = await serveurEnvoi('https://envoi.exemple.fr/', 'jeton', f).envoyer({
+      de: 'A <a@x.fr>',
+      a: 'b@x.fr',
+      sujet: 'S',
+      html: '<p>h</p>',
+      texte: 't',
+      repondreA: 'r@x.fr',
+      entetes: { 'List-Unsubscribe': '<u>' },
+    });
+    expect(r).toEqual({ id: 'mx_1' });
+    expect(appels[0]!.url).toBe('https://envoi.exemple.fr/envoyer');
+    expect(appels[0]!.entetes.authorization).toBe('Bearer jeton');
+    expect(appels[0]!.corps).toEqual({
+      from: 'A <a@x.fr>',
+      to: 'b@x.fr',
+      subject: 'S',
+      html: '<p>h</p>',
+      text: 't',
+      replyTo: 'r@x.fr',
+      headers: { 'List-Unsubscribe': '<u>' },
+    });
+  });
+  it('serveur d’envoi maison : erreur levée, sans jamais citer le jeton', async () => {
+    await expect(
+      serveurEnvoi('https://envoi.exemple.fr', 'jeton', faux({}, false).f).envoyer({
+        de: 'a',
+        a: 'b',
+        sujet: 's',
+        html: 'h',
+        texte: 't',
+      }),
+    ).rejects.toThrow(/Serveur d’envoi 500/);
   });
   it('Mailpit : capture locale, expéditeur décomposé', async () => {
     const { appels, f } = faux({ ID: 'm1' });
@@ -182,6 +217,72 @@ describe('traiterEnvoi', () => {
     });
     expect(await traiterEnvoi(config, 'e1')).toBe('annule');
     expect(emails).toHaveLength(0);
+  });
+  const prospect = () =>
+    envoi({
+      modele: 'prospection-fiche',
+      categorie: 'prospection',
+      artisanId: undefined,
+      refObjet: 'entreprisesProspect/55210055400013',
+      donnees: {
+        nom: 'Bertrand Rénovation',
+        metier: 'plombier',
+        ville: 'Bordeaux',
+        lien: '/entreprises/x',
+      },
+    });
+  const portes = (ouvert: boolean) => {
+    const partis: (typeof emails)[number][] = [];
+    return {
+      partis,
+      prospection: {
+        email: { envoyer: async (m: (typeof emails)[number]) => (partis.push(m), { id: 'pr_1' }) },
+        de: 'Portail Travaux <bonjour@prospection.fr>',
+        autoriser: async () => (ouvert ? {} : null),
+      },
+    };
+  };
+  const avecDomaine = () => {
+    const partis: (typeof emails)[number][] = [];
+    return {
+      partis,
+      prospection: {
+        email: { envoyer: async (m: (typeof emails)[number]) => (partis.push(m), { id: 'pr_2' }) },
+        de: 'Portail Travaux <bonjour@prospection.fr>',
+        autoriser: async () => ({
+          de: 'Portail Travaux <bonjour@b.exemple.fr>',
+          domaine: 'b-exemple-fr',
+        }),
+      },
+    };
+  };
+  it('prospection sans expéditeur dédié : annulé, rien ne part', async () => {
+    stockage.envoi = prospect();
+    expect(await traiterEnvoi(config, 'e1')).toBe('annule');
+    expect(emails).toHaveLength(0);
+    expect(stockage.annules).toEqual(['e1']);
+  });
+  it('prospection, interrupteur sur arrêt au moment du départ : annulé, rien ne part', async () => {
+    stockage.envoi = prospect();
+    const p = portes(false);
+    expect(await traiterEnvoi({ ...config, prospection: p.prospection }, 'e1')).toBe('annule');
+    expect([...emails, ...p.partis]).toHaveLength(0);
+  });
+  it('prospection avec domaines d’envoi : part du domaine choisi, pas de l’expéditeur par défaut', async () => {
+    stockage.envoi = prospect();
+    const p = avecDomaine();
+    expect(await traiterEnvoi({ ...config, prospection: p.prospection }, 'e1')).toBe('envoye');
+    expect(p.partis[0]!.de).toBe('Portail Travaux <bonjour@b.exemple.fr>');
+  });
+  it('prospection autorisée : part de l’expéditeur dédié, avec désabonnement en un clic', async () => {
+    stockage.envoi = prospect();
+    const p = portes(true);
+    expect(await traiterEnvoi({ ...config, prospection: p.prospection }, 'e1')).toBe('envoye');
+    expect(emails).toHaveLength(0);
+    expect(p.partis[0]!.de).toBe('Portail Travaux <bonjour@prospection.fr>');
+    expect(p.partis[0]!.entetes!['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
+    expect(p.partis[0]!.html).toContain('répertoires publics');
+    expect(p.partis[0]!.html).toContain('https://portailtravaux.fr/entreprises/x');
   });
   it('déjà traité : ignoré', async () => {
     expect(await traiterEnvoi(config, 'e1')).toBe('ignore');

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { NOMS_GRANDES_VILLES } from '@ph/core/prospection';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { EncartPlans } from '@/features/dessin/public/PromoPlans';
@@ -67,6 +68,18 @@ export default async function PageMetier({ params }: { params: Params }) {
               <li key={c.slug}>
                 <Link href={routes.metierVille(m.id, c.slug)} className={pastille}>
                   {m.nom} à {c.nom}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-label={`${m.nom} dans les grandes villes`} className="grid gap-2">
+          <h2 className="m-0 text-xl">{m.nom} dans les grandes villes</h2>
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0 text-sm">
+            {NOMS_GRANDES_VILLES.map((v) => (
+              <li key={v}>
+                <Link href={routes.metierVille(m.id, v)} prefetch={false} className={pastille}>
+                  {m.nom} à {v}
                 </Link>
               </li>
             ))}

@@ -21,6 +21,7 @@
     "./recherche": "./src/recherche/index.ts",
     "./geo": "./src/geo/index.ts",
     "./entreprises": "./src/entreprises/index.ts",
+    "./prospection": "./src/prospection/index.ts",
     "./notifications": "./src/notifications/index.ts",
     "./parcours": "./src/parcours/index.ts",
     "./parcours/reponses": "./src/parcours/reprise.ts",

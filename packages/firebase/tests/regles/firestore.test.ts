@@ -622,6 +622,56 @@ const CAS: Cas[] = [
     autorises: staffAvec('cnv', true),
   },
   {
+    nom: 'lire une entreprise à prospecter (coordonnées)',
+    op: { get: 'entreprisesProspect/73282932000074' },
+    autorises: staffAvec('cnv', true),
+  },
+  {
+    nom: 'écrire une entreprise à prospecter',
+    op: { maj: 'entreprisesProspect/73282932000074', donnees: { contact: 'contactable' } },
+    autorises: [],
+  },
+  {
+    nom: 'lire les compteurs de la prospection',
+    op: { get: 'prospectionStats/total' },
+    autorises: staffAvec('cnv'),
+  },
+  {
+    nom: 'écrire les compteurs de la prospection depuis un client',
+    op: { maj: 'prospectionStats/total', donnees: { envoyes: 0 } },
+    autorises: [],
+  },
+  {
+    nom: 'lire les domaines d’envoi de la prospection',
+    op: { get: 'domainesEnvoi/a-exemple-fr' },
+    autorises: staffAvec('cnv'),
+  },
+  {
+    nom: 'écrire un domaine d’envoi depuis un client',
+    op: { maj: 'domainesEnvoi/a-exemple-fr', donnees: { statut: 'actif' } },
+    autorises: [],
+  },
+  {
+    nom: 'écrire un plan de site des entreprises depuis un client',
+    op: { maj: 'sitemapsEntreprises/0', donnees: { urls: {} } },
+    autorises: [],
+  },
+  {
+    nom: 'lire un plan de site des entreprises depuis un client',
+    op: { get: 'sitemapsEntreprises/0' },
+    autorises: [],
+  },
+  {
+    nom: 'lire l’interrupteur de la prospection',
+    op: { get: 'config/prospection' },
+    autorises: staffAvec('cnv'),
+  },
+  {
+    nom: 'allumer la prospection depuis un client',
+    op: { maj: 'config/prospection', donnees: { actif: true } },
+    autorises: [],
+  },
+  {
     nom: 'lire les réglages de conversion',
     op: { get: 'config/cycle' },
     autorises: staffAvec('cnv'),

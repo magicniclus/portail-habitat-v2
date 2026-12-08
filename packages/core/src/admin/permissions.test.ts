@@ -11,6 +11,15 @@ describe('permissions admin (ADMIN.md §1)', () => {
     expect(permissionsEffectives({ role: 'superadmin' })).toEqual([...PERMISSIONS_ADMIN].sort());
     const admin = permissionsEffectives({ role: 'admin' });
     expect(admin).not.toContain('equipe.gerer');
+    // Allumer la prospection : le propriétaire seul, aucun autre rôle.
+    expect(permissionsEffectives({ role: 'superadmin' })).toContain('prospection.lancer');
+    expect(admin).not.toContain('prospection.lancer');
+    expect(
+      permissionsEffectives({ role: 'admin', permissionsPlus: ['prospection.lancer'] }),
+    ).not.toContain('prospection.lancer');
+    expect(
+      permissionsEffectives({ role: 'sur-mesure', permissionsRole: ['prospection.lancer'] }),
+    ).not.toContain('prospection.lancer');
     expect(admin).not.toContain('artisans.supprimer');
     expect(admin).toContain('leads.prix_illimite');
   });

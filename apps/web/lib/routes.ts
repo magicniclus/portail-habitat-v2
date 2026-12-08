@@ -23,6 +23,11 @@ export const routes = {
   artisansFiltres: (filtre: { metier?: string; ville?: string }) =>
     r(`/artisans?${new URLSearchParams(filtre as Record<string, string>)}`),
   ficheArtisan: (slug: string) => r(`/artisans/${slug}`),
+  /** Fiche d'une entreprise pas encore inscrite (« à revendiquer »). */
+  ficheEntreprise: (slug: string) => r(`/entreprises/${slug}`),
+  /** Inscription d'un artisan arrivé par sa fiche à revendiquer. */
+  proDepuisFiche: (metier: string) =>
+    r(`/pro?metier=${encodeURIComponent(metier)}&utm_source=fiche-entreprise#inscription`),
   connexion: r('/connexion'),
   connexionSuite: (suite: string) => r(`/connexion?suite=${encodeURIComponent(suite)}`),
   connexionPro: r('/connexion?espace=pro'),

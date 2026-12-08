@@ -11,6 +11,7 @@ import { modelesDevis } from './modeles/devis';
 import { modelesEquipes } from './modeles/equipes';
 import { modelesFacturation } from './modeles/facturation';
 import { modelesOnboarding } from './modeles/onboarding';
+import { modelesProspection } from './modeles/prospection';
 import { modelesParticuliers } from './modeles/particuliers';
 import { modelesSecurite } from './modeles/securite';
 import { modelesProjets } from './modeles/projets';
@@ -25,6 +26,7 @@ const REDIGES: Record<string, Modele<never>> = {
   ...modelesParticuliers,
   ...modelesFacturation,
   ...modelesConversion,
+  ...modelesProspection,
   ...modelesConversionPremium,
   ...modelesSites,
   ...modelesBlog,

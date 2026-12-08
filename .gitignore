@@ -30,3 +30,6 @@ storybook-static/
 # Clés de compte de service Firebase / Google : jamais dans le dépôt
 *-firebase-adminsdk-*.json
 serviceAccount*.json
+
+# Données brutes de prospection (listes publiques téléchargées) : jamais dans le dépôt
+.prospection/

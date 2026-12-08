@@ -3,7 +3,8 @@
 import type { EntrepriseProposee } from '@ph/firebase/comptes';
 import { Banner, Button, Field, Input, bouton } from '@ph/ui';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { lireSirenFiche } from '@/features/entreprises/sirenFiche';
 import { posterJson } from '@/lib/posterJson';
 import { routes } from '@/lib/routes';
 
@@ -27,7 +28,8 @@ export function ChoixEntreprise({
   const [enCours, setEnCours] = useState(false);
   const [fermees, setFermees] = useState(false);
 
-  const rechercher = async () => {
+  const rechercher = async (saisie = q) => {
+    const q = saisie;
     if (q.trim().length < 2) return setErreur('Saisissez le nom ou le SIREN de votre entreprise.');
     setEnCours(true);
     setErreur(null);
@@ -42,6 +44,21 @@ export function ChoixEntreprise({
     const libres = ouvertes.filter((x) => x.analyse.inscription === 'libre');
     onChoix(libres.length === 1 ? libres[0]! : null);
   };
+
+  // Arrivée par « C'est mon entreprise » : la fiche d'origine est cherchée d'office, une fois.
+  const lance = useRef(false);
+  useEffect(() => {
+    if (lance.current) return;
+    lance.current = true;
+    const siren = lireSirenFiche();
+    if (!siren) return;
+    // Hors du rendu en cours : le champ est rempli puis la recherche part.
+    queueMicrotask(() => {
+      setQ(siren);
+      void rechercher(siren);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, à l'ouverture
+  }, []);
 
   return (
     <section aria-labelledby="titre-entreprise" className="grid gap-3">
@@ -69,7 +86,7 @@ export function ChoixEntreprise({
           chargement={enCours}
           type="button"
           variant="secondaire"
-          onClick={rechercher}
+          onClick={() => void rechercher()}
           disabled={enCours}
         >
           {enCours ? 'Recherche…' : 'Rechercher'}

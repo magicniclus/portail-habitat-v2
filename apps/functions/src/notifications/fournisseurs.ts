@@ -46,6 +46,32 @@ export function resend(cle: string, f: Fetch = fetch): EnvoiEmail {
   };
 }
 
+/**
+ * Serveur d'envoi maison (prospection, D97) : un petit serveur à nous, derrière une porte HTTP
+ * protégée par un jeton, qui signe (DKIM) et remet le message. Le jeton ne figure jamais dans
+ * une erreur ni dans les journaux.
+ */
+export function serveurEnvoi(url: string, jeton: string, f: Fetch = fetch): EnvoiEmail {
+  return {
+    async envoyer(m) {
+      const r = await f(`${url.replace(/\/$/, '')}/envoyer`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${jeton}`, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          from: m.de,
+          to: m.a,
+          subject: m.sujet,
+          html: m.html,
+          text: m.texte,
+          ...(m.repondreA ? { replyTo: m.repondreA } : {}),
+          ...(m.entetes ? { headers: m.entetes } : {}),
+        }),
+      });
+      return { id: String((await reponseJson(r, 'Serveur d’envoi')).id) };
+    },
+  };
+}
+
 /** Mailpit (API d'envoi HTTP) : boîte de capture locale, lue par les tests Playwright. */
 export function mailpit(url: string, f: Fetch = fetch): EnvoiEmail {
   const adresse = (texte: string) => {

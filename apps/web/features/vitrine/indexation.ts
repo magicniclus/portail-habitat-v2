@@ -62,6 +62,35 @@ export function reglesRobots(production: boolean): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: absolue('/sitemap.xml'),
+    // Le second est l'index des fiches d'entreprises non inscrites, ouvertes par vagues.
+    sitemap: [absolue('/sitemap.xml'), absolue(PLAN_ENTREPRISES)],
   };
+}
+
+/** Index des plans de site des fiches d'entreprises (un plan par tranche de 5 000 adresses). */
+const PLAN_ENTREPRISES = '/sitemaps/entreprises.xml';
+const cheminPlanEntreprises = (n: number) => `/sitemaps/entreprises/${n}`;
+const XML = '<?xml version="1.0" encoding="UTF-8"?>';
+const NS = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
+const echapper = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Index : une ligne par plan entamé (aucune tant que rien n'est indexable). */
+export function xmlIndexEntreprises(nombre: number): string {
+  const lignes = Array.from(
+    { length: Math.max(0, nombre) },
+    (_, n) => `<sitemap><loc>${absolue(cheminPlanEntreprises(n))}</loc></sitemap>`,
+  );
+  return `${XML}<sitemapindex ${NS}>${lignes.join('')}</sitemapindex>`;
+}
+
+/** Un plan : les fiches indexables d'une tranche, avec leur jour de mise en ligne. */
+export function xmlPlanEntreprises(fiches: { slug: string; jour: string }[]): string {
+  const lignes = fiches.map(
+    (f) =>
+      `<url><loc>${echapper(absolue(routes.ficheEntreprise(f.slug)))}</loc>` +
+      (/^\d{4}-\d{2}-\d{2}$/.test(f.jour) ? `<lastmod>${f.jour}</lastmod>` : '') +
+      '</url>',
+  );
+  return `${XML}<urlset ${NS}>${lignes.join('')}</urlset>`;
 }

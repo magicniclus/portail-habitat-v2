@@ -12,6 +12,7 @@ import * as ia from './ia';
 import * as pagesSecteur from './pagesSecteur';
 import * as parcours from './parcours';
 import * as partenaires from './partenaires';
+import * as prospection from './prospection';
 import * as referentiels from './referentiels';
 import * as sites from './sites';
 import * as support from './support';
@@ -32,6 +33,7 @@ export * from './ia';
 export * from './pagesSecteur';
 export * from './parcours';
 export * from './partenaires';
+export * from './prospection';
 export * from './referentiels';
 export * from './sites';
 export * from './support';
@@ -169,6 +171,11 @@ export const SCHEMAS = {
   'sequences/{}': conversion.sequence,
   'sequences/{}/versions/{}': conversion.sequence,
   'config/cycle': conversion.configCycle,
+  'entreprisesProspect/{}': prospection.entrepriseProspect,
+  'config/prospection': prospection.configProspection,
+  'prospectionStats/{}': prospection.statsProspection,
+  'sitemapsEntreprises/{}': prospection.sitemapEntreprises,
+  'domainesEnvoi/{}': prospection.domaineEnvoi,
 
   'pagesSuivies/{}': comportement.pageSuivie,
   'comportementSessions/{}': comportement.sessionComportement,
