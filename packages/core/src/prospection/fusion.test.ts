@@ -108,6 +108,17 @@ describe('fusion des sources par SIRET', () => {
     });
   });
 
+  it('RGE sans téléphone, email ni site, et sans position des deux côtés : rien d’inventé', () => {
+    const { telephone: _t, email: _e, siteWeb: _s, geo: _g, ...rgeNu } = rge();
+    const { geo: _g2, ...sireneSansGeo } = sirene();
+    const e = fusionnerSources(sireneSansGeo, rgeNu)!;
+    expect(e).not.toHaveProperty('telephone');
+    expect(e).not.toHaveProperty('email');
+    expect(e).not.toHaveProperty('siteWeb');
+    expect(e).not.toHaveProperty('geo');
+    expect(e.sources).toEqual(['sirene', 'rge']);
+  });
+
   it('RGE sans email ou à email partagé : l’état du contact est conservé', () => {
     expect(fusionnerSources(sirene(), rge({ contact: 'email_partage' }))!.contact).toBe(
       'email_partage',
