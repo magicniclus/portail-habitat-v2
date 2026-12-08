@@ -18,6 +18,7 @@ export {
   lireReglagesProspection,
   lireTableauProspection,
   reglerProspectionAdmin,
+  reglerSequenceProspectionAdmin,
   type ReglagesProspection,
   type TableauProspection,
 } from './admin';

@@ -2,6 +2,9 @@ import {
   CONFIG_PROSPECTION_DEFAUT,
   type ConfigProspection,
   type ConfigPublication,
+  type EtapeSequence,
+  ETAPES_PROSPECTION,
+  validerSequence,
 } from '@ph/core/prospection';
 import { departementDuCodePostal } from '@ph/core/stats';
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
@@ -10,6 +13,9 @@ import { auditerAdmin } from '../admin/audit';
 import { lireConfigPublication } from './publication';
 
 const SCHEMA_VERSION = 1;
+
+/** Modèles d'email utilisables comme étape (les modèles créés dans l'éditeur s'y ajouteront). */
+const MODELES_SEQUENCE: readonly string[] = ETAPES_PROSPECTION.map((e) => e.modele);
 
 interface Services {
   db: Firestore;
@@ -29,6 +35,10 @@ export async function lireConfigProspection(db: Firestore): Promise<ConfigProspe
   const allumeLe = ms(d.allumeLe);
   const arretLe = ms((d.arretAuto as { le?: unknown } | undefined)?.le);
   const nombre = (v: unknown, defaut: number) => (typeof v === 'number' ? v : defaut);
+  // Une séquence abîmée en base est ignorée : on retombe sur celle du code plutôt que d'envoyer de travers.
+  const brute = d.sequence as EtapeSequence[] | undefined;
+  const sequence =
+    Array.isArray(brute) && validerSequence(brute, MODELES_SEQUENCE).ok ? brute : undefined;
   return {
     actif: d.actif === true,
     plafondJour: nombre(d.plafondJour, CONFIG_PROSPECTION_DEFAUT.plafondJour),
@@ -36,6 +46,7 @@ export async function lireConfigProspection(db: Firestore): Promise<ConfigProspe
     seuilRebondPct: nombre(d.seuilRebondPct, CONFIG_PROSPECTION_DEFAUT.seuilRebondPct),
     seuilPlaintePct: nombre(d.seuilPlaintePct, CONFIG_PROSPECTION_DEFAUT.seuilPlaintePct),
     ...(allumeLe !== undefined ? { allumeLe } : {}),
+    ...(sequence ? { sequence } : {}),
     ...(arretLe !== undefined
       ? {
           arretAuto: {
@@ -88,6 +99,17 @@ export async function reglerProspectionAdmin(
   },
 ): Promise<void> {
   await ecrire(s, e, 'adminReglagesProspection', e.reglages, e.reglages);
+}
+
+/** Séquence d'emails de la prospection : étapes, délais, modèles. Ne touche jamais à l'interrupteur. */
+export async function reglerSequenceProspectionAdmin(
+  s: Services,
+  e: { acteurUid: string; etapes: EtapeSequence[]; motif: string },
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const v = validerSequence(e.etapes, MODELES_SEQUENCE);
+  if (!v.ok) return v;
+  await ecrire(s, e, 'adminSequenceProspection', { sequence: e.etapes }, { sequence: e.etapes });
+  return { ok: true };
 }
 
 /** Allume les envois (propriétaire seulement : permission vérifiée par l'action). */

@@ -49,6 +49,12 @@ export {
   creneauEnvoi,
   etapeProspection,
   tailleLot,
+  validerSequence,
+  DELAI_MAX_JOURS,
+  DELAI_MIN_JOURS,
+  ETAPES_MAX,
+  LIBELLES_MODELE_PROSPECTION,
+  type EtapeSequence,
   type ModeleProspection,
 } from './sequence';
 export {

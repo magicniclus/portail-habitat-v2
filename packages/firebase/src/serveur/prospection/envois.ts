@@ -1,8 +1,10 @@
 import { casseVille } from '@ph/core/format';
+import type { NomModele } from '@ph/core/notifications';
 import {
   creneauEnvoi,
   deciderEnvoiProspection,
   etapeProspection,
+  type EtapeSequence,
   projetPourProspect,
   plafondDuJour,
   slugEntreprise,
@@ -297,7 +299,7 @@ export async function planifierProspection(s: ServicesPlanification): Promise<Bi
     if (reste <= 0 || bilan.raison) break;
     const lot = await requete.orderBy('aContacterLe').limit(reste).get();
     for (const d of lot.docs) {
-      const issue = await contacter(s, d, maintenant, projets);
+      const issue = await contacter(s, d, maintenant, projets, config.sequence);
       if (issue === 'interrompu') {
         // Arrêt posé pendant le passage : on s'arrête là, la file reste intacte.
         bilan.raison = 'arret';
@@ -380,10 +382,11 @@ async function contacter(
   d: QueryDocumentSnapshot,
   maintenant: number,
   projets: readonly ProjetProposable[],
+  etapes?: readonly EtapeSequence[],
 ): Promise<'planifie' | 'arrete' | 'interrompu'> {
   const date = Timestamp.fromMillis(maintenant);
   const etape = (d.get('sequence.etape') as number | undefined) ?? 0;
-  const suite = etapeProspection(etape, maintenant);
+  const suite = etapeProspection(etape, maintenant, etapes);
   const email = d.get('email') as string | undefined;
   const arreter = (contact?: string) =>
     d.ref
@@ -416,7 +419,7 @@ async function contacter(
     [...dejaMontres, ...dejaAlertes],
   );
   const res = (await s.notifier({
-    modele: suite.modele,
+    modele: suite.modele as NomModele,
     destinataire: { email },
     refObjet: d.ref.path,
     donnees: donneesEmailProspect(d, s.nomMetier, maintenant, projet),

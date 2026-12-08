@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { creneauEnvoi, etapeProspection, tailleLot, ETAPES_PROSPECTION } from './sequence';
+import {
+  creneauEnvoi,
+  etapeProspection,
+  tailleLot,
+  validerSequence,
+  ETAPES_PROSPECTION,
+} from './sequence';
 
 const J = 86_400_000;
 // Mardi 8 décembre 2026, 10 h à Paris (9 h UTC en hiver).
@@ -23,6 +29,51 @@ describe('séquence de prospection', () => {
     expect(etapeProspection(2, MARDI_10H)).toEqual({ modele: 'prospection-relance-2' });
     expect(etapeProspection(3, MARDI_10H)).toBeNull();
     expect(etapeProspection(-1, MARDI_10H)).toBeNull();
+  });
+
+  it('une séquence réglée dans l’admin remplace celle du code', () => {
+    const etapes = [{ modele: 'a-1', puisJours: 3 }, { modele: 'b-2' }];
+    expect(etapeProspection(0, MARDI_10H, etapes)).toEqual({
+      modele: 'a-1',
+      suivantLe: MARDI_10H + 3 * J,
+    });
+    expect(etapeProspection(1, MARDI_10H, etapes)).toEqual({ modele: 'b-2' });
+    expect(etapeProspection(2, MARDI_10H, etapes)).toBeNull();
+  });
+
+  describe('validation d’une séquence', () => {
+    const connus = ['prospection-fiche', 'prospection-relance-1'];
+    it('accepte une séquence cohérente', () => {
+      expect(
+        validerSequence(
+          [{ modele: 'prospection-fiche', puisJours: 4 }, { modele: 'prospection-relance-1' }],
+          connus,
+        ),
+      ).toEqual({ ok: true });
+    });
+    it.each([
+      ['vide', []],
+      [
+        'trop longue',
+        Array.from({ length: 7 }, () => ({ modele: 'prospection-fiche', puisJours: 2 })),
+      ],
+      ['modèle inconnu', [{ modele: 'fantome' }]],
+      [
+        'délai manquant avant une autre étape',
+        [{ modele: 'prospection-fiche' }, { modele: 'prospection-relance-1' }],
+      ],
+      ['délai sur la dernière étape', [{ modele: 'prospection-fiche', puisJours: 4 }]],
+      [
+        'délai trop court',
+        [{ modele: 'prospection-fiche', puisJours: 1 }, { modele: 'prospection-relance-1' }],
+      ],
+      [
+        'délai trop long',
+        [{ modele: 'prospection-fiche', puisJours: 61 }, { modele: 'prospection-relance-1' }],
+      ],
+    ])('refuse : %s', (_nom, etapes) => {
+      expect(validerSequence(etapes, connus).ok).toBe(false);
+    });
   });
 
   it('créneau : du lundi au vendredi, de 9 h à 17 h, heure de Paris', () => {

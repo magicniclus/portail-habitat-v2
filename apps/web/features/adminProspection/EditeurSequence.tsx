@@ -1,0 +1,149 @@
+'use client';
+
+import { LIBELLES_MODELE_PROSPECTION, type EtapeSequence } from '@ph/core/prospection';
+import { Button, Field, Input, Select } from '@ph/ui';
+import { useState } from 'react';
+import { ConfirmationAdmin } from '@/features/admin/ConfirmationAdmin';
+import { enregistrerSequenceProspection } from './actions';
+
+type Etape = { modele: string; puisJours: number };
+
+const versSaisie = (e: readonly EtapeSequence[]): Etape[] =>
+  e.map((x) => ({ modele: x.modele, puisJours: x.puisJours ?? 5 }));
+
+/** Jour (à partir du premier email) où part chaque étape. */
+const jours = (etapes: Etape[]) =>
+  etapes.map((_, i) => etapes.slice(0, i).reduce((n, e) => n + e.puisJours, 0));
+
+/**
+ * Séquence d'emails de la prospection : ajouter, retirer, réordonner les étapes, régler les délais.
+ * Les entreprises déjà en cours passent aux nouvelles étapes au prochain passage. Rien ne part
+ * tant que l'interrupteur des envois est sur arrêt.
+ */
+export function EditeurSequence({
+  initiale,
+  peutConfigurer,
+}: {
+  initiale: readonly EtapeSequence[];
+  peutConfigurer: boolean;
+}) {
+  const [etapes, setEtapes] = useState<Etape[]>(versSaisie(initiale));
+  const modifier = (i: number, patch: Partial<Etape>) =>
+    setEtapes(etapes.map((e, j) => (j === i ? { ...e, ...patch } : e)));
+  const deplacer = (i: number, sens: -1 | 1) => {
+    const j = i + sens;
+    if (j < 0 || j >= etapes.length) return;
+    const copie = [...etapes];
+    [copie[i], copie[j]] = [copie[j]!, copie[i]!];
+    setEtapes(copie);
+  };
+  const quand = jours(etapes);
+  const modeles = Object.entries(LIBELLES_MODELE_PROSPECTION);
+  return (
+    <div className="grid gap-4">
+      <ol className="m-0 grid list-none gap-2 p-0">
+        {etapes.map((e, i) => (
+          <li
+            key={i}
+            className="grid items-end gap-3 rounded-lg border border-neutre-300 bg-white p-3 md:grid-cols-[auto_1fr_9rem_auto]"
+          >
+            <div className="grid size-9 place-items-center rounded-full bg-accent-100 text-sm font-bold text-neutre-900">
+              {i + 1}
+            </div>
+            <Field label={i === 0 ? 'Email du premier contact' : `Email de l’étape ${i + 1}`}>
+              <Select value={e.modele} onChange={(ev) => modifier(i, { modele: ev.target.value })}>
+                {modeles.map(([id, nom]) => (
+                  <option key={id} value={id}>
+                    {nom}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            {i < etapes.length - 1 ? (
+              <Field label="Puis attendre (jours)">
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  min={2}
+                  max={60}
+                  value={e.puisJours}
+                  onChange={(ev) => modifier(i, { puisJours: Number(ev.target.value) })}
+                />
+              </Field>
+            ) : (
+              <p className="m-0 pb-2 text-sm text-neutre-700">Dernière étape</p>
+            )}
+            <div className="flex gap-1">
+              <Button
+                type="button"
+                variant="secondaire"
+                onClick={() => deplacer(i, -1)}
+                aria-label="Monter l’étape"
+              >
+                ↑
+              </Button>
+              <Button
+                type="button"
+                variant="secondaire"
+                onClick={() => deplacer(i, 1)}
+                aria-label="Descendre l’étape"
+              >
+                ↓
+              </Button>
+              <Button
+                type="button"
+                variant="secondaire"
+                disabled={etapes.length <= 1}
+                onClick={() => setEtapes(etapes.filter((_, j) => j !== i))}
+                aria-label="Retirer l’étape"
+              >
+                ✕
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className="m-0 text-sm text-neutre-800">
+        Calendrier :{' '}
+        {quand.map((j, i) => (
+          <span key={i}>
+            {i ? ' → ' : ''}
+            {j === 0 ? 'jour 0' : `jour ${j}`}
+          </span>
+        ))}
+        . Les envois partent du lundi au vendredi, de 9 h à 17 h.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="secondaire"
+          disabled={etapes.length >= 6}
+          onClick={() =>
+            setEtapes([
+              ...etapes.slice(0, -1),
+              { ...etapes.at(-1)!, puisJours: 7 },
+              { modele: 'prospection-relance-2', puisJours: 5 },
+            ])
+          }
+        >
+          Ajouter une étape
+        </Button>
+        <ConfirmationAdmin
+          libelle="Enregistrer la séquence"
+          titre="Enregistrer la séquence"
+          description="Les entreprises déjà en cours passent aux nouvelles étapes au prochain passage. Les envois restent sur arrêt tant que vous ne les lancez pas."
+          desactive={peutConfigurer ? undefined : 'Permission requise : conversion.configurer'}
+          onConfirmer={(motif) =>
+            enregistrerSequenceProspection({
+              etapes: etapes.map((e, i) => ({
+                modele: e.modele,
+                ...(i < etapes.length - 1 ? { puisJours: e.puisJours } : {}),
+              })),
+              motif,
+            })
+          }
+        />
+      </div>
+    </div>
+  );
+}

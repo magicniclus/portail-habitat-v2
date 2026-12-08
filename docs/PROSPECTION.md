@@ -92,3 +92,10 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - Architectes : 2 503 emails seulement sur 38 836 (aucune liste publique avec email trouvée ; la recherche sur les sites en apportera une partie).
 - Parcours Playwright de la fiche à revendiquer.
 - Compteur des alertes dans le tableau de bord ; parcours Playwright des listes de l'annuaire.
+
+## 6 ter. Séquence éditable (admin › Prospection › Séquence)
+
+- La séquence (un email, puis relances) n'est plus figée : 1 à 6 étapes, un modèle d'email par étape, un délai de 2 à 60 jours entre deux étapes (aucun après la dernière). Réglée par `conversion.configurer`, avec motif et audit (`adminSequenceProspection`).
+- Stockée dans le champ optionnel `sequence` de `config/prospection` (ajout au modèle de données, voir DATABASE). Absente ou abîmée : la séquence du code s'applique (`ETAPES_PROSPECTION`).
+- Les entreprises en cours passent aux nouvelles étapes au prochain passage. L'interrupteur des envois n'est jamais touché par cet écran.
+- Suite prévue : éditeur d'emails par blocs (couleurs, images) avec l'IA, dont les modèles créés s'ajouteront au choix des étapes.

@@ -4,13 +4,16 @@ import {
   entreeArreterProspection,
   entreeLancerProspection,
   entreeReglagesProspection,
+  entreeSequenceProspection,
 } from '@ph/core/schemas';
+import { LIBELLES_MODELE_PROSPECTION, validerSequence } from '@ph/core/prospection';
 import type { z } from '@ph/core/zod';
 import { appAdmin } from '@ph/firebase/admin';
 import {
   arreterProspectionAdmin,
   lancerProspectionAdmin,
   reglerProspectionAdmin,
+  reglerSequenceProspectionAdmin,
 } from '@ph/firebase/prospection';
 import { getFirestore } from 'firebase-admin/firestore';
 import { revalidatePath } from 'next/cache';
@@ -50,6 +53,24 @@ const arreter = actionAdmin(
   },
   async ({ motif }, ctx) => arreterProspectionAdmin(services(), { acteurUid: ctx.uid!, motif }),
 );
+
+const sequence = actionAdmin(
+  {
+    schema: entreeSequenceProspection,
+    nom: 'adminSequenceProspection',
+    permission: 'conversion.configurer',
+  },
+  async ({ motif, etapes }, ctx) => {
+    await reglerSequenceProspectionAdmin(services(), { acteurUid: ctx.uid!, etapes, motif });
+  },
+);
+
+export async function enregistrerSequenceProspection(e: z.input<typeof entreeSequenceProspection>) {
+  // Refus clair avant l'enveloppe : le message dit quelle étape corriger.
+  const v = validerSequence(e.etapes ?? [], Object.keys(LIBELLES_MODELE_PROSPECTION));
+  if (!v.ok) return v.message;
+  return fini(await sequence(e));
+}
 
 export async function enregistrerReglagesProspection(e: z.input<typeof entreeReglagesProspection>) {
   return fini(await regler(e));

@@ -122,6 +122,13 @@ export const configProspection = z.object({
   seuilRebondPct: z.number().min(0).max(100),
   seuilPlaintePct: z.number().min(0).max(100),
   arretAuto: z.object({ le: horodatage, motif: z.enum(['rebonds', 'plaintes']) }).optional(),
+  /** Séquence d'emails réglée dans l'admin (1 à 6 étapes) ; absente = séquence du code. */
+  sequence: z
+    .array(
+      z.strictObject({ modele: z.string().min(3).max(60), puisJours: z.number().int().optional() }),
+    )
+    .max(6)
+    .optional(),
   /** Mise en ligne progressive des fiches publiques : fermée par défaut. */
   publication: z
     .object({
@@ -187,6 +194,17 @@ export const entreeRetraitFiche = z.strictObject({
 });
 
 /** Admin › Prospection : plafond des envois et rythme de mise en ligne (jamais l'interrupteur). */
+/** Enregistrement de la séquence d'emails de la prospection (admin). */
+export const entreeSequenceProspection = z.strictObject({
+  etapes: z
+    .array(
+      z.strictObject({ modele: z.string().min(3).max(60), puisJours: z.number().int().optional() }),
+    )
+    .min(1)
+    .max(6),
+  motif: motifAdmin,
+});
+
 export const entreeReglagesProspection = z.strictObject({
   plafondJour: z.number().int().min(0).max(20_000),
   monteeProgressive: z.boolean(),

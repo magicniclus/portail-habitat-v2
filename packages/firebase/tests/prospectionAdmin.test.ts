@@ -8,6 +8,7 @@ import {
   lireReglagesProspection,
   lireTableauProspection,
   reglerProspectionAdmin,
+  reglerSequenceProspectionAdmin,
 } from '../src/serveur/prospection';
 
 /** Réglages de la prospection dans l'admin : livrée éteinte, allumage et arrêt tracés. */
@@ -54,6 +55,40 @@ describe('réglages de la prospection (admin)', () => {
     await lancerProspectionAdmin(s(), { acteurUid: 'proprio', motif: 'Lancement validé' });
     await reglerProspectionAdmin(s(), { acteurUid: 'a1', reglages: REGLAGES, motif: 'Plafond' });
     expect((await lireReglagesProspection(db)).envois.actif).toBe(true);
+  });
+
+  it('séquence : enregistrée, auditée, sans toucher à l’interrupteur', async () => {
+    const etapes = [
+      { modele: 'prospection-fiche', puisJours: 4 },
+      { modele: 'prospection-relance-2' },
+    ];
+    const r = await reglerSequenceProspectionAdmin(s(), {
+      acteurUid: 'a1',
+      etapes,
+      motif: 'Rythme resserré',
+    });
+    expect(r).toEqual({ ok: true });
+    const lu = await lireReglagesProspection(db);
+    expect(lu.envois.sequence).toEqual(etapes);
+    expect(lu.envois.actif).toBe(false);
+    const audit = await db.collection(collections.auditLog).get();
+    expect(audit.docs.map((d) => d.get('action'))).toEqual(['adminSequenceProspection']);
+  });
+
+  it('séquence : refusée si incohérente, rien n’est écrit', async () => {
+    const r = await reglerSequenceProspectionAdmin(s(), {
+      acteurUid: 'a1',
+      etapes: [{ modele: 'fantome' }],
+      motif: 'Test',
+    });
+    expect(r.ok).toBe(false);
+    expect((await lireReglagesProspection(db)).envois.sequence).toBeUndefined();
+    expect((await db.collection(collections.auditLog).get()).size).toBe(0);
+  });
+
+  it('séquence abîmée en base : ignorée, on retombe sur celle du code', async () => {
+    await db.doc(chemins.configProspection()).set({ actif: false, sequence: [{ modele: 'x' }] });
+    expect((await lireReglagesProspection(db)).envois.sequence).toBeUndefined();
   });
 
   it('lancer : allume, date le départ de la montée progressive, efface l’arrêt automatique', async () => {

@@ -3,6 +3,8 @@
  * `actif` n'est pas exactement `true`, aucun email de prospection ne part. Seul le propriétaire
  * l'allume, depuis l'admin. Il sert aussi d'arrêt d'urgence.
  */
+import type { EtapeSequence } from './sequence';
+
 export interface ConfigProspection {
   actif: boolean;
   /** Date d'allumage (ms) : point de départ de la montée progressive. */
@@ -15,6 +17,8 @@ export interface ConfigProspection {
   seuilPlaintePct: number;
   /** Posé par la machine quand un seuil est dépassé ; effacé quand le propriétaire rallume. */
   arretAuto?: { le: number; motif: 'rebonds' | 'plaintes' };
+  /** Séquence réglée dans l'admin ; absente = celle du code (un email, deux relances). */
+  sequence?: EtapeSequence[];
 }
 
 export const CONFIG_PROSPECTION_DEFAUT: ConfigProspection = {

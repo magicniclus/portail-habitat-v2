@@ -12,13 +12,55 @@ export const ETAPES_PROSPECTION = [
 
 export type ModeleProspection = (typeof ETAPES_PROSPECTION)[number]['modele'];
 
+/** Une étape de séquence : le modèle d'email, et le délai avant l'étape suivante (absent à la dernière). */
+export interface EtapeSequence {
+  modele: string;
+  puisJours?: number;
+}
+
+/** Libellés des modèles d'email utilisables comme étape, pour l'écran des séquences. */
+export const LIBELLES_MODELE_PROSPECTION: Record<string, string> = {
+  'prospection-fiche': 'Premier email : la fiche de l’entreprise',
+  'prospection-relance-1': 'Relance 1',
+  'prospection-relance-2': 'Dernière relance',
+};
+
+export const ETAPES_MAX = 6;
+export const DELAI_MIN_JOURS = 2;
+export const DELAI_MAX_JOURS = 60;
+
+/**
+ * Contrôle d'une séquence saisie dans l'admin : de 1 à 6 étapes, modèles existants, un délai de 2 à
+ * 60 jours entre deux étapes et aucun après la dernière (rythme prudent pour la réputation).
+ */
+export function validerSequence(
+  etapes: readonly EtapeSequence[],
+  modelesConnus: readonly string[],
+): { ok: true } | { ok: false; message: string } {
+  const non = (message: string) => ({ ok: false as const, message });
+  if (etapes.length < 1) return non('Une séquence a au moins une étape.');
+  if (etapes.length > ETAPES_MAX) return non(`Une séquence a ${ETAPES_MAX} étapes au plus.`);
+  for (const [i, e] of etapes.entries()) {
+    if (!modelesConnus.includes(e.modele)) return non(`Étape ${i + 1} : modèle inconnu.`);
+    const derniere = i === etapes.length - 1;
+    if (derniere && e.puisJours !== undefined) return non('La dernière étape n’a pas de délai.');
+    if (!derniere) {
+      if (e.puisJours === undefined || !Number.isInteger(e.puisJours))
+        return non(`Étape ${i + 1} : indiquez le délai avant la suivante.`);
+      if (e.puisJours < DELAI_MIN_JOURS || e.puisJours > DELAI_MAX_JOURS)
+        return non(`Étape ${i + 1} : délai de ${DELAI_MIN_JOURS} à ${DELAI_MAX_JOURS} jours.`);
+    }
+  }
+  return { ok: true };
+}
+
 /** Email à envoyer à l'étape `etape` (0 = premier contact) et date du suivant ; `null` = fini. */
 export function etapeProspection(
   etape: number,
   maintenant: number,
-): { modele: ModeleProspection; suivantLe?: number } | null {
-  const e: { modele: ModeleProspection; puisJours?: number } | undefined =
-    ETAPES_PROSPECTION[etape];
+  etapes: readonly EtapeSequence[] = ETAPES_PROSPECTION,
+): { modele: string; suivantLe?: number } | null {
+  const e = etapes[etape];
   if (!e) return null;
   return {
     modele: e.modele,
