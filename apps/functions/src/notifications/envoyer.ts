@@ -13,6 +13,16 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { encoreValable } from './conditions';
 import { estAutorise, type EnvoiEmail, type EnvoiSms } from './fournisseurs';
 
+/**
+ * Réponse de la dernière porte : `null` = l'email est annulé. Sinon, `de` est l'expéditeur du
+ * domaine d'envoi choisi (absent : expéditeur par défaut de la configuration).
+ */
+interface AutorisationProspection {
+  de?: string;
+  /** Identifiant du domaine d'envoi choisi (pour compter ses retours). */
+  domaine?: string;
+}
+
 export interface ConfigEnvoi {
   db: Firestore;
   horloge: () => number;
@@ -35,7 +45,7 @@ export interface ConfigEnvoi {
     de: string;
     repondreA?: string;
     /** Interrupteur, plafond du jour, taux de rebond, entreprise toujours contactable. */
-    autoriser: (envoi: EnvoiEnFile) => Promise<boolean>;
+    autoriser: (envoi: EnvoiEnFile) => Promise<AutorisationProspection | null>;
   };
 }
 
@@ -86,7 +96,9 @@ export async function traiterEnvoi(
   // Prospection : relue au départ. Interrupteur sur arrêt, plafond atteint, entreprise inscrite ou
   // opposée entre-temps, expéditeur non configuré : l'email est annulé, jamais envoyé.
   const prospection = definition(nom).categorie === 'prospection';
-  if (prospection && (envoi.canal !== 'email' || !(await c.prospection?.autoriser(envoi)))) {
+  const autorisation =
+    prospection && envoi.canal === 'email' ? await c.prospection?.autoriser(envoi) : undefined;
+  if (prospection && !autorisation) {
     await annulerEnvoi(s, envoiId);
     return 'annule';
   }
@@ -118,7 +130,7 @@ export async function traiterEnvoi(
       id = (
         await (prospection ? c.prospection!.email : c.email).envoyer({
           de: prospection
-            ? c.prospection!.de
+            ? (autorisation?.de ?? c.prospection!.de)
             : def.charte === 'pro' || envoi.artisanId
               ? c.expediteurs.pro
               : c.expediteurs.defaut,

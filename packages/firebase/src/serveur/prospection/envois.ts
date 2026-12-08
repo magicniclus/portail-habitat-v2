@@ -25,6 +25,7 @@ import { chemins, collections } from '../../chemins';
 import type { Notifier } from '../comptes/services';
 import { lireProjetsPublies } from '../projets/lecture';
 import { lireConfigProspection } from './admin';
+import { compterRetourDomaine } from './domaines';
 import { rangPremierContact, repartition } from './rang';
 
 /** Alerte « une demande près de chez vous » (`alertes.ts`). */
@@ -130,6 +131,18 @@ export async function autoriserEnvoiProspection(
 }
 
 /**
+ * Départ refusé avant la réservation (aucun domaine d'envoi disponible) : l'étape n'a pas eu lieu,
+ * elle est remise dans la file, comme pour un arrêt ou un plafond.
+ */
+export async function refuserDepartProspection(
+  db: Firestore,
+  envoi: { refObjet: string; modele?: string },
+  maintenant: number,
+): Promise<void> {
+  if (envoi.modele !== MODELE_ALERTE) await remettreEtape(db, envoi.refObjet, maintenant);
+}
+
+/**
  * Email annulé au départ (arrêt ou plafond) alors que l'entreprise reste contactable : l'étape
  * n'a pas eu lieu, elle est remise dans la file pour le jour où les envois reprennent.
  */
@@ -169,7 +182,7 @@ const CHAMP_EVENEMENT = {
  */
 export async function suivreEvenementProspection(
   db: Firestore,
-  envoi: { refObjet: string; dejaCompte: boolean },
+  envoi: { refObjet: string; dejaCompte: boolean; domaine?: string },
   type: keyof typeof CHAMP_EVENEMENT,
   maintenant: number,
 ): Promise<void> {
@@ -185,6 +198,10 @@ export async function suivreEvenementProspection(
     );
   }
   if (type !== 'rebond' && type !== 'plainte') return;
+  // Le retour compte aussi pour le domaine d'envoi d'où l'email est parti (sa propre réputation).
+  if (envoi.domaine && !envoi.dejaCompte) {
+    await compterRetourDomaine(db, envoi.domaine, type, maintenant).catch(() => undefined);
+  }
   const siret = siretDeRef(envoi.refObjet);
   if (siret) {
     await db

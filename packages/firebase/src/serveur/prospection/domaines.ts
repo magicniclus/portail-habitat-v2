@@ -128,6 +128,15 @@ export async function compterRetourDomaine(
   });
 }
 
+/** Garde sur l'email le domaine d'où il part : ses retours (rebond, plainte) compteront pour lui. */
+export async function noterDomaineEnvoi(
+  db: Firestore,
+  emailId: string,
+  domaineId: string,
+): Promise<void> {
+  await db.collection(collections.emails).doc(emailId).update({ domaineEnvoi: domaineId });
+}
+
 function somme7j(jours: Jours, maintenant: number) {
   const depuisLe = jourDe(maintenant - 6 * JOUR_MS);
   const c = { envoyes7j: 0, rebonds7j: 0, plaintes7j: 0 };

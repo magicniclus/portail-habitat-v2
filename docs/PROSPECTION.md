@@ -49,7 +49,7 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - **Deux portes** : `notifier()` refuse de mettre en file tant que l'interrupteur n'est pas allumé ; chaque email est revérifié au moment de partir (interrupteur, plafond, taux, entreprise toujours contactable).
 - **Plafond du jour** réglable, avec montée progressive (50 le premier jour, puis 100, 150, 250, 400, 600, 800, 1 000, 1 500, 2 000), réparti sur les heures de bureau, du lundi au vendredi.
 - **Arrêt automatique** : plus de 3 % d'adresses en erreur ou 0,05 % de signalements sur 7 jours (10 erreurs ou 2 signalements à petit volume). Seul le propriétaire rallume.
-- **Expéditeur à part** : `PROSPECTION_EMAIL_FROM` et `PROSPECTION_RESEND_API_KEY`, sur un domaine d'envoi distinct. Sans ces deux réglages, rien ne part.
+- **Expéditeur à part** (voir §6 bis : serveur d'envoi maison `PROSPECTION_ENVOI_URL` et `PROSPECTION_ENVOI_JETON`, expéditeur pris sur le domaine d'envoi choisi ; `PROSPECTION_EMAIL_FROM` ne sert plus qu'en simulation), sur un domaine d'envoi distinct. Sans ces deux réglages, rien ne part.
 - Désabonnement en un clic dans chaque email ; chaque email dit d'où vient l'adresse.
 - Suppression de la fiche par l'entreprise depuis la page (effet immédiat, plus jamais contactée, pas recréée).
 
@@ -71,7 +71,9 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - **Répartition** : chaque email part du domaine qui a le plus de marge aujourd'hui (`reserverEnvoiDomaine`, en transaction).
 - **Pause automatique d'un seul domaine** : mêmes seuils que l'arrêt général (rebonds, plaintes sur 7 jours, en absolu sur un petit volume). Les autres domaines continuent ; le propriétaire lève la pause.
 - Logique pure : `packages/core/src/prospection/domainesEnvoi.ts` ; base : `packages/firebase/src/serveur/prospection/domaines.ts`.
-- Reste à brancher : le départ de l'email (expéditeur du domaine choisi), le fournisseur « maison » (simulation puis vrai serveur), la vérification DNS, l'écran d'administration.
+- **Branché à l'envoi** : à chaque départ, une place est réservée sur le domaine choisi (avant le plafond général), l'email part de l'expéditeur de ce domaine, et le domaine est noté sur l'email (`domaineEnvoi`) pour que ses rebonds et plaintes comptent pour lui. Aucun domaine prêt = l'email est annulé et l'étape remise dans la file.
+- **Serveur d'envoi maison** : `serveurEnvoi` appelle `POST {PROSPECTION_ENVOI_URL}/envoyer` avec le jeton `PROSPECTION_ENVOI_JETON` (remplace `PROSPECTION_RESEND_API_KEY`). En simulation (émulateur), la boîte de capture locale sert et rien ne part. Le vrai serveur n'est pas construit.
+- Reste à faire : le serveur d'envoi lui-même (signature DKIM, remise, retours), la route qui reçoit ses retours, la vérification DNS automatique, l'écran d'administration des domaines.
 
 ## 7. Points ouverts (à trancher par le propriétaire, voir DECISIONS §9)
 - D96 : validation juridique de la prospection par email (adresses personnelles du type gmail, entrepreneurs individuels, mentions).

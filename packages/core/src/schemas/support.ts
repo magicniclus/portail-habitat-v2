@@ -72,6 +72,8 @@ export const envoi = z.object({
   cliqueLe: horodatage.optional(),
   /** Prospection : place réservée dans le plafond du jour, retours du fournisseur déjà comptés. */
   reserveProspection: z.boolean().optional(),
+  /** Domaine d'envoi d'où part l'email de prospection (ses retours comptent pour lui). */
+  domaineEnvoi: z.string().max(260).optional(),
   retours: z.array(z.string()).optional(),
   tentatives: z.number().int().nonnegative(),
   erreur: z.string().optional(),

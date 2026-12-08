@@ -30,6 +30,7 @@ export {
   prospectContactable,
   prospectionAllumee,
   reserverEnvoiProspection,
+  refuserDepartProspection,
   suivreEvenementProspection,
   type BilanPlanification,
 } from './envois';
@@ -39,6 +40,7 @@ export {
   demarrerDomaineEnvoi,
   enregistrerVerificationDns,
   lireDomainesEnvoi,
+  noterDomaineEnvoi,
   reglerDomaineEnvoi,
   reserverEnvoiDomaine,
 } from './domaines';

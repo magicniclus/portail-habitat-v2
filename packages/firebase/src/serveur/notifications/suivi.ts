@@ -109,7 +109,11 @@ export async function appliquerEvenement(
     const vus = (doc.get('retours') as string[] | undefined) ?? [];
     await suivreEvenementProspection(
       s.db,
-      { refObjet: doc.get('refObjet') as string, dejaCompte: vus.includes(type) },
+      {
+        refObjet: doc.get('refObjet') as string,
+        dejaCompte: vus.includes(type),
+        ...(doc.get('domaineEnvoi') ? { domaine: doc.get('domaineEnvoi') as string } : {}),
+      },
       type,
       s.horloge(),
     );

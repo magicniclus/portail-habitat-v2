@@ -7,8 +7,11 @@ import {
   demarrerDomaineEnvoi,
   enregistrerVerificationDns,
   lireDomainesEnvoi,
+  noterDomaineEnvoi,
   reglerDomaineEnvoi,
+  refuserDepartProspection,
   reserverEnvoiDomaine,
+  suivreEvenementProspection,
 } from '../src/serveur/prospection';
 
 /** Domaines d'envoi de la prospection : ajout, démarrage, répartition, pause automatique. */
@@ -136,5 +139,55 @@ describe('pause automatique d’un seul domaine', () => {
     for (let i = 0; i < 9; i++) await compterRetourDomaine(db, id, 'rebond', T - 9 * J);
     for (let i = 0; i < 3; i++) await compterRetourDomaine(db, id, 'rebond', T);
     expect((await reserverEnvoiDomaine(db, T, SEUILS))?.id).toBe(id);
+  });
+});
+
+describe('retours du fournisseur et refus de départ', () => {
+  const SIRET = '55210055400013';
+
+  it('un retour sur un email parti d’un domaine est compté pour ce domaine, une seule fois', async () => {
+    const id = await pret('a.exemple.fr');
+    const envoi = { refObjet: `entreprisesProspect/${SIRET}`, dejaCompte: false, domaine: id };
+    await suivreEvenementProspection(db, envoi, 'plainte', T);
+    await suivreEvenementProspection(db, { ...envoi, dejaCompte: true }, 'plainte', T);
+    await suivreEvenementProspection(db, envoi, 'ouvert', T);
+    const jours = (await db.doc(`domainesEnvoi/${id}`).get()).get('jours') as Record<
+      string,
+      { plaintes?: number; rebonds?: number }
+    >;
+    expect(jours['2027-01-11']).toEqual({ plaintes: 1 });
+  });
+
+  it('le domaine d’envoi est gardé sur l’email, pour y rattacher ses retours', async () => {
+    await db.doc('emails/e1').set({ categorie: 'prospection' });
+    await noterDomaineEnvoi(db, 'e1', 'a-exemple-fr');
+    expect((await db.doc('emails/e1').get()).get('domaineEnvoi')).toBe('a-exemple-fr');
+  });
+
+  it('un email sans domaine (ancien envoi) n’abîme rien', async () => {
+    const id = await pret('a.exemple.fr');
+    await suivreEvenementProspection(
+      db,
+      { refObjet: `entreprisesProspect/${SIRET}`, dejaCompte: false },
+      'rebond',
+      T,
+    );
+    expect((await db.doc(`domainesEnvoi/${id}`).get()).get('jours')).toBeUndefined();
+  });
+
+  it('refuser un départ remet l’étape dans la file, sauf pour une alerte', async () => {
+    await db.doc(`entreprisesProspect/${SIRET}`).set({
+      contact: 'contactable',
+      sequence: { etape: 1 },
+      publication: { priorite: 2 },
+    });
+    await refuserDepartProspection(
+      db,
+      { refObjet: `entreprisesProspect/${SIRET}`, modele: 'prospection-demande' },
+      T,
+    );
+    expect((await db.doc(`entreprisesProspect/${SIRET}`).get()).get('sequence.etape')).toBe(1);
+    await refuserDepartProspection(db, { refObjet: `entreprisesProspect/${SIRET}` }, T);
+    expect((await db.doc(`entreprisesProspect/${SIRET}`).get()).get('sequence')).toBeUndefined();
   });
 });
