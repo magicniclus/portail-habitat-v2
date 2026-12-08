@@ -8,6 +8,7 @@ import {
   type PeriodeRapport,
 } from '@ph/core/prospection';
 import type { Route } from 'next';
+import { Fragment } from 'react';
 import Link from 'next/link';
 
 type Compteurs = Partial<
@@ -33,7 +34,8 @@ function Tuile({ libelle, valeur, detail }: { libelle: string; valeur: string; d
 /** Barres des envois par jour : partis (gris), ouverts, clics. Axe gradué, étiquettes espacées. */
 function BarresJours({ jours }: { jours: readonly JourRapport[] }) {
   const max = Math.max(1, ...jours.map((j) => j.envoyes));
-  const graduation = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(max * f));
+  // Sans doublon : avec très peu d'envois, plusieurs paliers tombent sur la même valeur.
+  const graduation = [...new Set([0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(max * f)))];
   const L = 24;
   const H = 160;
   const G = 34;
@@ -228,8 +230,8 @@ export function RapportProspection({
               </thead>
               <tbody>
                 {lignes.map(({ nom, c, a, b }) => (
-                  <>
-                    <tr key={nom} className="border-t border-neutre-300">
+                  <Fragment key={nom}>
+                    <tr className="border-t border-neutre-300">
                       <th scope="row" className="py-2 pr-3 text-left font-semibold">
                         {LIBELLES_MODELE_PROSPECTION[nom]}
                       </th>
@@ -271,7 +273,7 @@ export function RapportProspection({
                           </tr>
                         ))
                       : null}
-                  </>
+                  </Fragment>
                 ))}
               </tbody>
             </table>
