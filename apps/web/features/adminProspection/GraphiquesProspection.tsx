@@ -14,11 +14,11 @@ export interface EtapeEntonnoir {
 export function Entonnoir({ etapes }: { etapes: EtapeEntonnoir[] }) {
   const max = Math.max(1, ...etapes.map((e) => e.valeur));
   return (
-    <ol className="m-0 grid list-none gap-2.5 p-0">
+    <ol className="m-0 grid list-none gap-2 p-0">
       {etapes.map((e, i) => (
         <li key={e.libelle} className="grid gap-1">
           <div className="flex items-baseline justify-between gap-3 text-sm">
-            <span className="text-neutre-800">{e.libelle}</span>
+            <span className="text-neutre-900">{e.libelle}</span>
             <span className="tabular-nums">
               <strong>{formatNombre(e.valeur)}</strong>
               {i > 0 && e.sur !== undefined ? (
@@ -26,7 +26,7 @@ export function Entonnoir({ etapes }: { etapes: EtapeEntonnoir[] }) {
               ) : null}
             </span>
           </div>
-          <div className="h-2.5 overflow-hidden rounded-pill bg-neutre-100" aria-hidden>
+          <div className="h-2 overflow-hidden rounded-pill bg-neutre-200" aria-hidden>
             <div
               className="h-full rounded-pill bg-accent-600"
               style={{ width: `${Math.max(e.valeur ? 2 : 0, (e.valeur / max) * 100)}%` }}
@@ -49,7 +49,7 @@ export interface PointJour {
 export function CourbeJours({ jours }: { jours: PointJour[] }) {
   const ordre = [...jours].reverse();
   const max = Math.max(1, ...ordre.map((j) => j.envoyes));
-  const H = 120;
+  const H = 80;
   const L = 28;
   return (
     <figure className="m-0 grid gap-2">
@@ -66,7 +66,7 @@ export function CourbeJours({ jours }: { jours: PointJour[] }) {
           const x = i * L + 4;
           return (
             <g key={j.jour}>
-              <rect x={x} y={H - h} width={L - 8} height={h} rx={3} className="fill-neutre-200" />
+              <rect x={x} y={H - h} width={L - 8} height={h} rx={3} className="fill-neutre-300" />
               <rect x={x} y={H - ho} width={L - 8} height={ho} rx={3} className="fill-accent-400" />
               <rect x={x} y={H - hc} width={L - 8} height={hc} rx={3} className="fill-accent-700" />
               <text

@@ -7,7 +7,8 @@ const OBJECTIF = 4000;
 const pct = (n: number, sur: number) => (sur ? `${formatNombre((n / sur) * 100, 1)} %` : '—');
 const jourCourt = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
-function Chiffre({
+/** Une cellule de la bande de chiffres : libellé discret, valeur forte, une ligne de contexte. */
+function Cellule({
   libelle,
   valeur,
   detail,
@@ -19,13 +20,13 @@ function Chiffre({
   pastille?: { tone: Tone; texte: string };
 }) {
   return (
-    <li className="grid content-between gap-1 rounded-xl border border-trait bg-white p-4 shadow-sm">
-      <p className="m-0 flex items-center justify-between gap-2 text-sm text-neutre-700">
+    <li className="grid content-start gap-0.5 px-4 py-3">
+      <p className="m-0 flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wide text-neutre-700">
         {libelle}
         {pastille ? <Badge tone={pastille.tone}>{pastille.texte}</Badge> : null}
       </p>
-      <p className="m-0 text-3xl font-bold tabular-nums">{valeur}</p>
-      {detail ? <p className="m-0 text-sm text-neutre-700">{detail}</p> : null}
+      <p className="m-0 text-2xl font-bold tabular-nums text-neutre-900">{valeur}</p>
+      {detail ? <p className="m-0 text-xs text-neutre-700">{detail}</p> : null}
     </li>
   );
 }
@@ -124,109 +125,105 @@ export function TableauProspection({
   const enLigne = t.publiees - t.retirees;
   return (
     <div className="grid gap-5">
-      <section className="grid gap-4 rounded-2xl border border-trait bg-accent-100 p-5 shadow-sm md:grid-cols-[auto_1fr] md:items-center md:gap-8 md:p-7">
+      <section
+        aria-label="Objectif"
+        className="grid gap-2 rounded-lg border border-neutre-300 bg-white px-4 py-3"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <p className="m-0 text-neutre-900">
+            <strong className="text-3xl tabular-nums">{formatNombre(t.artisansValides)}</strong>
+            <span className="text-neutre-700"> / {formatNombre(OBJECTIF)} artisans</span>
+          </p>
+          <p className="m-0 text-sm text-neutre-700">
+            {formatNombre(t.validees)} de la liste ({formatNombre(t.valideesApresEmail)} après un
+            email) · {formatNombre(t.viaFacebook)} Facebook
+          </p>
+        </div>
         <div
           role="progressbar"
           aria-label="Progression vers 4 000 artisans avec une fiche validée"
           aria-valuemin={0}
           aria-valuemax={OBJECTIF}
           aria-valuenow={Math.min(t.artisansValides, OBJECTIF)}
-          className="relative mx-auto grid size-32 place-items-center rounded-full"
-          style={{
-            background: `conic-gradient(var(--accent-600) ${avancement * 3.6}deg, rgb(0 0 0 / 0.12) 0)`,
-          }}
+          className="h-2 overflow-hidden rounded-pill bg-neutre-200"
         >
-          <div className="grid size-[100px] place-items-center rounded-full bg-white text-center ring-1 ring-trait">
-            <span className="text-2xl font-bold tabular-nums">{formatNombre(avancement, 1)} %</span>
-          </div>
-        </div>
-        <div className="grid gap-1.5">
-          <p className="m-0 text-sm uppercase tracking-wide text-neutre-700">Objectif</p>
-          <p className="m-0 text-[clamp(26px,4vw,40px)] font-bold leading-tight tabular-nums">
-            {formatNombre(t.artisansValides)} artisans sur {formatNombre(OBJECTIF)}
-          </p>
-          <p className="m-0 text-sm text-neutre-800">
-            Fiches validées, toutes origines. Dont {formatNombre(t.validees)} entreprises de la
-            liste ({formatNombre(t.valideesApresEmail)} après un email) et{' '}
-            {formatNombre(t.viaFacebook)} venus de Facebook.
-          </p>
+          <div
+            className="h-full bg-accent-600"
+            style={{ width: `${Math.max(avancement, t.artisansValides ? 1 : 0)}%` }}
+          />
         </div>
       </section>
-      <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 lg:grid-cols-4">
-        <Chiffre
-          libelle="Emails partis (14 j)"
+      <ul className="m-0 grid list-none grid-cols-2 divide-x divide-y divide-neutre-300 overflow-hidden rounded-lg border border-neutre-300 bg-white p-0 md:grid-cols-4 [&>li]:border-neutre-300">
+        <Cellule
+          libelle="Partis (14 j)"
           valeur={formatNombre(envoyes)}
-          detail={`${formatNombre(t.enAttente)} entreprises attendent leur premier email`}
+          detail={`${formatNombre(t.enAttente)} en attente`}
         />
-        <Chiffre
-          libelle="Ouverts (indicatif)"
+        <Cellule
+          libelle="Ouverts"
           valeur={pct(somme('ouverts'), envoyes)}
-          detail="Les protections de messagerie gonflent ce chiffre."
+          detail="indicatif seulement"
         />
-        <Chiffre
+        <Cellule
           libelle="Clics"
           valeur={pct(somme('clics'), envoyes)}
-          detail={`${formatNombre(somme('clics'))} clics sur la fiche`}
+          detail={`${formatNombre(somme('clics'))} au total`}
         />
-        <Chiffre
+        <Cellule
           libelle="Fiches reprises"
           valeur={pct(t.valideesApresEmail, t.contactees)}
-          detail={`${formatNombre(t.valideesApresEmail)} sur ${formatNombre(t.contactees)} contactées`}
+          detail={`${formatNombre(t.valideesApresEmail)} / ${formatNombre(t.contactees)} contactées`}
         />
-        <Chiffre
-          libelle="Adresses en erreur"
+        <Cellule
+          libelle="Erreurs"
           valeur={pct(somme('rebonds'), envoyes)}
           pastille={{
             tone: tonSeuil(tauxRebond, 2, 5),
-            texte: tauxRebond <= 2 ? 'Sain' : tauxRebond <= 5 ? 'À surveiller' : 'Trop haut',
+            texte: tauxRebond <= 2 ? 'Sain' : tauxRebond <= 5 ? 'Surveiller' : 'Trop haut',
           }}
         />
-        <Chiffre
-          libelle="Signalements spam"
+        <Cellule
+          libelle="Spam"
           valeur={pct(somme('plaintes'), envoyes)}
           pastille={{
             tone: tonSeuil(tauxPlainte, 0.1, 0.3),
-            texte: tauxPlainte <= 0.1 ? 'Sain' : tauxPlainte <= 0.3 ? 'À surveiller' : 'Trop haut',
+            texte: tauxPlainte <= 0.1 ? 'Sain' : tauxPlainte <= 0.3 ? 'Surveiller' : 'Trop haut',
           }}
         />
-        <Chiffre
+        <Cellule
           libelle="Fiches en ligne"
           valeur={formatNombre(enLigne)}
-          detail={`${formatNombre(t.indexables)} proposées à Google`}
+          detail={`${formatNombre(t.indexables)} sur Google`}
         />
-        <Chiffre
-          libelle="Contactables par email"
+        <Cellule
+          libelle="Contactables"
           valeur={formatNombre(t.contactables)}
           detail={`sur ${formatNombre(t.importees)} recensées`}
         />
       </ul>
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Entonnoir</CardTitle>
-          </CardHeader>
-          <CardBody>
-            <Entonnoir
-              etapes={[
-                { libelle: 'Recensées', valeur: t.importees },
-                { libelle: 'Contactables par email', valeur: t.contactables, sur: t.importees },
-                { libelle: 'Contactées', valeur: t.contactees, sur: t.contactables },
-                { libelle: 'Ont cliqué (14 j)', valeur: somme('clics'), sur: envoyes },
-                { libelle: 'Fiche reprise', valeur: t.valideesApresEmail, sur: t.contactees },
-              ]}
-            />
-          </CardBody>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>14 derniers jours</CardTitle>
-          </CardHeader>
-          <CardBody>
-            <CourbeJours jours={t.jours} />
-          </CardBody>
-        </Card>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="rounded-lg border border-neutre-300 bg-white p-4">
+          <h3 className="m-0 mb-3 text-sm font-semibold uppercase tracking-wide text-neutre-700">
+            Entonnoir
+          </h3>
+          <Entonnoir
+            etapes={[
+              { libelle: 'Recensées', valeur: t.importees },
+              { libelle: 'Contactables', valeur: t.contactables, sur: t.importees },
+              { libelle: 'Contactées', valeur: t.contactees, sur: t.contactables },
+              { libelle: 'Clics (14 j)', valeur: somme('clics'), sur: envoyes },
+              { libelle: 'Fiche reprise', valeur: t.valideesApresEmail, sur: t.contactees },
+            ]}
+          />
+        </section>
+        <section className="rounded-lg border border-neutre-300 bg-white p-4">
+          <h3 className="m-0 mb-3 text-sm font-semibold uppercase tracking-wide text-neutre-700">
+            14 derniers jours
+          </h3>
+          <CourbeJours jours={t.jours} />
+        </section>
       </div>
-      <details className="rounded-xl border border-trait bg-white p-4">
+      <details className="rounded-lg border border-neutre-300 bg-white p-4">
         <summary className="cursor-pointer text-sm font-semibold">Détail jour par jour</summary>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full border-collapse text-sm">
