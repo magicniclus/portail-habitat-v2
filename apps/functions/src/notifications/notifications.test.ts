@@ -284,6 +284,26 @@ describe('traiterEnvoi', () => {
     expect(p.partis[0]!.html).toContain('répertoires publics');
     expect(p.partis[0]!.html).toContain('https://portailtravaux.fr/entreprises/x');
   });
+  it('prospection : l’email modifié dans l’admin remplace celui du code, mentions légales gardées', async () => {
+    stockage.envoi = prospect();
+    const p = portes(true);
+    const modifie = {
+      sujet: 'Sujet maison pour {{nom}}',
+      preheader: 'Aperçu maison',
+      style: { accent: '#7a1fa2', bouton: '#7a1fa2' },
+      blocs: [
+        { type: 'titre', texte: 'Titre maison' },
+        { type: 'bouton', texte: 'Ma fiche', url: '{{lien}}' },
+      ],
+    };
+    const db = { doc: () => ({ get: async () => ({ data: () => modifie }) }) } as never;
+    expect(await traiterEnvoi({ ...config, db, prospection: p.prospection }, 'e1')).toBe('envoye');
+    expect(p.partis[0]!.html).toContain('Titre maison');
+    expect(p.partis[0]!.html).toContain('#7a1fa2');
+    expect(p.partis[0]!.html).toContain('répertoires publics');
+    expect(p.partis[0]!.html).toContain('désabonner');
+    expect(p.partis[0]!.entetes!['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
+  });
   it('déjà traité : ignoré', async () => {
     expect(await traiterEnvoi(config, 'e1')).toBe('ignore');
   });

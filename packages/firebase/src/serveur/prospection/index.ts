@@ -53,3 +53,10 @@ export {
   verifierDomaineAdmin,
   type LigneDomaine,
 } from './domainesAdmin';
+export {
+  enregistrerModeleEmailAdmin,
+  lireModeleEmailProspection,
+  lireModelesEmailProspection,
+  MODELES_MODIFIABLES,
+  reinitialiserModeleEmailAdmin,
+} from './modelesEmail';

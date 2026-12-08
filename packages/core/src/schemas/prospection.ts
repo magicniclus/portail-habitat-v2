@@ -231,6 +231,56 @@ export const entreeArreterProspection = z.strictObject({ motif: motifAdmin });
  * envois et retours des derniers jours, pour répartir le trafic et juger la santé (aucune donnée
  * personnelle). Écrit par le serveur uniquement.
  */
+const blocEdite = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('titre'), texte: z.string().max(300) }),
+  z.strictObject({ type: z.literal('sousTitre'), texte: z.string().max(300) }),
+  z.strictObject({ type: z.literal('paragraphe'), texte: z.string().max(1200) }),
+  z.strictObject({
+    type: z.literal('bouton'),
+    texte: z.string().max(80),
+    url: z.string().max(500),
+  }),
+  z.strictObject({ type: z.literal('image'), url: z.string().max(500), alt: z.string().max(200) }),
+  z.strictObject({
+    type: z.literal('alerte'),
+    texte: z.string().max(600),
+    ton: z.enum(['info', 'ok', 'warn']),
+  }),
+  z.strictObject({ type: z.literal('note'), texte: z.string().max(600) }),
+  z.strictObject({ type: z.literal('separateur') }),
+]);
+
+/** Contenu d'un email de prospection modifié dans l'admin (blocs typés, jamais de HTML). */
+export const contenuEmailProspection = z.strictObject({
+  sujet: z.string().min(3).max(70),
+  preheader: z.string().max(140),
+  style: z.strictObject({
+    accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    bouton: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  }),
+  blocs: z.array(blocEdite).min(1).max(20),
+});
+
+/** `modelesEmailProspection/{nom}` : version modifiée d'un email de prospection ; absente = modèle du code. */
+export const modeleEmailProspection = z.object({
+  schemaVersion,
+  ...contenuEmailProspection.shape,
+  updatedAt: horodatage,
+});
+
+/** Enregistrement d'un email de prospection (admin). */
+export const entreeModeleEmailProspection = z.strictObject({
+  nom: z.string().min(3).max(60),
+  contenu: contenuEmailProspection,
+  motif: motifAdmin,
+});
+
+/** Retour d'un email de prospection au modèle du code (admin). */
+export const entreeReinitModeleEmail = z.strictObject({
+  nom: z.string().min(3).max(60),
+  motif: motifAdmin,
+});
+
 export const domaineEnvoi = z.object({
   schemaVersion,
   domaine: z.string().min(4).max(253),

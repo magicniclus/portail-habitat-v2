@@ -652,6 +652,16 @@ const CAS: Cas[] = [
     autorises: [],
   },
   {
+    nom: 'lire un email de prospection modifié',
+    op: { get: 'modelesEmailProspection/prospection-fiche' },
+    autorises: staffAvec('cnv'),
+  },
+  {
+    nom: 'écrire un email de prospection modifié depuis un client',
+    op: { maj: 'modelesEmailProspection/prospection-fiche', donnees: { sujet: 'x' } },
+    autorises: [],
+  },
+  {
     nom: 'écrire un plan de site des entreprises depuis un client',
     op: { maj: 'sitemapsEntreprises/0', donnees: { urls: {} } },
     autorises: [],

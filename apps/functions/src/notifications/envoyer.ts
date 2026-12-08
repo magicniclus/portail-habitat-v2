@@ -9,6 +9,7 @@ import {
   signerJeton,
   type EnvoiEnFile,
 } from '@ph/firebase/notifications';
+import { lireModeleEmailProspection } from '@ph/firebase/prospection';
 import type { Firestore } from 'firebase-admin/firestore';
 import { encoreValable } from './conditions';
 import { estAutorise, type EnvoiEmail, type EnvoiSms } from './fournisseurs';
@@ -111,7 +112,13 @@ export async function traiterEnvoi(
   const def = definition(nom);
 
   try {
+    // Prospection : version modifiée dans l'admin si elle existe et reste valide, sinon le modèle du code.
+    // Une lecture impossible ne bloque jamais l'envoi : on retombe sur le modèle du code.
+    const surcharge = prospection
+      ? await lireModeleEmailProspection(c.db, nom).catch(() => null)
+      : null;
     const rendu = await rendreEmail(nom, donnees, {
+      ...(surcharge ? { surcharge } : {}),
       espace: envoi.artisanId ? 'pro' : 'particulier',
       pied: { preferences, desabonnement, aide: `${c.urlSite}/aide`, editeur: c.editeur },
     });

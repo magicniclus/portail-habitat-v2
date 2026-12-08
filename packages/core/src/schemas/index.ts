@@ -176,6 +176,7 @@ export const SCHEMAS = {
   'prospectionStats/{}': prospection.statsProspection,
   'sitemapsEntreprises/{}': prospection.sitemapEntreprises,
   'domainesEnvoi/{}': prospection.domaineEnvoi,
+  'modelesEmailProspection/{}': prospection.modeleEmailProspection,
 
   'pagesSuivies/{}': comportement.pageSuivie,
   'comportementSessions/{}': comportement.sessionComportement,

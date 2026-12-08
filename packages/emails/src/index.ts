@@ -11,7 +11,9 @@ import { modelesDevis } from './modeles/devis';
 import { modelesEquipes } from './modeles/equipes';
 import { modelesFacturation } from './modeles/facturation';
 import { modelesOnboarding } from './modeles/onboarding';
-import { modelesProspection } from './modeles/prospection';
+import { modelesProspection, origineProspection } from './modeles/prospection';
+import { remplirVariables, type BlocEdite, type ModeleEmailEdite } from '@ph/core/prospection';
+import type { Bloc } from './blocs';
 import { modelesParticuliers } from './modeles/particuliers';
 import { modelesSecurite } from './modeles/securite';
 import { modelesProjets } from './modeles/projets';
@@ -40,7 +42,32 @@ export const MODELES_EMAIL: Record<NomModele, Modele<never>> = Object.fromEntrie
   ...nomsSquelettes(Object.keys(REDIGES)).map((n) => [n, squelette(n) as unknown as Modele<never>]),
 ]) as Record<NomModele, Modele<never>>;
 
+/** Bloc édité dans l'admin → bloc du rendu, variables remplies (jamais de HTML saisi). */
+function blocDepuisEdite(b: BlocEdite, v: Record<string, string>): Bloc {
+  const t = (s: string) => remplirVariables(s, v);
+  switch (b.type) {
+    case 'titre':
+      return { type: 'titre', texte: t(b.texte) };
+    case 'sousTitre':
+      return { type: 'titre', texte: t(b.texte), niveau: 2 };
+    case 'paragraphe':
+      return { type: 'paragraphe', texte: t(b.texte) };
+    case 'bouton':
+      return { type: 'bouton', texte: t(b.texte), url: t(b.url) };
+    case 'image':
+      return { type: 'image', url: b.url, alt: t(b.alt) };
+    case 'alerte':
+      return { type: 'alerte', texte: t(b.texte), ton: b.ton };
+    case 'note':
+      return { type: 'note', texte: t(b.texte) };
+    case 'separateur':
+      return { type: 'separateur' };
+  }
+}
+
 export interface ContexteRendu {
+  /** Version de l'email modifiée dans l'admin (prospection) : remplace le texte et les couleurs du code. */
+  surcharge?: ModeleEmailEdite;
   /** Espace de la personne, pour les modèles communs (sécurité). */
   espace?: Theme;
   pied: PiedEmail;
@@ -62,17 +89,34 @@ export async function rendreEmail(
 ): Promise<EmailRendu> {
   const m = MODELES_EMAIL[nom] as unknown as Modele<Record<string, unknown>>;
   const def = definition(nom);
+  const sur = def.categorie === 'prospection' ? ctx.surcharge : undefined;
+  const valeurs = Object.fromEntries(
+    ['nom', 'metier', 'ville', 'lien'].map((k) => [k, String(donnees[k] ?? '')]),
+  );
+  const charte = charteEmail(def.charte, ctx.espace);
   const element = createElement(Email, {
-    preheader: m.preheader(donnees),
-    blocs: m.blocs(donnees),
-    charte: charteEmail(def.charte, ctx.espace),
+    preheader: sur ? remplirVariables(sur.preheader, valeurs) : m.preheader(donnees),
+    blocs: sur
+      ? [
+          ...sur.blocs.map((b) => blocDepuisEdite(b, valeurs)),
+          // Mention légale d'origine de l'adresse : non modifiable.
+          origineProspection(donnees as never),
+        ]
+      : m.blocs(donnees),
+    charte: sur
+      ? { ...charte, accent: sur.style.accent, action: sur.style.bouton, fonce: sur.style.accent }
+      : charte,
     categorie: def.categorie,
     pied: ctx.pied,
   });
   const [html, texte] = await Promise.all([render(element), render(element, { plainText: true })]);
   return {
-    sujet: donnees.variante === 'B' && m.sujetB ? m.sujetB(donnees) : m.sujet(donnees),
-    preheader: m.preheader(donnees),
+    sujet: sur
+      ? remplirVariables(sur.sujet, valeurs)
+      : donnees.variante === 'B' && m.sujetB
+        ? m.sujetB(donnees)
+        : m.sujet(donnees),
+    preheader: sur ? remplirVariables(sur.preheader, valeurs) : m.preheader(donnees),
     html,
     texte,
     ...(m.sms ? { sms: m.sms(donnees) } : {}),

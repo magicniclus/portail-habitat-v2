@@ -49,6 +49,9 @@ const EX: Fiche = {
   lienProjet: 'https://portailtravaux.fr/pro/projets/1750',
 };
 
+/** Mention d'origine de l'adresse : toujours ajoutée, même aux emails modifiés dans l'éditeur. */
+export const origineProspection = (d: Fiche): Bloc => origine(d);
+
 const origine = (d: Fiche): Bloc =>
   note(
     `Pourquoi ce message : ${d.nom} figure dans ${d.sourceAdeme ? 'les listes publiques des entreprises RGE (ADEME) et ' : ''}le répertoire public des entreprises (Insee). ${d.sourceSite ? 'Portail Travaux a relevé cette adresse professionnelle sur le site internet de l’entreprise.' : d.sourceDiagnostiqueurs ? 'Cette adresse professionnelle figure dans l’annuaire public des diagnostiqueurs immobiliers certifiés.' : 'Portail Travaux y a trouvé cette adresse professionnelle.'} Pour ne plus rien recevoir, utilisez le lien de désabonnement ci-dessous ; pour faire supprimer la fiche, le lien « Faire supprimer cette fiche » se trouve sur la page.`,

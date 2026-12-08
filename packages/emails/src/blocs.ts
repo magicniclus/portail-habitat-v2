@@ -20,7 +20,9 @@ export type Bloc =
   | { type: 'carteArtisan'; initiales: string; nom: string; meta: string; labels: string }
   | { type: 'etoiles'; url: string }
   | { type: 'statuts'; lignes: { nom: string; statut: string; ton: Ton; valeur: string }[] }
-  | { type: 'note'; texte: string };
+  | { type: 'note'; texte: string }
+  | { type: 'image'; url: string; alt: string }
+  | { type: 'separateur' };
 
 export const titre = (texte: string): Bloc => ({ type: 'titre', texte });
 export const sousTitre = (texte: string): Bloc => ({ type: 'titre', texte, niveau: 2 });

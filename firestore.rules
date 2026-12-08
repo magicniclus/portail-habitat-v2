@@ -210,6 +210,8 @@ service cloud.firestore {
     match /prospectionStats/{id}       { allow read: if lit('cnv'); allow write: if false; }
     // domainesEnvoi : domaines d'envoi de la prospection (aucune donnée personnelle), écrits par le serveur
     match /domainesEnvoi/{id}          { allow read: if lit('cnv'); allow write: if false; }
+    // modelesEmailProspection : emails de prospection modifiés dans l'admin (aucune donnée personnelle), écrits par le serveur
+    match /modelesEmailProspection/{id} { allow read: if lit('cnv'); allow write: if false; }
     // sitemapsEntreprises : réservé au serveur (refus par défaut)
     // demandes partenaires
     match /sourcesDemandes/{id}     { allow read: if lit('dem'); allow write: if false; }

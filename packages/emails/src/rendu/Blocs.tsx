@@ -1,4 +1,4 @@
-import { Button, Column, Heading, Link, Row, Section, Text } from '@react-email/components';
+import { Button, Column, Heading, Img, Link, Row, Section, Text } from '@react-email/components';
 import { couleursEmail as c, polices } from '@ph/ui/tokens';
 import type { CSSProperties } from 'react';
 import type { Bloc } from '../blocs';
@@ -302,6 +302,17 @@ export function RenduBloc({ bloc: b, charte: t }: { bloc: Bloc; charte: CharteEm
           ))}
         </Section>
       );
+    case 'image':
+      return (
+        <Img
+          src={b.url}
+          alt={b.alt}
+          width={544}
+          style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 10 }}
+        />
+      );
+    case 'separateur':
+      return <Section style={{ borderTop: `1px solid ${c.separateur}`, height: 1 }} />;
     case 'note':
       return (
         <Text style={{ ...texte, fontSize: 13.5, lineHeight: '1.55', color: c.doux }}>

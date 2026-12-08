@@ -45,6 +45,17 @@ export {
   type PublicationEntreprise,
 } from './fichePublique';
 export {
+  BLOCS_MAX,
+  SUJET_MAX,
+  VARIABLES_EMAIL,
+  contrasteBlancSur,
+  controlerModeleEmail,
+  MODELES_DE_DEPART,
+  remplirVariables,
+  type BlocEdite,
+  type ModeleEmailEdite,
+} from './modeleEmail';
+export {
   ETAPES_PROSPECTION,
   creneauEnvoi,
   etapeProspection,

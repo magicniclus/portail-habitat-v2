@@ -98,4 +98,13 @@ Jamais contactées, mais fiche publique possible : opposition à la prospection 
 - La séquence (un email, puis relances) n'est plus figée : 1 à 6 étapes, un modèle d'email par étape, un délai de 2 à 60 jours entre deux étapes (aucun après la dernière). Réglée par `conversion.configurer`, avec motif et audit (`adminSequenceProspection`).
 - Stockée dans le champ optionnel `sequence` de `config/prospection` (ajout au modèle de données, voir DATABASE). Absente ou abîmée : la séquence du code s'applique (`ETAPES_PROSPECTION`).
 - Les entreprises en cours passent aux nouvelles étapes au prochain passage. L'interrupteur des envois n'est jamais touché par cet écran.
-- Suite prévue : éditeur d'emails par blocs (couleurs, images) avec l'IA, dont les modèles créés s'ajouteront au choix des étapes.
+## 6 quater. Éditeur d'emails (admin › Prospection › Emails)
+
+- Les trois emails de la séquence se modifient par **blocs** (titre, sous-titre, texte, bouton, image, encadré, petit texte, séparateur), avec **couleurs** (liseré et bouton, contraste AA vérifié), objet, texte d'aperçu et **aperçu en direct** (ordinateur, mobile). Jamais de HTML saisi.
+- **Variables** : {{nom}}, {{metier}}, {{ville}}, {{lien}}. Un bouton vers {{lien}} est obligatoire (reprise et suppression de la fiche).
+- **Règles contrôlées avant enregistrement** (`controlerModeleEmail`) : pas de « lead », pas d'« abonnement », pas de prix, « gratuit » à côté de « devis » toujours avec « 5 % seulement si le client signe » (D95), images en https avec texte alternatif.
+- **Mentions légales non modifiables** : l'origine de l'adresse, le désabonnement en un clic et l'éditeur sont ajoutés à l'envoi.
+- Stockés dans `modelesEmailProspection/{nom}` (ajout au modèle de données). Absent ou invalide : le modèle du code s'applique. Un email modifié ne parle jamais d'un projet réel (non vérifiable) : le bloc « projet ouvert » reste réservé aux modèles du code.
+- **IA** (Haiku 5.5, `conversion.configurer`) : propose une version à partir d'une consigne ; la proposition passe les mêmes contrôles, n'est jamais enregistrée ni envoyée. Limite quotidienne propre à l'IA : à ajouter (voir COUTS).
+- Images : adresse https saisie à la main pour l'instant ; l'envoi d'images vers le stockage reste à faire.
+- Reste : créer de nouveaux emails (au-delà des trois étapes), qui demande d'ajouter des modèles au catalogue de notifications.
