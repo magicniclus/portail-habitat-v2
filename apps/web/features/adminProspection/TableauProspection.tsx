@@ -124,7 +124,7 @@ export function TableauProspection({
   const enLigne = t.publiees - t.retirees;
   return (
     <div className="grid gap-5">
-      <section className="grid gap-4 rounded-2xl bg-gradient-to-br from-accent-700 to-accent-900 p-5 text-white shadow-md md:grid-cols-[auto_1fr] md:items-center md:gap-8 md:p-7">
+      <section className="grid gap-4 rounded-2xl border border-trait bg-accent-100 p-5 shadow-sm md:grid-cols-[auto_1fr] md:items-center md:gap-8 md:p-7">
         <div
           role="progressbar"
           aria-label="Progression vers 4 000 artisans avec une fiche validée"
@@ -133,19 +133,19 @@ export function TableauProspection({
           aria-valuenow={Math.min(t.artisansValides, OBJECTIF)}
           className="relative mx-auto grid size-32 place-items-center rounded-full"
           style={{
-            background: `conic-gradient(white ${avancement * 3.6}deg, rgb(255 255 255 / 0.2) 0)`,
+            background: `conic-gradient(var(--accent-600) ${avancement * 3.6}deg, rgb(0 0 0 / 0.12) 0)`,
           }}
         >
-          <div className="grid size-[100px] place-items-center rounded-full bg-accent-800 text-center">
+          <div className="grid size-[100px] place-items-center rounded-full bg-white text-center ring-1 ring-trait">
             <span className="text-2xl font-bold tabular-nums">{formatNombre(avancement, 1)} %</span>
           </div>
         </div>
         <div className="grid gap-1.5">
-          <p className="m-0 text-sm uppercase tracking-wide opacity-80">Objectif</p>
+          <p className="m-0 text-sm uppercase tracking-wide text-neutre-700">Objectif</p>
           <p className="m-0 text-[clamp(26px,4vw,40px)] font-bold leading-tight tabular-nums">
             {formatNombre(t.artisansValides)} artisans sur {formatNombre(OBJECTIF)}
           </p>
-          <p className="m-0 text-sm opacity-90">
+          <p className="m-0 text-sm text-neutre-800">
             Fiches validées, toutes origines. Dont {formatNombre(t.validees)} entreprises de la
             liste ({formatNombre(t.valideesApresEmail)} après un email) et{' '}
             {formatNombre(t.viaFacebook)} venus de Facebook.
