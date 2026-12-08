@@ -1,7 +1,7 @@
 /**
  * Prospection : cherche l'adresse professionnelle des entreprises sans email, sur leur propre site.
  *
- *   pnpm prospection:emails-sites [--departement 33] [--limite 500] [--avec-ei]
+ *   pnpm prospection:emails-sites [--departement 33] [--limite 500] [--avec-ei] [--seulement-ei]
  *
  * Pour chaque entreprise : essaie les adresses de site que son nom laisse deviner (ou son site
  * connu), lit l'accueil, les mentions légales et la page contact, et ne retient un email que si le
@@ -9,7 +9,7 @@
  *
  * Très poli, exprès : robots.txt respecté, 4 pages au plus par site, jamais deux requêtes en même
  * temps sur le même site, pages limitées à 400 Ko. Aucun moteur de recherche n'est interrogé.
- * Les entrepreneurs individuels sont laissés de côté tant que D96 n'est pas tranchée (`--avec-ei`).
+ * Entrepreneurs individuels : `--avec-ei` les ajoute, `--seulement-ei` ne traite qu'eux (cœur de cible du propriétaire, 08/12/2026 ; D96 à valider par un juriste).
  *
  * Produit `.prospection/emails-sites.jsonl` (une ligne par entreprise essayée, reprise possible).
  * Fichiers locaux seulement.
@@ -43,7 +43,8 @@ const arg = (nom: string) => {
 };
 const DEPARTEMENT = arg('departement');
 const LIMITE = Number(arg('limite') ?? Infinity);
-const AVEC_EI = process.argv.includes('--avec-ei');
+const SEULEMENT_EI = process.argv.includes('--seulement-ei');
+const AVEC_EI = process.argv.includes('--avec-ei') || SEULEMENT_EI;
 
 type Issue = 'trouve' | 'site_sans_email' | 'aucun_site';
 interface Ligne {
@@ -165,6 +166,8 @@ async function main(): Promise<void> {
     )
       continue;
     if (e.entrepreneurIndividuel && !AVEC_EI) continue;
+    // Passe dédiée aux entrepreneurs individuels, lancée à côté de la passe des sociétés.
+    if (SEULEMENT_EI && !e.entrepreneurIndividuel) continue;
     // Un seul établissement par entreprise : même nom, même site.
     if (sirens.has(e.siren)) continue;
     sirens.add(e.siren);
