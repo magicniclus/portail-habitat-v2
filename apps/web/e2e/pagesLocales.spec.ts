@@ -42,7 +42,11 @@ test.describe('Pages locales', () => {
     await page.goto('/metiers');
     await page.getByRole('link', { name: 'Plombier', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Plombier' })).toBeVisible();
-    await page.getByRole('link', { name: 'Plombier à Bordeaux' }).click();
+    // Lien de la liste « par commune » (Bordeaux est aussi dans « dans les grandes villes »).
+    await page
+      .getByRole('navigation', { name: 'Plombier par commune' })
+      .getByRole('link', { name: 'Plombier à Bordeaux' })
+      .click();
     await expect(page).toHaveURL(/\/metiers\/plombier\/bordeaux$/);
   });
 });

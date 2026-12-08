@@ -42,4 +42,36 @@ describe('plagesGeohash', () => {
     const g = encoderGeohash(48.8566, 2.3522);
     expect(plagesGeohash(BORDEAUX, 30).some(([d, f]) => g >= d && g < f)).toBe(false);
   });
+
+  // Cas limites (repris de geofire-common) : antiméridien, pôles, très grands rayons.
+  const couvre = (
+    centre: { latitude: number; longitude: number },
+    rayon: number,
+    lat: number,
+    lon: number,
+  ) => {
+    const g = encoderGeohash(lat, lon);
+    return plagesGeohash(centre, rayon).some(([d, f]) => g >= d && g < f);
+  };
+
+  it('de part et d’autre de l’antiméridien : les points des deux côtés sont couverts', () => {
+    expect(couvre({ latitude: -17.7, longitude: 179.95 }, 20, -17.7, -179.95)).toBe(true);
+    expect(couvre({ latitude: -17.7, longitude: -179.95 }, 20, -17.7, 179.95)).toBe(true);
+  });
+
+  it('près d’un pôle : plages élargies à toutes les longitudes de la moitié du centre', () => {
+    expect(couvre({ latitude: 89.99, longitude: 0 }, 30, 89.95, 120)).toBe(true);
+    expect(couvre({ latitude: -89.99, longitude: 0 }, 30, -89.95, 60)).toBe(true);
+  });
+
+  it('très grand rayon (3 000 km) : plages larges, Paris couvert depuis Bordeaux', () => {
+    const p = plagesGeohash(BORDEAUX, 3_000);
+    expect(p.every(([d]) => d.length <= 2)).toBe(true);
+    expect(couvre(BORDEAUX, 3_000, 48.8566, 2.3522)).toBe(true);
+  });
+
+  it('rayon nul, même au pôle : une plage qui contient le centre', () => {
+    expect(couvre({ latitude: 90, longitude: 0 }, 0, 90, 0)).toBe(true);
+    expect(couvre(BORDEAUX, 0, BORDEAUX.latitude, BORDEAUX.longitude)).toBe(true);
+  });
 });
