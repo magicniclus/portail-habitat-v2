@@ -86,10 +86,20 @@ export {
 } from './proches';
 export {
   choisirDomaine,
+  ETATS_DOMAINE,
   domaineVerifie,
+  etatDomaine,
+  type EtatDomaine,
   motifPauseDomaine,
   plafondDomaine,
   validerNouveauDomaine,
   type DomaineEnvoi,
   type NouveauDomaine,
 } from './domainesEnvoi';
+export {
+  SELECTEUR_DKIM,
+  enregistrementsAttendus,
+  nomsDns,
+  verifierDns,
+  type EnregistrementDns,
+} from './dnsDomaine';

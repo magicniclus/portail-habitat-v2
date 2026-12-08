@@ -30,6 +30,48 @@ const JOUR_MS = 86_400_000;
 export const domaineVerifie = (d: DomaineEnvoi): boolean =>
   d.verifie.spf && d.verifie.dkim && d.verifie.dmarc;
 
+export type EtatDomaine =
+  'a_verifier' | 'a_demarrer' | 'en_montee' | 'actif' | 'pause' | 'pause_auto';
+
+/** Libellé, ton du badge et prochaine étape de chaque état (écran d'administration). */
+export const ETATS_DOMAINE: Record<
+  EtatDomaine,
+  { libelle: string; tone: 'neutre' | 'info' | 'succes' | 'attention' | 'danger'; etape: string }
+> = {
+  a_verifier: {
+    libelle: 'DNS à vérifier',
+    tone: 'attention',
+    etape: 'Ajoutez les trois enregistrements chez le registraire, puis vérifiez le DNS.',
+  },
+  a_demarrer: {
+    libelle: 'Prêt à démarrer',
+    tone: 'info',
+    etape: 'Signatures en place. Le propriétaire démarre la mise en réputation.',
+  },
+  en_montee: {
+    libelle: 'En montée',
+    tone: 'info',
+    etape: 'La réputation se construit : le plafond monte chaque jour pendant dix jours.',
+  },
+  actif: { libelle: 'Actif', tone: 'succes', etape: 'Régime normal, au plafond réglé.' },
+  pause: { libelle: 'En pause', tone: 'neutre', etape: 'Mis de côté : aucun envoi.' },
+  pause_auto: {
+    libelle: 'Pause automatique',
+    tone: 'danger',
+    etape: 'Trop de rebonds ou de plaintes. Trouvez la cause avant de lever la pause.',
+  },
+};
+
+/** Où en est ce domaine : sert à l'écran d'administration et dit ce qu'il reste à faire. */
+export function etatDomaine(d: DomaineEnvoi, maintenant: number): EtatDomaine {
+  if (d.pauseAuto) return 'pause_auto';
+  if (d.statut === 'pause') return 'pause';
+  if (!domaineVerifie(d)) return 'a_verifier';
+  if (d.demarreLe === undefined) return 'a_demarrer';
+  const jour = Math.max(0, Math.floor((maintenant - d.demarreLe) / JOUR_MS));
+  return palierMiseEnReputation(jour) === undefined ? 'actif' : 'en_montee';
+}
+
 /** Envois permis aujourd'hui à ce domaine ; 0 s'il ne peut pas partir. Tout doute vaut zéro. */
 export function plafondDomaine(d: DomaineEnvoi, maintenant: number): number {
   if (d.statut !== 'actif' || d.pauseAuto || !domaineVerifie(d) || d.demarreLe === undefined) {

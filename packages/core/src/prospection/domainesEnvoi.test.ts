@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   choisirDomaine,
+  ETATS_DOMAINE,
   domaineVerifie,
+  etatDomaine,
   motifPauseDomaine,
   plafondDomaine,
   validerNouveauDomaine,
@@ -114,4 +116,34 @@ describe('ajout d’un domaine par le propriétaire', () => {
     ).toBe(false);
     expect(validerNouveauDomaine({ domaine: 'a.fr', nomExpediteur: '' }).ok).toBe(false);
   });
+});
+
+describe('état d’un domaine, tel qu’affiché dans l’administration', () => {
+  it('suit la vie du domaine : à vérifier, à démarrer, en montée, actif', () => {
+    const neuf = domaine('a', {
+      demarreLe: undefined,
+      verifie: { spf: false, dkim: false, dmarc: false },
+    });
+    expect(etatDomaine(neuf, T)).toBe('a_verifier');
+    expect(etatDomaine({ ...neuf, verifie: { spf: true, dkim: true, dmarc: true } }, T)).toBe(
+      'a_demarrer',
+    );
+    expect(etatDomaine(domaine('b'), T + 3 * J)).toBe('en_montee');
+    expect(etatDomaine(domaine('b'), T + 10 * J)).toBe('actif');
+  });
+
+  it('une pause, du propriétaire ou automatique, passe avant tout le reste', () => {
+    expect(etatDomaine(domaine('a', { statut: 'pause' }), T)).toBe('pause');
+    expect(etatDomaine(domaine('a', { pauseAuto: { le: T, motif: 'rebonds' } }), T)).toBe(
+      'pause_auto',
+    );
+  });
+});
+
+it('chaque état a son libellé et sa prochaine étape', () => {
+  for (const e of Object.values(ETATS_DOMAINE)) {
+    expect(e.libelle.length).toBeGreaterThan(3);
+    expect(e.etape.endsWith('.')).toBe(true);
+  }
+  expect(Object.keys(ETATS_DOMAINE)).toHaveLength(6);
 });

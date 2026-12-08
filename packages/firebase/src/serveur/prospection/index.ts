@@ -44,3 +44,11 @@ export {
   reglerDomaineEnvoi,
   reserverEnvoiDomaine,
 } from './domaines';
+export {
+  ajouterDomaineAdmin,
+  demarrerDomaineAdmin,
+  lireTableauDomaines,
+  reglerDomaineAdmin,
+  verifierDomaineAdmin,
+  type LigneDomaine,
+} from './domainesAdmin';

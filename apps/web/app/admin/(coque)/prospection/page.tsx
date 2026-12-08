@@ -1,7 +1,12 @@
 import { appAdmin } from '@ph/firebase/admin';
-import { lireReglagesProspection, lireTableauProspection } from '@ph/firebase/prospection';
+import {
+  lireReglagesProspection,
+  lireTableauDomaines,
+  lireTableauProspection,
+} from '@ph/firebase/prospection';
 import { getFirestore } from 'firebase-admin/firestore';
 import type { Metadata } from 'next';
+import { DomainesEnvoi } from '@/features/adminProspection/DomainesEnvoi';
 import { ReglagesProspection } from '@/features/adminProspection/ReglagesProspection';
 import { TableauProspection } from '@/features/adminProspection/TableauProspection';
 import { maintenantServeur } from '@/server/adminLectures';
@@ -14,9 +19,10 @@ export const metadata: Metadata = { title: 'Prospection' };
 export default async function PageProspection() {
   const s = await pageAdmin('/admin/prospection', 'prospection');
   const db = getFirestore(appAdmin());
-  const [actuel, tableau] = await Promise.all([
+  const [actuel, tableau, domaines] = await Promise.all([
     lireReglagesProspection(db),
     lireTableauProspection(db, maintenantServeur()),
+    lireTableauDomaines(db, maintenantServeur()),
   ]);
   const peut = (p: string) => (s.permissions as readonly string[]).includes(p);
   return (
@@ -34,6 +40,13 @@ export default async function PageProspection() {
         peutConfigurer={peut('conversion.configurer')}
         peutLancer={peut('prospection.lancer')}
         peutArreter={peut('conversion.piloter')}
+      />
+      <h2 className="m-0 text-xl">Domaines d’envoi</h2>
+      <DomainesEnvoi
+        lignes={domaines}
+        peutConfigurer={peut('conversion.configurer')}
+        peutLancer={peut('prospection.lancer')}
+        peutPiloter={peut('conversion.piloter')}
       />
     </main>
   );

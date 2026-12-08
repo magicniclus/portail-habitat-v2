@@ -234,3 +234,21 @@ export const domaineEnvoi = z.object({
     .optional(),
   updatedAt: horodatage,
 });
+
+/** Admin › Prospection › Domaines d'envoi : ajout (le nom est contrôlé par `validerNouveauDomaine`). */
+export const entreeAjouterDomaineEnvoi = z.strictObject({
+  domaine: z.string().min(4).max(253),
+  nomExpediteur: z.string().min(1).max(80),
+  plafondJour: z.number().int().min(0).max(20_000),
+  motif: motifAdmin,
+});
+const idDomaine = z.string().regex(/^[a-z0-9-]{4,253}$/);
+export const entreeDomaineEnvoiId = z.strictObject({ id: idDomaine });
+export const entreeDemarrerDomaineEnvoi = z.strictObject({ id: idDomaine, motif: motifAdmin });
+export const entreeReglerDomaineEnvoi = z.strictObject({
+  id: idDomaine,
+  statut: z.enum(['actif', 'pause']).optional(),
+  plafondJour: z.number().int().min(0).max(20_000).optional(),
+  leverPause: z.boolean().optional(),
+  motif: motifAdmin,
+});
