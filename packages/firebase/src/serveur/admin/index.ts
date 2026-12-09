@@ -88,6 +88,7 @@ export {
   type LitigeAdmin,
 } from './litiges';
 export { lireFinancesAdmin, piecesDuMois, type FinancesAdmin } from './finances';
+export { creerCodePromoAdmin, desactiverCodePromoAdmin } from './codesPromo';
 export {
   lireAlgorithmeAdmin,
   publierConfigMatchingAdmin,

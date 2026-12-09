@@ -256,7 +256,7 @@ Chaque fichier se compose d'un template HTML à styles inline (entre `<x-dc>` et
 Icônes SVG en trait (1,7–2 px, bouts arrondis) dessinées en inline dans les maquettes. En production : **Phosphor Icons** (`@phosphor-icons/react`, poids `regular` ou `duotone`), en choisissant l'équivalent le plus proche.
 
 ## Visuels
-Aucun visuel définitif : ce ne sont que des emplacements. À fournir : photo du hero particuliers (4:5), photos des 7 métiers (4:3), photos d'inspirations (4:3), hero diagnostic (4:5), logos des artisans (carrés, uploadés par eux).
+Photos d'illustration générées par IA (OpenAI, 09/12/2026) dans `apps/web/public/visuels/` (WebP) : hero particuliers (4:5), 7 métiers de l'accueil (4:3), hero diagnostic (4:5). Restent des données réelles, jamais générées : inspirations (photos des clients), photos et logos des artisans.
 
 ## Fichiers de design (`designs/`)
 Tous les `.dc.html` du projet, ainsi que `support.js` et `image-slot.js` pour les ouvrir dans un navigateur. Le dossier `_ds/` (système Broadsheet) doit être présent au même niveau pour que le rendu soit correct.

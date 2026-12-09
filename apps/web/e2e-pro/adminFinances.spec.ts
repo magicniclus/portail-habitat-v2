@@ -23,3 +23,24 @@ test('finances : indicateurs, onglets, export CSV journalisé', async ({ page })
   await connecter(page, 'moderateur@test.local', '/admin', 'admin');
   expect((await page.request.get('/admin/finances/export?mois=2026-09')).status()).toBe(403);
 });
+
+test('codes promo : formulaire réservé à « promos.gerer », sans Stripe la création est refusée', async ({
+  page,
+}) => {
+  await connecter(page, 'finance@test.local', '/admin/finances?onglet=promos', 'admin');
+  await expect(page.getByRole('list', { name: 'Codes promo' })).toBeVisible();
+  await expect(page.getByRole('form', { name: 'Nouveau code promo' })).toHaveCount(0);
+  await page.context().clearCookies();
+  await connecter(page, 'admin@test.local', '/admin/finances?onglet=promos', 'admin');
+  const form = page.getByRole('form', { name: 'Nouveau code promo' });
+  await expect(form.getByLabel('Réduction (%)')).toHaveValue('100');
+  await expect(form.getByLabel('Utilisations maximum')).toHaveValue('20');
+  await expect(form.getByLabel('Nombre de mois')).toHaveCount(0);
+  await form.getByLabel('Durée de la réduction').selectOption('repeating');
+  await expect(form.getByLabel('Nombre de mois')).toBeVisible();
+  await form.getByLabel('Durée de la réduction').selectOption('forever');
+  await form.getByLabel('Code').fill('test100');
+  await form.getByRole('button', { name: 'Créer le code' }).click();
+  // Émulateurs : pas de clé Stripe, le code n'est créé nulle part.
+  await expect(form.getByRole('alert')).toContainText('Stripe n’est pas configuré');
+});

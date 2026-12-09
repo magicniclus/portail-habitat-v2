@@ -387,6 +387,33 @@ export const entreeDecisionContestation = z.strictObject({
   motif: motifAdmin,
 });
 
+/** Back-office › Finances : créer un code promo (PAIEMENTS §4 bis), saisi chez Stripe par l'artisan. */
+export const entreeCreerCodePromo = z
+  .strictObject({
+    code: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9]{4,24}$/, '4 à 24 lettres ou chiffres, sans espace'),
+    pourcentage: z.number().int().min(1).max(100),
+    duree: z.enum(['once', 'repeating', 'forever']),
+    dureeMois: z.number().int().min(1).max(36).optional(),
+    maxUtilisations: z.number().int().min(1).max(10_000).optional(),
+    expireLe: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
+  })
+  .refine((e) => e.duree !== 'repeating' || e.dureeMois !== undefined, {
+    message: 'Indiquez le nombre de mois',
+    path: ['dureeMois'],
+  });
+
+/** Back-office › Finances : désactiver un code promo (il ne peut plus être saisi). */
+export const entreeDesactiverCodePromo = z.strictObject({
+  code: z.string().regex(/^[A-Z0-9]{4,24}$/),
+});
+
 /** Back-office › Sources partenaires : couper ou rouvrir une source (motif obligatoire). */
 export const entreeSourceAdmin = z.strictObject({
   sourceId: id,

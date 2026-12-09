@@ -56,7 +56,10 @@ export function HeroDiag({ chiffres }: { chiffres: ChiffresVitrine }) {
         </div>
         <figure className="relative m-0 hidden min-[900px]:block">
           <div className="aspect-[4/5] overflow-hidden rounded-[18px] shadow-lg">
-            <Visuel />
+            <Visuel
+              src="/visuels/diagnostic-hero.webp"
+              alt="Un diagnostiqueur mesure une pièce d’un appartement ancien"
+            />
           </div>
           <div className="absolute bottom-[26px] -left-3 max-w-[300px] rounded-card bg-blanc px-[18px] py-4 shadow-md">
             <p className="m-0 mb-[9px] text-[12.5px] tracking-[0.06em] text-accent-700 uppercase">

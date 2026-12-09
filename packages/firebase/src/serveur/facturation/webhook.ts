@@ -11,7 +11,7 @@ import { formatDate } from '@ph/core/format';
 import { Timestamp, type Transaction } from 'firebase-admin/firestore';
 import { chemins, collections } from '../../chemins';
 import { appliquerSieges } from '../comptes/membres';
-import { marquerCodeUtilise } from '../cycle/codes';
+import { compterUtilisationCodeAdmin, marquerCodeUtilise } from '../cycle/codes';
 import { synchroniserArtisan } from '../cycle/moteur';
 import { attribuerDemandeOfferte } from '../cycle/offertes';
 import type { ServicesComptes } from '../comptes/services';
@@ -168,6 +168,10 @@ async function abonnementModifie(
   const code = sub.metadata.codePromo;
   if (code && (lu.statut === 'active' || lu.statut === 'trialing'))
     suites.push(() => marquerCodeUtilise(s.db, s.horloge(), { code, artisanId }));
+  // Code du back-office saisi sur la page Stripe : une utilisation de plus (PAIEMENTS §4 bis).
+  const promo = sub.discount?.promotion_code;
+  if (promo && ev.type === 'customer.subscription.created')
+    suites.push(() => compterUtilisationCodeAdmin(s.db, promo));
   suites.push(async () => {
     await synchroniserArtisan(s, artisanId);
     if (lu.statut === 'active' || lu.statut === 'trialing')

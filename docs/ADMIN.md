@@ -99,7 +99,7 @@ File `en_attente`, avec un score de risque (même IP, compte récent, texte dupl
 Fil d'échanges particulier, artisan et médiateur ; pièces jointes ; statuts ; conséquences possibles (sanction, remboursement de lead, avis suspendu).
 
 ### 2.8 Finances `/admin/finances`
-Abonnements actifs, MRR, factures, achats de leads, packs vendus, remboursements, codes promo. **Exports CSV** mensuels pour la comptabilité : date, n° de pièce, client, HT, TVA, TTC, moyen de paiement. Les remboursements par carte passent par la Function `adminRembourserStripe`.
+Abonnements actifs, MRR, factures, achats de leads, packs vendus, remboursements, codes promo. **Exports CSV** mensuels pour la comptabilité : date, n° de pièce, client, HT, TVA, TTC, moyen de paiement. Les remboursements par carte passent par la Function `adminRembourserStripe`. Onglet **Codes promo** : création et désactivation (permission `promos.gerer`, PAIEMENTS §6).
 
 ### 2.8b Conversion `/admin/conversion`
 Maquette : `designs/Admin Portail Travaux.dc.html`. Onglets :
