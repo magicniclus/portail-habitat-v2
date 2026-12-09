@@ -11,8 +11,13 @@ import { lire } from './lecture';
  * défaut de `@ph/core/flags` si Firestore est indisponible.
  */
 async function lireGlobales(): Promise<ValeursFlags> {
-  const brut = (await lire('config/flags', async () =>
-    (await getFirestore(appAdmin()).doc(chemins.configFlags()).get()).get('valeurs'),
+  // 8 s : au démarrage à froid d'un serveur, la première lecture dépasse souvent 2,5 s ; un flag lu
+  // « par défaut » à tort masquait des sections entières pendant une heure (pages en cache ISR).
+  // La maintenance (`proxy.ts`) garde sa propre attente de 300 ms au plus.
+  const brut = (await lire(
+    'config/flags',
+    async () => (await getFirestore(appAdmin()).doc(chemins.configFlags()).get()).get('valeurs'),
+    8000,
   )) as Record<string, unknown> | null | undefined;
   return Object.fromEntries(
     Object.keys(FLAGS)

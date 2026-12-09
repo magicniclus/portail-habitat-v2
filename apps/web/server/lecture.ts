@@ -20,15 +20,22 @@ export function firestoreConfigure(env = process.env): boolean {
   );
 }
 
-/** Lecture bornée dans le temps : `null` si Firestore est absent, lent ou en erreur (la page s'affiche quand même). */
-export async function lire<T>(quoi: string, lecture: () => Promise<T>): Promise<T | null> {
+/**
+ * Lecture bornée dans le temps : `null` si Firestore est absent, lent ou en erreur (la page s'affiche
+ * quand même). `delaiMs` plus long pour une lecture faite en arrière-plan (régénération ISR).
+ */
+export async function lire<T>(
+  quoi: string,
+  lecture: () => Promise<T>,
+  delaiMs = DELAI_MS,
+): Promise<T | null> {
   if (!firestoreConfigure()) return null;
   let minuterie: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
       lecture(),
       new Promise<never>((_, rejeter) => {
-        minuterie = setTimeout(() => rejeter(new Error('délai dépassé')), DELAI_MS);
+        minuterie = setTimeout(() => rejeter(new Error('délai dépassé')), delaiMs);
       }),
     ]);
   } catch (e) {
