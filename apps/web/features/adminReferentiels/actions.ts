@@ -40,6 +40,9 @@ export async function modifierPrix(e: z.input<typeof entreePrixPrestation>) {
 export async function activerPrestation(e: z.input<typeof entreeActiverPrestation>) {
   return fin(await activer(e));
 }
+/** Un flag change ce qu'affichent les pages publiques en cache (ISR) : toutes sont régénérées. */
 export async function changerFlag(e: z.input<typeof entreeFlagAdmin>) {
-  return fin(await flag(e));
+  const r = await flag(e);
+  if (r.ok) revalidatePath('/', 'layout');
+  return fin(r);
 }
