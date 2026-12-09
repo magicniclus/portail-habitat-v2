@@ -19,6 +19,12 @@ export const evenementResend = z.object({
   }),
 });
 
+/** Serveur d'envoi maison de la prospection (D97) : rebond définitif ou plainte d'un email envoyé. */
+export const retourServeurEnvoi = z.strictObject({
+  id: z.string().regex(/^[a-f0-9]{6,64}$/),
+  type: z.enum(['rebond', 'plainte']),
+});
+
 /** Resend Inbound : réponse reçue sur l'adresse du signataire (CONVERSION §9). Le texte n'est pas lu. */
 export const evenementResendRecu = z.object({
   type: z.literal('email.received'),

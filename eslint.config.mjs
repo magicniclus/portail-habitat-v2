@@ -69,6 +69,7 @@ export default tseslint.config(
       '**/.next/**',
       'apps/functions/lib/**',
       'apps/studio/dist/**',
+      'apps/envoi/dist/**',
       '**/coverage/**',
       '**/next-env.d.ts',
       '**/playwright-report/**',
