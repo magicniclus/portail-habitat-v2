@@ -59,12 +59,12 @@ export default async function AcquisitionArtisans() {
             détail à gauche, formulaire collant à droite (disposition d'avant le 17/11/2026). */}
         <section
           data-ph-section="hero"
-          className={`${conteneurPro} grid items-start gap-x-[clamp(28px,4vw,64px)] gap-y-3 pt-3 pb-[clamp(48px,6vw,80px)] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(320px,440px)] min-[900px]:grid-rows-[auto_auto_1fr] min-[900px]:gap-y-0 min-[900px]:pt-[clamp(24px,4vw,48px)]`}
+          className={`${conteneurPro} grid items-start gap-x-[clamp(28px,4vw,64px)] gap-y-3 pt-3 pb-[clamp(48px,6vw,80px)] max-md:pt-7 max-md:pb-16 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(320px,440px)] min-[900px]:grid-rows-[auto_auto_1fr] min-[900px]:gap-y-0 min-[900px]:pt-[clamp(24px,4vw,48px)]`}
         >
           <AccrochePro bandeau={<BandeauMetier groupes={groupes} />} />
           <div
             data-formulaire-landing
-            className="min-[900px]:sticky min-[900px]:top-24 min-[900px]:col-start-2 min-[900px]:row-span-3 min-[900px]:row-start-1"
+            className="max-md:[&>#inscription]:py-6 min-[900px]:sticky min-[900px]:top-24 min-[900px]:col-start-2 min-[900px]:row-span-3 min-[900px]:row-start-1"
           >
             <FormulaireInscription
               groupes={groupes}
