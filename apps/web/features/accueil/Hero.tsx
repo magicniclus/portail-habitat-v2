@@ -69,12 +69,14 @@ export function Hero({ chiffres }: { chiffres: ChiffresVitrine }) {
           <div className="absolute bottom-6 -left-2.5 flex max-w-[min(88%,290px)] items-center gap-3 rounded-card bg-blanc px-4 py-3.5 shadow-md">
             <span
               aria-hidden="true"
-              className="flex size-[42px] flex-none items-center justify-center rounded-[12px] bg-accent-100 text-[17px] font-bold text-accent-700"
+              className="flex size-[42px] flex-none flex-col items-center justify-center rounded-[12px] bg-accent-100 leading-none font-bold text-accent-700"
             >
-              3
+              <span className="text-[17px]">2</span>
+              <span className="text-[10px]">min</span>
             </span>
             <span className="text-sm leading-5">
-              Jusqu&apos;à <strong>3 devis comparables</strong> pour le même projet, sous 48 h.
+              <strong>L&apos;estimation de vos travaux</strong> en 2 minutes, gratuite et sans
+              engagement.
             </span>
           </div>
         </figure>
