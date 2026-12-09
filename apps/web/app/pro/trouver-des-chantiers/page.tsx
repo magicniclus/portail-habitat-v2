@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { PageLanding } from '@/features/landings/PageLanding';
 
-export const revalidate = 3600;
+// 5 min : les flags (admin) et les chiffres suivent vite, même juste après un déploiement.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: { absolute: 'Trouver des chantiers gratuitement · Portail Travaux Pro' },

@@ -29,7 +29,8 @@ import { styleSerifTitres } from '@/features/vitrine/serifTitres';
 import { preuvesMarketingActives } from '@/server/flags';
 import { lirePreuveSociale, lireStatsPublic } from '@/server/vitrine';
 
-export const revalidate = 3600;
+// 5 min : les flags (admin) et les chiffres suivent vite, même juste après un déploiement.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: {
