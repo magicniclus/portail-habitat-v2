@@ -1,12 +1,13 @@
 import 'server-only';
-import { flagActif } from './flags';
 
 /**
- * Pages d'acquisition : les blocs qui mettent Plans en avant ne s'affichent que si la page publique
- * et l'essai sont ouverts (flags `dessin` et `dessinPublic`), pour ne jamais mener à une 404.
+ * Pages d'acquisition des particuliers (accueil, simulateur, annuaire…) : blocs Plans toujours
+ * affichés depuis le 09/12/2026, `/dessin` et l'essai ouverts en production (flags `dessin` et
+ * `dessinPublic` allumés par le propriétaire). Les pages en cache (ISR) construites sans pouvoir
+ * lire les flags masquaient ces blocs ; les routes `/dessin` gardent leur propre contrôle.
  */
-export async function plansPublicsOuverts(): Promise<boolean> {
-  return (await flagActif('dessin')) && (await flagActif('dessinPublic'));
+export function plansPublicsOuverts(): Promise<boolean> {
+  return Promise.resolve(true);
 }
 
 /**
