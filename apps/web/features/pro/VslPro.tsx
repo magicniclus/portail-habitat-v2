@@ -129,7 +129,7 @@ export function VslPro({
         data-vsl
         className={`relative m-0 aspect-video w-full overflow-hidden rounded-[16px] bg-neutre-900 shadow-lg ${
           video.vertical
-            ? 'max-[899px]:mx-auto max-[899px]:aspect-[9/16] max-[899px]:w-[min(100%,calc(82svh*9/16))]'
+            ? 'max-[899px]:aspect-[9/16]'
             : ''
         }`}
       >

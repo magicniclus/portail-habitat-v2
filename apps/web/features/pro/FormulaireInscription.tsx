@@ -122,7 +122,7 @@ export function FormulaireInscription({
   return (
     <div
       id="inscription"
-      className="scroll-mt-[70px] rounded-[16px] border border-trait bg-blanc text-texte p-[clamp(14px,2.4vw,28px)] shadow-lg"
+      className="scroll-mt-[70px] rounded-[16px] border border-trait bg-blanc text-texte p-[clamp(14px,2.4vw,28px)] shadow-lg max-md:py-6"
     >
       <form
         ref={formulaire}
