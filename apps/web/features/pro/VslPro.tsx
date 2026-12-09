@@ -128,9 +128,7 @@ export function VslPro({
       <figure
         data-vsl
         className={`relative m-0 aspect-video w-full overflow-hidden rounded-[16px] bg-neutre-900 shadow-lg ${
-          video.vertical
-            ? 'max-[899px]:aspect-[9/16]'
-            : ''
+          video.vertical ? 'max-[899px]:aspect-[9/16]' : ''
         }`}
       >
         <video
