@@ -22,7 +22,7 @@ export function Metiers() {
               className="block overflow-hidden rounded-card bg-blanc text-texte no-underline shadow-sm transition-[transform,box-shadow] duration-200 hover:shadow-md motion-safe:hover:-translate-y-1"
             >
               <span className="block aspect-[4/3]">
-                <Visuel />
+                <Visuel src={m.photo} alt="" />
               </span>
               <span className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-0.5 px-3 py-3 sm:px-4 sm:py-3.5">
                 <span className="text-base font-semibold">{m.nom}</span>

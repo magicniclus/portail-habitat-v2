@@ -1,8 +1,9 @@
 import { cn } from '@ph/ui';
 
 /**
- * Photo d'illustration. Tant que les visuels définitifs ne sont pas fournis (README « Visuels »),
+ * Photo d'illustration (`public/visuels/`, images générées par IA, README « Visuels »). Sans `src`,
  * un aplat teinté décoratif occupe la place : même ratio, aucun décalage à l'arrivée de l'image.
+ * Chargement différé : les photos du haut de page, masquées sur téléphone, n'y sont pas téléchargées.
  */
 export function Visuel({
   src,

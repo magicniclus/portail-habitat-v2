@@ -4,13 +4,41 @@ import type { QuestionFaq } from '@/features/vitrine/seo';
 
 /** Métiers mis en avant : identifiant du référentiel, budget d'entrée en centimes. */
 export const METIERS_ACCUEIL = [
-  { metier: 'plombier', nom: 'Plomberie', des: 35_000 },
-  { metier: 'electricien', nom: 'Électricité', des: 40_000 },
-  { metier: 'peintre', nom: 'Peinture', des: 2_500, parM2: true },
-  { metier: 'carreleur', nom: 'Carrelage', des: 4_500, parM2: true },
-  { metier: 'chauffagiste', nom: 'Chauffage', des: 250_000 },
-  { metier: 'menuisier', nom: 'Menuiserie', des: 60_000 },
-  { metier: 'couvreur', nom: 'Couverture', des: 9_000, parM2: true },
+  { metier: 'plombier', nom: 'Plomberie', photo: '/visuels/metier-plombier.webp', des: 35_000 },
+  {
+    metier: 'electricien',
+    nom: 'Électricité',
+    photo: '/visuels/metier-electricien.webp',
+    des: 40_000,
+  },
+  {
+    metier: 'peintre',
+    nom: 'Peinture',
+    photo: '/visuels/metier-peintre.webp',
+    des: 2_500,
+    parM2: true,
+  },
+  {
+    metier: 'carreleur',
+    nom: 'Carrelage',
+    photo: '/visuels/metier-carreleur.webp',
+    des: 4_500,
+    parM2: true,
+  },
+  {
+    metier: 'chauffagiste',
+    nom: 'Chauffage',
+    photo: '/visuels/metier-chauffagiste.webp',
+    des: 250_000,
+  },
+  { metier: 'menuisier', nom: 'Menuiserie', photo: '/visuels/metier-menuisier.webp', des: 60_000 },
+  {
+    metier: 'couvreur',
+    nom: 'Couverture',
+    photo: '/visuels/metier-couvreur.webp',
+    des: 9_000,
+    parM2: true,
+  },
 ] as const;
 
 export const ETAPES = [

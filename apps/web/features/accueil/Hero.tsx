@@ -61,7 +61,10 @@ export function Hero({ chiffres }: { chiffres: ChiffresVitrine }) {
 
         <figure className="relative m-0 hidden min-[900px]:block">
           <div className="aspect-[4/5] overflow-hidden rounded-[18px] shadow-lg">
-            <Visuel />
+            <Visuel
+              src="/visuels/accueil-hero.webp"
+              alt="Une propriétaire et un artisan regardent ensemble le projet sur une tablette"
+            />
           </div>
           <div className="absolute bottom-6 -left-2.5 flex max-w-[min(88%,290px)] items-center gap-3 rounded-card bg-blanc px-4 py-3.5 shadow-md">
             <span
