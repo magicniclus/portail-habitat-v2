@@ -409,7 +409,10 @@ describe('Checkout et portail client', () => {
       ),
     },
     coupons: { create: async () => ({ id: 'coupon' }) },
-    promotionCodes: { create: async () => ({ id: 'promo_1' }) },
+    promotionCodes: {
+      create: async () => ({ id: 'promo_1' }),
+      update: async (id: string) => ({ id }),
+    },
   });
   const services = (prix = true) => ({
     db,
@@ -481,6 +484,8 @@ describe('Checkout et portail client', () => {
       line_items: [{ price: 'price_pa', quantity: 1 }],
       subscription_data: { metadata: { artisanId: 'a1', produit: 'tout_inclus' } },
       allow_promotion_codes: true,
+      // Code à 100 % : aucune carte demandée s'il n'y a rien à payer (PAIEMENTS §4 bis).
+      payment_method_collection: 'if_required',
       cancel_url: 'https://ph.test/pro/abonnement',
       // CGV acceptées sur la page Stripe : aucune case dans notre fenêtre.
       consent_collection: { terms_of_service: 'required' },

@@ -2,6 +2,7 @@ import { LIBELLES_STATUT_FACTURE } from '@ph/core/admin';
 import { formatDate, formatEuros } from '@ph/core/format';
 import type { FinancesAdmin } from '@ph/firebase/admin-serveur';
 import { Badge } from '@ph/ui';
+import { CodesPromoAdmin } from './CodesPromoAdmin';
 
 const ligne =
   'flex flex-wrap items-center justify-between gap-2 border-t border-trait py-2.5 text-sm';
@@ -12,27 +13,18 @@ const TON: Record<string, 'succes' | 'danger' | 'attention' | 'neutre'> = {
 };
 
 /** Contenu des onglets Factures, Codes promo et Remboursements. */
-export function OngletFinances({ f, onglet }: { f: FinancesAdmin; onglet: string }) {
+export function OngletFinances({
+  f,
+  onglet,
+  peutGererCodes = false,
+}: {
+  f: FinancesAdmin;
+  onglet: string;
+  /** Permission `promos.gerer` : créer et désactiver des codes. */
+  peutGererCodes?: boolean;
+}) {
   if (onglet === 'promos')
-    return (
-      <ul aria-label="Codes promo" className="m-0 list-none p-0">
-        {f.codesPromo.length ? null : (
-          <li className="text-sm text-neutre-700">Aucun code promo.</li>
-        )}
-        {f.codesPromo.map((c) => (
-          <li key={c.code} className={ligne}>
-            <span>
-              <strong>{c.code}</strong> · −{c.pourcentage} % · {c.produits.join(', ')}
-              {c.actif ? '' : ' · désactivé'}
-            </span>
-            <span>
-              {c.utilisations}
-              {c.max ? ` / ${c.max}` : ''} utilisations
-            </span>
-          </li>
-        ))}
-      </ul>
-    );
+    return <CodesPromoAdmin codes={f.codesPromo} peutGerer={peutGererCodes} />;
   if (onglet === 'remboursements')
     return (
       <ul aria-label="Remboursements" className="m-0 list-none p-0">

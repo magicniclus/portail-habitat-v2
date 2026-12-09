@@ -485,7 +485,7 @@ Invariants **appliqués par le serveur** : un seul avis publié par (`auteurEmai
 `artisanId`, `montantCentimes`, `statut`, `last4`, `brand`, `echecMotif?`, `createdAt`.
 
 ### `codesPromo/{code}`
-`stripePromotionCodeId`, `couponId`, `pourcentage` (ex. 30), `duree` (`once`), `produits`, `actif`, `utilisations`, `maxUtilisations`, `expireLe`, `source` (`admin`, `conversion`), `artisanId?` (code personnel), `modele?` (email qui l'a créé), `creePar`.
+`stripePromotionCodeId`, `couponId`, `pourcentage` (ex. 30), `duree` (`once`, `repeating` + `dureeMois`, `forever`), `produits`, `actif`, `utilisations`, `maxUtilisations`, `expireLe`, `source` (`admin`, `conversion`), `artisanId?` (code personnel), `modele?` (email qui l'a créé), `creePar`.
 
 ### `artisans/{id}.droits` (webhook uniquement, PAIEMENTS §5)
 `formule`, `ficheMiseEnAvant`, `badgeRecommande`, `photosIllimitees`, `coordonneesVisibles`, `statsDetaillees`, `sitePro`, `iaSite`, `iaMultiplicateur`, `remiseAppelsOffres`, `avanceAppelsOffresH`, `supportPrioritaire`, `statut`, `finPeriode`, `majLe`. Remplace `plan` et `optionVisibilite` (migration : Visibilité → `fiche_pro`, Premium → `tout_inclus`).

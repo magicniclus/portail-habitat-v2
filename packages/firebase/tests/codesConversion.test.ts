@@ -61,6 +61,7 @@ const stripe = {
       appels.push({ type: 'promo', p }),
       { id: `promo_${appels.length}` }
     ),
+    update: async (id: string) => ({ id }),
   },
 };
 const checkout = (t: number) => ({ db, stripe, urlSite: 'https://ph.test', horloge: () => t });

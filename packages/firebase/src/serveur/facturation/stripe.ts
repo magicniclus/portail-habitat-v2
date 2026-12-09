@@ -91,22 +91,26 @@ export interface ClientStripe {
   };
   coupons: {
     create(p: {
-      id: string;
+      /** Absent : identifiant choisi par Stripe (codes du back-office). */
+      id?: string;
       percent_off: number;
-      duration: 'repeating';
-      duration_in_months: number;
+      duration: 'once' | 'repeating' | 'forever';
+      duration_in_months?: number;
       name: string;
+      metadata?: Record<string, string>;
     }): Promise<{ id: string }>;
   };
   promotionCodes: {
     create(p: {
       promotion: { type: 'coupon'; coupon: string };
       code: string;
-      customer: string;
-      max_redemptions: number;
-      expires_at: number;
+      /** Absent : code utilisable par toute entreprise (codes du back-office). */
+      customer?: string;
+      max_redemptions?: number;
+      expires_at?: number;
       metadata: Record<string, string>;
     }): Promise<{ id: string }>;
+    update(id: string, p: { active: boolean }): Promise<{ id: string }>;
   };
   subscriptions: {
     retrieve(id: string): Promise<AbonnementStripe & { schedule?: string | null }>;

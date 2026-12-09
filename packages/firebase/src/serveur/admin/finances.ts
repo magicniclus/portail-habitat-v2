@@ -30,6 +30,11 @@ export interface FinancesAdmin {
     utilisations: number;
     max: number | null;
     actif: boolean;
+    source: string;
+    duree: 'once' | 'repeating' | 'forever';
+    dureeMois: number | null;
+    /** Fin de validité en ms, `null` sans date de fin. */
+    expireLe: number | null;
   }[];
 }
 
@@ -64,7 +69,11 @@ export async function lireFinancesAdmin(db: Firestore, maintenant: number): Prom
       .orderBy('decisionLe', 'desc')
       .limit(20)
       .get(),
-    db.collection(collections.codesPromo).limit(50).get(),
+    // Codes du back-office d'abord (ceux qu'on gère), puis des codes personnels de la conversion.
+    Promise.all([
+      db.collection(collections.codesPromo).where('source', '==', 'admin').limit(100).get(),
+      db.collection(collections.codesPromo).limit(50).get(),
+    ]).then(([a, b]) => [...a.docs, ...b.docs.filter((d) => d.get('source') !== 'admin')]),
   ]);
   const lignes = abos.docs.map((a) => ({
     produit: a.get('produit') as string,
@@ -99,13 +108,17 @@ export async function lireFinancesAdmin(db: Firestore, maintenant: number): Prom
       en: (r.get('rembourseEn') as string | undefined) ?? '',
       le: ms(r.get('decisionLe')),
     })),
-    codesPromo: promos.docs.map((p) => ({
+    codesPromo: promos.map((p) => ({
       code: p.id,
       pourcentage: p.get('pourcentage') as number,
       produits: (p.get('produits') as string[] | undefined) ?? [],
       utilisations: (p.get('utilisations') as number | undefined) ?? 0,
       max: (p.get('maxUtilisations') as number | undefined) ?? null,
       actif: p.get('actif') === true,
+      source: (p.get('source') as string | undefined) ?? 'admin',
+      duree: (p.get('duree') as 'once' | 'repeating' | 'forever' | undefined) ?? 'once',
+      dureeMois: (p.get('dureeMois') as number | undefined) ?? null,
+      expireLe: ms(p.get('expireLe')) || null,
     })),
   };
 }

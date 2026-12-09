@@ -2,7 +2,12 @@ import { FORMULE_ETAPE } from '@ph/core/paiements';
 import { codePersonnel, type CodeActif } from '@ph/core/conversion';
 import { ErreurMetier } from '@ph/core/erreurs';
 import { randomInt } from 'node:crypto';
-import { Timestamp, type DocumentSnapshot, type Firestore } from 'firebase-admin/firestore';
+import {
+  FieldValue,
+  Timestamp,
+  type DocumentSnapshot,
+  type Firestore,
+} from 'firebase-admin/firestore';
 import { collections } from '../../chemins';
 import type { ClientStripe } from '../facturation/stripe';
 import { tracer } from './moteur';
@@ -214,4 +219,22 @@ export async function expirerCodes(db: Firestore, maintenant: number): Promise<n
     });
   }
   return codes.length;
+}
+
+/**
+ * Webhook : un abonnement vient d'être créé avec un code du back-office ; compte l'utilisation
+ * (Stripe applique lui-même la limite). Sans effet pour les codes personnels, comptés ailleurs.
+ */
+export async function compterUtilisationCodeAdmin(
+  db: Firestore,
+  stripePromotionCodeId: string,
+): Promise<void> {
+  const q = await db
+    .collection(collections.codesPromo)
+    .where('stripePromotionCodeId', '==', stripePromotionCodeId)
+    .limit(1)
+    .get();
+  const d = q.docs[0];
+  if (!d || d.get('source') !== 'admin') return;
+  await d.ref.update({ utilisations: FieldValue.increment(1), updatedAt: Timestamp.now() });
 }

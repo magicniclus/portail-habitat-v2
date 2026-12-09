@@ -59,7 +59,11 @@ export default async function FinancesAdminPage({ searchParams }: { searchParams
         ))}
       </nav>
       <section className="rounded-[12px] border border-trait bg-blanc px-4 pb-1">
-        <OngletFinances f={f} onglet={onglet} />
+        <OngletFinances
+          f={f}
+          onglet={onglet}
+          peutGererCodes={s.permissions.includes('promos.gerer')}
+        />
       </section>
     </main>
   );

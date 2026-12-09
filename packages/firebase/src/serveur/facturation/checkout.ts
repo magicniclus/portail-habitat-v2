@@ -194,6 +194,8 @@ export async function changerFormule(
     ...(code
       ? { discounts: [{ promotion_code: await codeStripe(s, code, customer) }] }
       : { allow_promotion_codes: true }),
+    // Carte demandée seulement s'il reste quelque chose à payer (code à 100 %, PAIEMENTS §4 bis).
+    payment_method_collection: 'if_required',
     automatic_tax: { enabled: true },
     tax_id_collection: { enabled: true },
     billing_address_collection: 'required',
