@@ -24,7 +24,8 @@ import { lireArtisansVedette, lireAvisRecents, lireStatsPublic } from '@/server/
 import { styleSerifTitres } from '@/features/vitrine/serifTitres';
 
 // Chiffres et avis régénérés toutes les heures (ISR) : stats/public n'est recalculé que la nuit.
-export const revalidate = 3600;
+// 5 min : les flags (admin) et les chiffres suivent vite, même juste après un déploiement.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: { absolute: 'Portail Travaux · Trouvez le bon artisan pour vos travaux' },

@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { PageLanding } from '@/features/landings/PageLanding';
 import { flagActif } from '@/server/flags';
 
-export const revalidate = 3600;
+// 5 min : les flags (admin) et les chiffres suivent vite, même juste après un déploiement.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: { absolute: 'Logiciel de devis et factures gratuit pour artisans · Portail Travaux Pro' },
