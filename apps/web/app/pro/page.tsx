@@ -64,7 +64,7 @@ export default async function AcquisitionArtisans() {
           <AccrochePro bandeau={<BandeauMetier groupes={groupes} />} />
           <div
             data-formulaire-landing
-            className="min-[900px]:sticky min-[900px]:top-24 min-[900px]:col-start-2 min-[900px]:row-span-3 min-[900px]:row-start-1"
+            className="max-md:[&>#inscription]:py-6 min-[900px]:sticky min-[900px]:top-24 min-[900px]:col-start-2 min-[900px]:row-span-3 min-[900px]:row-start-1"
           >
             <FormulaireInscription
               groupes={groupes}
