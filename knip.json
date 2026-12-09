@@ -28,6 +28,9 @@
         "essais/*.ts"
       ],
       "ignoreDependencies": ["@anthropic-ai/sdk"]
+    },
+    "apps/envoi": {
+      "entry": ["src/serveur.ts", "src/retours.ts"]
     }
   }
 }

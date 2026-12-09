@@ -1,0 +1,23 @@
+{
+  "name": "@ph/envoi",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Serveur d'envoi maison de la prospection (D97) : signature DKIM, remise par Postfix, retours.",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node dist/serveur.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@ph/config": "workspace:*",
+    "@types/nodemailer": "^6.4.17",
+    "esbuild": "^0.28.2",
+    "nodemailer": "^7.0.10",
+    "vitest": "^5.0.2"
+  }
+}
