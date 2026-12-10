@@ -31,6 +31,26 @@ export const TRAVAUX_IMPORT = {
     titre: 'Installation d’une ventilation',
     metiers: ['electricien'],
   },
+  menuiserie: {
+    libelle: 'fenêtres (menuiserie)',
+    titre: 'Remplacement des fenêtres',
+    metiers: ['menuisier'],
+  },
+  poele: {
+    libelle: 'poêle',
+    titre: 'Installation d’un poêle',
+    metiers: ['poelier', 'chauffagiste'],
+  },
+  'vmc-double-flux': {
+    libelle: 'VMC double flux',
+    titre: 'Installation d’une VMC double flux',
+    metiers: ['electricien'],
+  },
+  'chauffe-eau-solaire': {
+    libelle: 'chauffe-eau solaire',
+    titre: 'Installation d’un chauffe-eau solaire',
+    metiers: ['enr', 'plombier'],
+  },
 } as const;
 type Travaux = keyof typeof TRAVAUX_IMPORT;
 /** Ordre de priorité : le premier présent donne le titre et le métier principal. */
@@ -38,15 +58,44 @@ const PRIORITE: readonly Travaux[] = [
   'renovation-ampleur',
   'pac',
   'chauffage',
+  'poele',
   'isolation',
+  'menuiserie',
+  'vmc-double-flux',
   'solaire',
+  'chauffe-eau-solaire',
   'ventilation',
 ];
+
+/** Sans accents, en minuscules, espaces réduits : « Chauffage/Poêle » → « chauffage/poele ». */
+const normer = (t: string) =>
+  t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+/** Libellés des tableurs reçus → travaux connus (09/12/2026). */
+const ALIAS_TRAVAUX: Record<string, Travaux> = {
+  fenetre: 'menuiserie',
+  fenetres: 'menuiserie',
+  menuiseries: 'menuiserie',
+  'chauffage/poele': 'poele',
+  'poele a bois': 'poele',
+  'poele a granules': 'poele',
+  vmc: 'ventilation',
+  'vmc double flux': 'vmc-double-flux',
+  'double flux': 'vmc-double-flux',
+  'pompe a chaleur': 'pac',
+  'solaire chauffe eau': 'chauffe-eau-solaire',
+  'chauffe eau solaire': 'chauffe-eau-solaire',
+  'chauffe-eau solaire': 'chauffe-eau-solaire',
+};
+const travauxDe = (tag: string): Travaux | undefined =>
+  tag in TRAVAUX_IMPORT ? (tag as Travaux) : ALIAS_TRAVAUX[tag];
 
 const CHAUFFAGES: Record<string, string> = {
   electrique: 'électrique',
   gaz: 'gaz',
   bois: 'bois',
+  feu: 'bois',
+  feudebois: 'bois',
   fioul: 'fioul',
   pompeachaleur: 'pompe à chaleur',
 };
@@ -99,6 +148,8 @@ export function analyserImportProjets(texte: string): LigneImport[] {
     .split(/\r?\n/)
     .map((l, i) => ({ l, i: i + 1 }))
     .filter(({ l }) => l.trim() !== '');
+  // Doublons : même email ou même téléphone qu'une ligne précédente (demande du propriétaire).
+  const vus = { email: new Map<string, number>(), telephone: new Map<string, number>() };
   return lignes.slice(0, LIGNES_IMPORT_MAX).map(({ l, i }) => {
     const c = l.split('\t').map((x) => x.trim());
     const erreurs: string[] = [];
@@ -118,20 +169,29 @@ export function analyserImportProjets(texte: string): LigneImport[] {
     if (email && !EMAIL.test(email)) erreurs.push('Email invalide.');
     const t = tel ? telephone(tel) : undefined;
     if (tel && !t) erreurs.push('Téléphone invalide.');
+    const cle = email.toLowerCase();
+    const doublon =
+      (cle && vus.email.has(cle) && { ligne: vus.email.get(cle)!, par: 'email' }) ||
+      (t && vus.telephone.has(t) && { ligne: vus.telephone.get(t)!, par: 'téléphone' });
+    if (doublon) erreurs.push(`Doublon de la ligne ${doublon.ligne} (même ${doublon.par}).`);
+    else {
+      if (cle) vus.email.set(cle, i);
+      if (t) vus.telephone.set(t, i);
+    }
     const codePostal = /^\d{4}$/.test(cp) ? `0${cp}` : cp;
     if (!/^\d{5}$/.test(codePostal)) erreurs.push('Code postal invalide.');
-    const type = logement.toLowerCase();
+    // « Immeuble » : un logement dans un immeuble, compté comme un appartement.
+    const brutType = normer(logement);
+    const type = brutType === 'immeuble' ? 'appartement' : brutType;
     if (type !== 'maison' && type !== 'appartement')
       erreurs.push('Logement : « maison » ou « appartement ».');
     const m2 = Number.parseInt(surface, 10);
     const surfaceM2 = Number.isFinite(m2) && m2 > 0 && m2 < 100_000 ? m2 : undefined;
     if (surface && !surfaceM2) erreurs.push('Surface invalide.');
-    const tags = travaux
-      .split(/[,;]/)
-      .map((x) => x.trim().toLowerCase())
-      .filter(Boolean);
-    const connus = PRIORITE.filter((p) => tags.includes(p));
-    const ignores = tags.filter((x) => !(x in TRAVAUX_IMPORT));
+    const tags = travaux.split(/[,;]/).map(normer).filter(Boolean);
+    const reconnus = new Set(tags.map(travauxDe).filter((x) => x !== undefined));
+    const connus = PRIORITE.filter((p) => reconnus.has(p));
+    const ignores = tags.filter((x) => !travauxDe(x));
     const principal = connus[0];
     // Un appartement n'a ni couverture ni charpente à refaire.
     const sansToit = (m: string) => type !== 'appartement' || !TOITURE.includes(m);
@@ -149,7 +209,7 @@ export function analyserImportProjets(texte: string): LigneImport[] {
       codePostal,
       logement: type,
       ...(surfaceM2 ? { surfaceM2 } : {}),
-      chauffage: CHAUFFAGES[chauffage.toLowerCase()] ?? chauffage.toLowerCase(),
+      chauffage: CHAUFFAGES[normer(chauffage).replace(/[^a-z]/g, '')] ?? chauffage.toLowerCase(),
       statut: statut || 'Propriétaire',
       travaux: connus,
       ignores,
@@ -310,7 +370,48 @@ const POSTES: Record<
     // vmc hygro (× 1,2), 3 pièces humides.
     prix: () => somme(fois(3 * 1.2, [150, 320]), [450, 900]),
   },
+  menuiserie: {
+    lot: 'Fenêtres',
+    postes: (c) => [
+      `Remplacement de ${fenetres(c)} fenêtres, double vitrage`,
+      'Dépose des anciennes menuiseries et évacuation',
+    ],
+    // menuiserie : fourniture PVC + pose avec dépose (× 1,3) par fenêtre, évacuation.
+    prix: (c) =>
+      somme(fois(fenetres(c), [420, 880]), fois(fenetres(c) * 1.3, [240, 420]), [250, 700]),
+  },
+  poele: {
+    lot: 'Poêle',
+    postes: () => [
+      'Fourniture et pose d’un poêle à bois ou à granulés',
+      'Conduit ou tubage et mise en service',
+    ],
+    // poele : poêle fourni + base (conduit, pose).
+    prix: () => somme([1800, 4200], [900, 1800]),
+  },
+  'vmc-double-flux': {
+    lot: 'VMC double flux',
+    postes: () => [
+      'Installation d’une VMC double flux',
+      'Bouches d’insufflation et d’extraction, réseau de gaines',
+    ],
+    // vmc double flux (× 2,5), 3 pièces humides.
+    prix: () => somme(fois(3 * 2.5, [150, 320]), [450, 900]),
+  },
+  'chauffe-eau-solaire': {
+    lot: 'Chauffe-eau solaire',
+    postes: () => [
+      'Chauffe-eau solaire individuel (capteurs et ballon)',
+      'Raccordement au réseau d’eau et mise en service',
+    ],
+    // chauffe-eau solaire (CESI, × 4) + base.
+    prix: () => somme(fois(4, [650, 1300]), [150, 300]),
+  },
 };
+/** Fenêtres d'un logement : environ une pour 12 m², deux au moins. */
+function fenetres(c: Ctx): number {
+  return Math.max(2, Math.round(c.s / 12));
+}
 const LOTS: Record<Travaux, string[]> = {
   'renovation-ampleur': [
     'electricite',
@@ -326,6 +427,10 @@ const LOTS: Record<Travaux, string[]> = {
   isolation: ['isolation'],
   solaire: ['solaire'],
   ventilation: ['ventilation'],
+  menuiserie: ['menuiserie'],
+  poele: ['poele'],
+  'vmc-double-flux': ['vmc-double-flux'],
+  'chauffe-eau-solaire': ['chauffe-eau-solaire'],
 };
 
 /** Fourchette en centimes, arrondie à la centaine d'euros (bas vers le bas, haut vers le haut). */
@@ -459,6 +564,10 @@ export const METIER_DU_LOT: Record<string, string> = {
   Isolation: 'Spécialiste de l’isolation',
   'Panneaux solaires': 'Installateur solaire',
   Ventilation: 'Électricien',
+  Fenêtres: 'Menuisier',
+  Poêle: 'Poêlier ou chauffagiste',
+  'VMC double flux': 'Électricien',
+  'Chauffe-eau solaire': 'Installateur solaire',
 };
 
 /**
