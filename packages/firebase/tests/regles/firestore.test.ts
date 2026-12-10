@@ -486,6 +486,27 @@ const CAS: Cas[] = [
     autorises: [],
   },
   {
+    nom: 'lire sa candidature sur un projet (fiche présentée)',
+    op: { get: 'projets/pj1/candidatures/a1' },
+    autorises: [...membresA1('p', 'g', 'c'), ...staffAvec('prj')],
+  },
+  {
+    // Seule a2 (son propriétaire) et l'équipe la lisent : jamais les membres de a1.
+    nom: 'lire la candidature d’une autre entreprise',
+    op: { get: 'projets/pj1/candidatures/a2' },
+    autorises: ['autreArtisan', ...staffAvec('prj')],
+  },
+  {
+    nom: 'écrire sa candidature directement (place sur un lot, message)',
+    op: { maj: 'projets/pj1/candidatures/a1', donnees: { statut: 'contacte' } },
+    autorises: [],
+  },
+  {
+    nom: 'lire les coordonnées du client d’un projet',
+    op: { get: 'projets/pj1/prive/client' },
+    autorises: [...staffAvec('prj')],
+  },
+  {
     nom: 'toucher au compteur des numéros de projets',
     op: { creer: 'compteurs/projets', donnees: { dernier: 1 } },
     autorises: [],

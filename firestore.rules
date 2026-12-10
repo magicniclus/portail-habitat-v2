@@ -176,6 +176,8 @@ service cloud.firestore {
       allow write: if false;
       match /prive/{doc}            { allow read: if lit('prj'); allow write: if false; }
       match /propositions/{aid}     { allow read: if isOperationnel(aid) || lit('prj'); allow write: if false; }
+      // Candidatures : l'entreprise lit la sienne seulement ; écritures par le serveur (10/12/2026).
+      match /candidatures/{aid}     { allow read: if isOperationnel(aid) || lit('prj'); allow write: if false; }
     }
     match /compteurs/{id}           { allow read, write: if false; }
     match /achatsLeads/{id}         { allow read: if isMembre(resource.data.artisanId) || lit('ao') || isFinance(); allow write: if false; }

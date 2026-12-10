@@ -94,6 +94,10 @@ export interface ProjetLu {
   /** Clôture automatique prévue (projet ouvert). */
   clotureAutoLe?: Date | undefined;
   nbPropositions: number;
+  /** Fiches présentées par lot (candidatures) ; absent sur les projets plus anciens. */
+  fichesParLot?: Record<string, number> | undefined;
+  /** Tous les lots ont leurs 5 fiches. */
+  complet?: boolean | undefined;
 }
 
 export const CHAMPS_PUBLICS_PROJET = [
@@ -289,3 +293,4 @@ export function conseilsFicheProjets(f: ContenuFicheProjets) {
 }
 export { LANDING_PROJETS } from './landing';
 export * from './import';
+export * from './candidatures';

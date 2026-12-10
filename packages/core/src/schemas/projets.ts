@@ -1,4 +1,5 @@
 import { z } from '../zod';
+import { MESSAGE_CANDIDATURE_MAX, STATUTS_CANDIDATURE } from '../projets/candidatures';
 import {
   centimesPositifs,
   codePostal,
@@ -64,6 +65,10 @@ export const projet = z
     clotureAutoLe: horodatage.optional(),
     clotureLe: horodatage.optional(),
     nbPropositions: z.number().int().nonnegative().default(0),
+    /** Fiches présentées par lot (un lot = un métier du projet), 5 au plus (candidatures). */
+    fichesParLot: z.record(z.string(), z.number().int().nonnegative()).default({}),
+    /** Fermé faute de place : tous les lots ont 5 fiches (rouvert si une place se libère). */
+    complet: z.boolean().default(false),
     creePar: z.string(),
   })
   .refine(
@@ -135,6 +140,33 @@ export const propositionProjet = z
     path: ['mode'],
   });
 export type PropositionProjet = z.infer<typeof propositionProjet>;
+
+/**
+ * `projets/{id}/candidatures/{artisanId}` : l'entreprise présente sa fiche sur un ou plusieurs lots,
+ * avec un mot facultatif pour le client (10/12/2026, remplace les propositions de devis).
+ * L'équipe décide quand et à qui les fiches sont envoyées (`envoyeeLe`), après validation.
+ */
+export const candidatureProjet = z.object({
+  schemaVersion,
+  artisanId: id,
+  nomEntreprise: z.string().max(140),
+  lots: z.array(id).min(1).max(10),
+  message: z.string().trim().max(MESSAGE_CANDIDATURE_MAX).default(''),
+  statut: z.enum(STATUTS_CANDIDATURE),
+  /** Abonné Tout inclus au moment de la candidature : présenté en premier au client. */
+  partenaire: z.boolean(),
+  presenteeLe: horodatage,
+  /** Validée par l'équipe (SIREN, décennale) : condition pour être envoyée au client. */
+  valideeLe: horodatage.optional(),
+  envoyeeLe: horodatage.optional(),
+  vueLe: horodatage.optional(),
+  contacteLe: horodatage.optional(),
+  retireeLe: horodatage.optional(),
+  /** Message modifié ou effacé par l'équipe (modération). */
+  moderee: z.boolean().optional(),
+  updatedAt: horodatage.optional(),
+});
+export type CandidatureProjet = z.infer<typeof candidatureProjet>;
 
 /** `compteurs/projets` : dernier numéro attribué (transaction). */
 export const compteurProjets = z.object({ schemaVersion, dernier: z.number().int().min(1749) });

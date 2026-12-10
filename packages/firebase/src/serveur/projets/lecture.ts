@@ -44,6 +44,8 @@ export function versProjet(d: DocumentSnapshot): ProjetDoc {
     publieLe: date(d.get('publieLe')),
     clotureAutoLe: date(d.get('clotureAutoLe')),
     nbPropositions: optionnel<number>('nbPropositions') ?? 0,
+    fichesParLot: optionnel<Record<string, number>>('fichesParLot') ?? {},
+    complet: d.get('complet') === true,
     ...(d.get('demandeId') ? { demandeId: g<string>('demandeId') } : {}),
     ...(date(d.get('clotureLe')) ? { clotureLe: date(d.get('clotureLe'))! } : {}),
     ...(d.get('deposePar')
