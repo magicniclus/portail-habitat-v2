@@ -1,123 +1,100 @@
+'use client';
+
 import type { VuePubliqueProjet } from '@ph/core/projets';
 import { cn } from '@ph/ui';
-import {
-  ArrowRightIcon,
-  CalendarBlankIcon,
-  MapPinIcon,
-  RulerIcon,
-} from '@phosphor-icons/react/ssr';
+import { ArrowRightIcon } from '@phosphor-icons/react';
 import type { Route } from 'next';
 import Link from 'next/link';
+import { mesurerProjets } from './mesure';
 
-/** Publié depuis moins de 48 h : badge « Nouveau ». */
-const NOUVEAU_MS = 48 * 3600 * 1000;
+/** Publié depuis moins de 24 h : badge « Nouveau ». */
+const NOUVEAU_MS = 24 * 3600 * 1000;
+const JOUR_MS = 86_400_000;
+
+/** Lot affiché : celui du métier filtré s'il y en a un, sinon le lot principal. */
+function lotAffiche(p: VuePubliqueProjet, metier?: string) {
+  return p.lots.find((l) => l.id === metier) ?? p.lots[0];
+}
 
 /**
- * Carte d'un projet à chiffrer (D95), pensée pour choisir vite : lieu et numéro, titre, budget en
- * avant, métiers concernés, bouton « Soumettre mon devis ». Toute la carte mène au projet. Jamais de
- * donnée du client ; clôturé : grisé, sans bouton.
+ * Carte compacte d'un projet (10/12/2026) : 2 à 3 par écran de téléphone. Ville et badge, titre,
+ * budget estimé et métier, places et échéance, bouton « Présenter ma fiche ». Toute la carte mène
+ * au projet. Jamais de donnée du client.
  */
 export function CarteProjet({
   p,
-  titreNiveau = 3,
   maintenant,
+  metier,
+  titreNiveau = 3,
 }: {
   p: VuePubliqueProjet;
+  maintenant: number;
+  /** Métier filtré : son lot donne le compteur et l'état « Complet ». */
+  metier?: string;
   titreNiveau?: 2 | 3;
-  /** Pour le badge « Nouveau » (absent : pas de badge). */
-  maintenant?: number;
 }) {
   const Titre = titreNiveau === 2 ? 'h2' : 'h3';
-  const nouveau =
-    p.ouvert &&
-    maintenant !== undefined &&
-    p.publieMs !== null &&
-    maintenant - p.publieMs < NOUVEAU_MS;
-  const metiers = [p.metier, ...p.metiersSecondaires];
+  const lot = lotAffiche(p, metier);
+  const complet = p.complet || Boolean(lot?.complet);
+  const ouvert = p.ouvert && !complet;
+  const nouveau = ouvert && p.publieMs !== null && maintenant - p.publieMs < NOUVEAU_MS;
+  const jours = p.fin !== null ? Math.max(1, Math.ceil((p.fin - maintenant) / JOUR_MS)) : null;
+  const metierNom = lot?.nom ?? p.metier;
   return (
     <article
       aria-label={`Projet n°${p.numero}`}
       className={cn(
-        'group relative grid h-full content-start gap-3.5 rounded-[18px] border bg-blanc p-[clamp(16px,2vw,20px)] shadow-sm transition-[border-color,box-shadow,transform]',
-        p.ouvert
-          ? 'border-trait hover:-translate-y-0.5 hover:border-accent-300 hover:shadow-lg'
-          : 'border-trait opacity-70',
+        'relative grid gap-1 rounded-[14px] border border-trait bg-blanc px-3.5 py-2.5 shadow-sm',
+        ouvert ? 'transition-shadow hover:shadow-md' : 'opacity-75',
       )}
     >
-      <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-neutre-700">
-        <span className="inline-flex items-center gap-1">
-          <MapPinIcon size={15} weight="bold" aria-hidden="true" className="text-accent-700" />
-          {p.lieu}
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>n°{p.numero}</span>
+      <p className="m-0 flex items-center justify-between gap-2 text-[13px] font-semibold text-neutre-700">
+        <span>{p.lieu}</span>
         {nouveau ? (
-          <span className="ml-auto rounded-pill bg-accent px-2.5 py-0.5 text-[12px] font-bold text-blanc">
+          <span className="rounded-pill bg-succes px-2.5 py-0.5 text-[12px] font-bold text-blanc">
             Nouveau
           </span>
-        ) : !p.ouvert ? (
-          <span className="ml-auto rounded-pill bg-neutre-100 px-2.5 py-0.5 text-[12px] font-bold">
-            Clôturé
+        ) : !p.ouvert && !p.complet ? (
+          <span className="rounded-pill border border-trait px-2.5 py-0.5 text-[12px] font-bold">
+            Fermé
           </span>
         ) : null}
-      </div>
-      <Titre className="m-0 text-[18px] leading-[1.3]">
-        {p.ouvert ? (
-          <Link
-            href={p.lien as Route}
-            className="text-texte no-underline after:absolute after:inset-0 after:rounded-[18px] after:content-['']"
-          >
-            {p.titre}
-          </Link>
-        ) : (
-          p.titre
-        )}
-      </Titre>
-      <p className="m-0 grid gap-0.5 rounded-[12px] bg-neutre-50 px-3 py-2.5">
-        <span className="text-[12px] font-semibold tracking-wide text-neutre-700 uppercase">
-          Budget du client
-        </span>
-        <span className="text-[19px] leading-[1.2] font-bold">{p.budget}</span>
       </p>
-      <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="Métiers concernés">
-        {metiers.slice(0, 3).map((m) => (
-          <li
-            key={m}
-            className="rounded-pill border border-trait px-2.5 py-1 text-[13px] font-semibold"
-          >
-            {m}
-          </li>
-        ))}
-        {metiers.length > 3 ? (
-          <li className="rounded-pill bg-neutre-100 px-2.5 py-1 text-[13px] font-semibold">
-            +{metiers.length - 3}
-          </li>
-        ) : null}
-      </ul>
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-trait pt-3 text-[13.5px] text-neutre-700">
-        <span className="flex flex-wrap gap-x-3 gap-y-1">
-          {p.surface ? (
-            <span className="inline-flex items-center gap-1">
-              <RulerIcon size={15} weight="bold" aria-hidden="true" />
-              {p.surface}
-            </span>
-          ) : null}
-          <span className="inline-flex items-center gap-1">
-            <CalendarBlankIcon size={15} weight="bold" aria-hidden="true" />
-            {p.delai}
-          </span>
+      <Titre className="m-0 text-[16px] leading-[1.25] font-bold">
+        <Link
+          href={p.lien as Route}
+          onClick={() => mesurerProjets('projets_carte_clic', { projet: p.numero })}
+          className="text-texte no-underline after:absolute after:inset-0 after:rounded-[14px] after:content-['']"
+        >
+          {p.titre}
+        </Link>
+      </Titre>
+      <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
+        <span>
+          Budget estimé <strong className="whitespace-nowrap">{p.budget}</strong>
         </span>
-        {p.ouvert ? (
+        <span className="rounded-pill border border-trait px-2 py-0.5 text-[12px] font-semibold text-neutre-800">
+          {metierNom}
+        </span>
+      </p>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <span className="text-[13px] leading-[18px] text-neutre-700">
+          {lot ? `${lot.presentees}/${lot.limite} fiches présentées` : null}
+          {ouvert && jours !== null ? ` · Fin dans ${jours} j` : null}
+        </span>
+        {ouvert ? (
           <span
             aria-hidden="true"
-            className="inline-flex items-center gap-1.5 rounded-control bg-accent-action px-3.5 py-2 text-[14px] font-bold text-blanc transition-colors group-hover:bg-accent-700"
+            className="relative inline-flex min-h-11 items-center gap-1 rounded-control bg-accent-action px-3 text-[14px] font-bold whitespace-nowrap text-blanc"
           >
-            Soumettre mon devis
+            Présenter ma fiche
             <ArrowRightIcon size={14} weight="bold" />
           </span>
-        ) : (
-          <span>Projet attribué</span>
-        )}
+        ) : complet ? (
+          <span className="inline-flex min-h-11 items-center text-[14px] font-bold text-neutre-800">
+            Complet
+          </span>
+        ) : null}
       </div>
     </article>
   );

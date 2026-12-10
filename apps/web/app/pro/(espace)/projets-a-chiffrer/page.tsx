@@ -35,7 +35,10 @@ export default async function PageProjetsPro({ searchParams }: { searchParams: P
         <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-2 xl:grid-cols-3">
           {projets.map((p) => (
             <li key={p.numero} className="grid">
-              <CarteProjet p={{ ...p, lien: `${routes.proProjets}/${p.numero}` }} />
+              <CarteProjet
+                p={{ ...p, lien: `${routes.proProjets}/${p.numero}` }}
+                maintenant={maintenant}
+              />
             </li>
           ))}
         </ul>

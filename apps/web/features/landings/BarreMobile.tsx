@@ -4,6 +4,7 @@ import { evenementLanding, type OutilLanding } from '@ph/core/landings';
 import { bouton } from '@ph/ui';
 import { useEffect, useState, type MouseEvent } from 'react';
 import { pousserEvenement } from '@/lib/dataLayer';
+import { mesurerProjets } from '@/features/projetsPublics/mesure';
 
 /** Un champ de saisie a le focus : sur téléphone, le clavier est ouvert. */
 const saisieEnCours = () => {
@@ -20,7 +21,16 @@ const saisieEnCours = () => {
  * elle apparaît quand le formulaire sort de l'écran, disparaît quand il est visible ou que le
  * clavier est ouvert, et ramène au formulaire avec le curseur dans le premier champ vide.
  */
-export function BarreMobile({ outil, libelle }: { outil?: OutilLanding; libelle: string }) {
+export function BarreMobile({
+  outil,
+  libelle,
+  projet,
+}: {
+  outil?: OutilLanding;
+  libelle: string;
+  /** Page projet : le clic est mesuré (`projet_bouton_fixe_clic`). */
+  projet?: number;
+}) {
   const [formulaireVisible, setFormulaireVisible] = useState(true);
   const [clavier, setClavier] = useState(false);
   useEffect(() => {
@@ -52,6 +62,7 @@ export function BarreMobile({ outil, libelle }: { outil?: OutilLanding; libelle:
 
   const allerAuFormulaire = (e: MouseEvent<HTMLAnchorElement>) => {
     if (outil) pousserEvenement(evenementLanding('sticky_cta_clicked', outil));
+    if (projet) mesurerProjets('projet_bouton_fixe_clic', { projet });
     const f = document.querySelector<HTMLFormElement>('[data-formulaire-inscription]');
     if (!f) return;
     e.preventDefault();

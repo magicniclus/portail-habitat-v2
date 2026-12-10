@@ -15,11 +15,10 @@ import { conteneur } from '@/features/landings/styles';
 /** Quadrillage de plan sur fond nuit, et un halo de la couleur d'accent. */
 const FOND = {
   backgroundImage: [
-    'radial-gradient(50% 60% at 100% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%)',
     'linear-gradient(color-mix(in srgb, var(--color-blanc) 6%, transparent) 1px, transparent 1px)',
     'linear-gradient(90deg, color-mix(in srgb, var(--color-blanc) 6%, transparent) 1px, transparent 1px)',
   ].join(', '),
-  backgroundSize: 'auto, 32px 32px, 32px 32px',
+  backgroundSize: '32px 32px, 32px 32px',
 };
 
 /**
@@ -34,7 +33,7 @@ export function HeroProjet({ v, formulaire }: { v: VuePubliqueProjet; formulaire
   const infos = [
     { icone: MapPinIcon, libelle: 'Secteur', valeur: v.lieu },
     { icone: RulerIcon, libelle: 'Surface', valeur: v.surface ?? 'À préciser' },
-    { icone: WalletIcon, libelle: 'Budget', valeur: v.budget },
+    { icone: WalletIcon, libelle: 'Budget estimé', valeur: v.budget },
     { icone: CalendarBlankIcon, libelle: 'Délai', valeur: v.delai },
   ];
   return (
@@ -50,11 +49,18 @@ export function HeroProjet({ v, formulaire }: { v: VuePubliqueProjet; formulaire
             <ol className="m-0 flex list-none flex-wrap items-center gap-1.5 p-0">
               <li>
                 <Link href={'/pro/projets' as Route} className="text-blanc/85 hover:text-blanc">
-                  Projets à chiffrer
+                  Projets
                 </Link>
               </li>
               <CaretRightIcon size={12} aria-hidden="true" />
-              <li>Département {v.departement}</li>
+              <li>
+                <Link
+                  href={`/pro/projets/departement/${v.departement}` as Route}
+                  className="text-blanc/85 hover:text-blanc"
+                >
+                  Département {v.departement}
+                </Link>
+              </li>
               <CaretRightIcon size={12} aria-hidden="true" />
               <li aria-current="page" className="font-semibold text-blanc">
                 Projet n°{v.numero}
@@ -73,7 +79,7 @@ export function HeroProjet({ v, formulaire }: { v: VuePubliqueProjet; formulaire
               aria-hidden="true"
               className={cn('size-2 rounded-full', v.ouvert ? 'bg-succes' : 'bg-blanc/60')}
             />
-            {v.ouvert ? 'Ouvert aux devis' : 'Projet clôturé'}
+            {v.ouvert ? 'Ouvert aux candidatures' : v.complet ? 'Complet' : 'Fermé'}
             {v.publie ? (
               <span className="font-semibold text-blanc/75">· publié {v.publie}</span>
             ) : null}
@@ -111,7 +117,7 @@ export function HeroProjet({ v, formulaire }: { v: VuePubliqueProjet; formulaire
                 className="grid content-start gap-2 rounded-[16px] border border-blanc/15 bg-blanc/[0.07] p-3.5 backdrop-blur-sm"
               >
                 <dt className="flex items-center gap-2 text-[13px] font-semibold text-blanc/70">
-                  <Icone size={18} weight="bold" aria-hidden="true" className="text-accent-300" />
+                  <Icone size={18} weight="bold" aria-hidden="true" className="text-blanc/70" />
                   {libelle}
                 </dt>
                 <dd className="m-0 text-[16px] leading-[21px] font-bold text-blanc">{valeur}</dd>

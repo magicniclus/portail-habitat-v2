@@ -15,6 +15,7 @@ import { ChoixMetiers } from './ChoixMetiers';
 import type { ChantierMetier, GroupeMetiers } from './metiers';
 import { libelleSource, useDemandesEstimees } from './useDemandesEstimees';
 import { useMetierCible } from './useMetierCible';
+import { mesurerProjets } from '@/features/projetsPublics/mesure';
 
 type Champ = 'email' | 'codePostal' | 'metierPrincipal';
 
@@ -116,6 +117,7 @@ export function FormulaireInscription({
     if (!r.ok) return setErreurGenerale(r.message);
     signalerConversion('inscription');
     if (landing) pousserEvenement(evenementLanding('hero_form_submitted', landing, { source }));
+    if (projet) mesurerProjets('projet_formulaire_envoi', { projet });
     router.push(`/pro/inscription/zone?source=${source}` as Parameters<typeof router.push>[0]);
   };
 

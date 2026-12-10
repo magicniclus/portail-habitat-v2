@@ -40,31 +40,45 @@ export function LotDetaille({
   n,
   lot,
   ouvert = false,
+  fiches,
 }: {
   n: number;
   lot: { titre: string; postes: string[]; quantite?: string; prix?: string };
   ouvert?: boolean;
+  /** Places du lot (candidatures) : métier du projet, fiches présentées sur 5, complet. */
+  fiches?: { metier: string; presentees: number; limite: number; complet: boolean };
 }) {
   const Icone = ICONES.find(([r]) => r.test(lot.titre))?.[1] ?? ToolboxIcon;
   const metier = METIER_DU_LOT[lot.titre];
   return (
     <details
       open={ouvert}
-      className="group rounded-[16px] border border-trait bg-blanc shadow-sm open:border-accent-300"
+      data-lot={fiches?.metier}
+      className="group rounded-[16px] border border-trait bg-blanc shadow-sm data-[actif]:border-2 data-[actif]:border-nuit"
     >
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-3.5 py-2.5 [&::-webkit-details-marker]:hidden">
-        <span className="relative flex size-10 flex-none items-center justify-center rounded-[12px] bg-accent text-blanc">
+        <span className="relative flex size-10 flex-none items-center justify-center rounded-[12px] bg-nuit text-blanc">
           <Icone size={20} weight="bold" aria-hidden="true" />
-          <span className="absolute -top-1.5 -left-1.5 flex size-5 items-center justify-center rounded-full bg-nuit text-[11px] font-bold text-blanc">
+          <span className="absolute -top-1.5 -left-1.5 flex size-5 items-center justify-center rounded-full border border-blanc bg-neutre-800 text-[11px] font-bold text-blanc">
             {n}
           </span>
         </span>
         <span className="grid min-w-0 flex-1">
           <span className="font-bold">{lot.titre}</span>
-          {metier ? <span className="text-[13px] text-accent-700">{metier}</span> : null}
+          {metier ? <span className="text-[13px] text-neutre-700">{metier}</span> : null}
+          {fiches ? (
+            <span className="text-[13px] font-semibold text-neutre-800">
+              {fiches.complet ? 'Complet' : `${fiches.presentees}/${fiches.limite} fiches`}
+            </span>
+          ) : null}
         </span>
         {lot.prix ? (
-          <span className="text-right text-[15px] font-bold whitespace-nowrap">{lot.prix}</span>
+          <span className="grid text-right whitespace-nowrap">
+            <span className="text-[11px] font-semibold tracking-wide text-neutre-700 uppercase">
+              Budget estimé
+            </span>
+            <span className="text-[15px] font-bold">{lot.prix}</span>
+          </span>
         ) : null}
         <CaretDownIcon
           size={16}
@@ -84,7 +98,7 @@ export function LotDetaille({
                 size={16}
                 weight="bold"
                 aria-hidden="true"
-                className="mt-[3px] flex-none text-accent"
+                className="mt-[3px] flex-none text-neutre-800"
               />
               {p}
             </li>

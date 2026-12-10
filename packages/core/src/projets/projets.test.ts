@@ -275,9 +275,11 @@ describe('schémas des projets', () => {
 describe('textes de la landing des projets', () => {
   it('annoncent la gratuité, les 5 % au premier versement, le rendez-vous, jamais « lead »', () => {
     const tout = JSON.stringify(LANDING_PROJETS);
-    expect(tout).toMatch(/5 %/);
-    expect(tout).toMatch(/premier versement/);
-    expect(LANDING_PROJETS.rendezVous).toMatch(/pas définitif/);
+    // Fonctionnement du 10/12/2026 : plus aucune commission ni « soumettre un devis ».
+    expect(tout).not.toMatch(/5 %|commission de|[Ss]oumettre/);
+    expect(tout).toMatch(/0 % de commission/);
+    expect(LANDING_PROJETS.rendezVous).toMatch(/visite/);
+    expect(tout).not.toMatch(/lancement|nouveau service|bêta|premiers inscrits/i);
     expect(tout.toLowerCase()).not.toMatch(/\blead/);
     expect(LANDING_PROJETS.etapes).toHaveLength(4);
   });
@@ -340,5 +342,26 @@ describe('vue publique et échéance', () => {
     expect(
       vuePubliqueProjet({ ...p, clotureAutoLe: undefined }, { ...ctx, maintenant: 0 }).fin,
     ).toBeNull();
+  });
+});
+
+describe('vue publique : fiches présentées par lot (candidatures, 10/12/2026)', () => {
+  const ctx = {
+    nomMetier: (id: string) => id.toUpperCase(),
+    maintenant: Date.parse('2026-11-22T10:00:00Z'),
+  };
+  it('compteur par lot, chiffres seulement ; tous les lots complets : fermé, mais affiché', () => {
+    const v = vuePubliqueProjet({ ...base, fichesParLot: { plombier: 5, carreleur: 2 } }, ctx);
+    expect(v.lots).toEqual([
+      { id: 'plombier', nom: 'PLOMBIER', presentees: 5, limite: 5, complet: true },
+      { id: 'carreleur', nom: 'CARRELEUR', presentees: 2, limite: 5, complet: false },
+    ]);
+    expect(v).toMatchObject({ ouvert: true, complet: false });
+    const plein = vuePubliqueProjet(
+      { ...base, fichesParLot: { plombier: 5, carreleur: 5 }, complet: true },
+      ctx,
+    );
+    expect(plein).toMatchObject({ ouvert: false, complet: true, fin: null });
+    expect(vuePubliqueProjet(base, ctx).lots.map((l) => l.presentees)).toEqual([0, 0]);
   });
 });
