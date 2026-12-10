@@ -298,3 +298,115 @@ describe('recalcul d’un projet importé plus tôt', () => {
     expect(appart!.description).toMatch(/^Appartement à Paris\.\n\nIsolation · /);
   });
 });
+
+describe('import : fenêtres, poêle, VMC double flux, chauffe-eau solaire (09/12/2026)', () => {
+  it('libellés du tableur reconnus, accents et majuscules indifférents', () => {
+    const [l] = analyserImportProjets(
+      ligne(
+        'Durand Paul',
+        'paul@exemple.fr',
+        '611000000',
+        '78580',
+        'Maison',
+        '92m²',
+        'Gaz',
+        'Propriétaire',
+        'Solaire chauffe eau, Chauffage/Poêle, Pompe à chaleur, Vmc double flux, Menuiserie, Isolation, fenetres',
+      ),
+    );
+    expect(l).toMatchObject({
+      erreurs: [],
+      logement: 'maison',
+      surfaceM2: 92,
+      chauffage: 'gaz',
+      travaux: [
+        'pac',
+        'poele',
+        'isolation',
+        'menuiserie',
+        'vmc-double-flux',
+        'chauffe-eau-solaire',
+      ],
+      ignores: [],
+      metier: 'chauffagiste',
+      titre: 'Installation d’une pompe à chaleur · maison de 92 m²',
+    });
+    expect(l!.metiersSecondaires).toEqual(
+      expect.arrayContaining(['poelier', 'isolation', 'menuisier', 'enr']),
+    );
+    const d = descriptionImport(l!, 'Plaisir');
+    for (const lot of ['Fenêtres', 'Poêle', 'VMC double flux', 'Chauffe-eau solaire'])
+      expect(d).toContain(lot);
+    expect(METIER_DU_LOT['Fenêtres']).toBe('Menuisier');
+  });
+
+  it('fenêtres seules : nombre déduit de la surface, prix de la grille du simulateur', () => {
+    const [l] = analyserImportProjets(
+      ligne('A', '', '', '95270', 'maison', '120', 'gaz', 'Propriétaire', 'fenetres'),
+    );
+    expect(l).toMatchObject({ travaux: ['menuiserie'], metier: 'menuisier' });
+    expect(l!.titre).toBe('Remplacement des fenêtres · maison de 120 m²');
+    // 10 fenêtres : (420 à 880 € fournies) + (240 à 420 € posées × 1,3 avec dépose) + évacuation.
+    expect(budgetImport(l!)).toEqual({ minCentimes: 750_000, maxCentimes: 1_500_000 });
+    expect(descriptionImport(l!, 'Mours')).toContain('Remplacement de 10 fenêtres');
+  });
+
+  it('immeuble compté comme un appartement ; chauffage « feu » = bois', () => {
+    const [l] = analyserImportProjets(
+      ligne('B', '', '', '13008', 'Immeuble', '84m²', 'Feu', 'Propriétaire', 'Isolation'),
+    );
+    expect(l).toMatchObject({ erreurs: [], logement: 'appartement', chauffage: 'bois' });
+    expect(l!.titre).toBe('Isolation · appartement de 84 m²');
+  });
+});
+
+describe('import : doublons (09/12/2026)', () => {
+  it('même email ou même téléphone qu’une ligne précédente : ligne écartée, signalée', () => {
+    const r = analyserImportProjets(
+      [
+        ligne(
+          'Martin Paul',
+          'paul@exemple.fr',
+          '0611000000',
+          '02100',
+          'maison',
+          '60',
+          'gaz',
+          'Propriétaire',
+          'isolation',
+        ),
+        ligne(
+          'MARTIN paul',
+          'Paul@Exemple.fr',
+          '',
+          '02100',
+          'maison',
+          '60',
+          'gaz',
+          'Bailleur',
+          'isolation',
+        ),
+        ligne(
+          'Autre',
+          'autre@exemple.fr',
+          '06 11 00 00 00',
+          '75012',
+          'appartement',
+          '30',
+          'gaz',
+          '',
+          'isolation',
+        ),
+        ligne('Sans contact', '', '', '75012', 'appartement', '30', 'gaz', '', 'isolation'),
+        ligne('Sans contact 2', '', '', '75012', 'appartement', '30', 'gaz', '', 'isolation'),
+      ].join('\n'),
+    );
+    expect(r.map((l) => l.erreurs)).toEqual([
+      [],
+      ['Doublon de la ligne 1 (même email).'],
+      ['Doublon de la ligne 1 (même téléphone).'],
+      [],
+      [],
+    ]);
+  });
+});
