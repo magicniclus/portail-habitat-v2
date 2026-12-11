@@ -54,7 +54,9 @@ export const modelesProjets = {
     preheader: (d) => `${d.lieu} · ${d.budget} · gratuit`,
     blocs: (d) => [
       titre('Un nouveau projet près de chez vous'),
-      para(`${d.titre}. Présenter votre fiche au client est gratuit, 0 % de commission.`),
+      para(
+        `${d.titre}. Vous proposer est gratuit, 0 % de commission : le client reçoit votre fiche et vous appelle.`,
+      ),
       recap([
         ['Projet', `n°${d.numero}`],
         ['Travaux', d.metier],
@@ -62,8 +64,10 @@ export const modelesProjets = {
         ['Budget', d.budget],
         ['Délai', d.delai],
       ]),
-      bouton('Voir le projet et présenter ma fiche', d.lien),
-      note('Les places sont limitées : les premières fiches arrivées sont les premières présentées.'),
+      bouton('Voir le chantier et me proposer', d.lien),
+      note(
+        'Les places sont limitées : les premières fiches arrivées sont les premières présentées.',
+      ),
     ],
     exemple: {
       numero: 1750,
@@ -148,7 +152,7 @@ export const modelesProjets = {
     blocs: (d) => [
       titre('Votre candidature n’a pas été retenue'),
       para(
-        `Pour « ${d.titre} », le client n’a pas retenu votre proposition. D’autres projets de votre secteur sont ouverts : présentez-y votre fiche dès maintenant, c’est gratuit.`,
+        `Pour « ${d.titre} », le client n’a pas retenu votre proposition. D’autres projets de votre secteur sont ouverts : proposez-vous dès maintenant, c’est gratuit.`,
       ),
       ...(d.conseils.length
         ? [

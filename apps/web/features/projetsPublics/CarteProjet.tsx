@@ -18,7 +18,7 @@ function lotAffiche(p: VuePubliqueProjet, metier?: string) {
 
 /**
  * Carte compacte d'un projet (10/12/2026) : 2 à 3 par écran de téléphone. Ville et badge, titre,
- * budget estimé et métier, places et échéance, bouton « Présenter ma fiche ». Toute la carte mène
+ * budget estimé et métier, places et échéance, bouton « Me proposer ». Toute la carte mène
  * au projet. Jamais de donnée du client.
  */
 export function CarteProjet({
@@ -87,7 +87,7 @@ export function CarteProjet({
             aria-hidden="true"
             className="relative inline-flex min-h-11 items-center gap-1 rounded-control bg-accent-action px-3 text-[14px] font-bold whitespace-nowrap text-blanc"
           >
-            Présenter ma fiche
+            Me proposer
             <ArrowRightIcon size={14} weight="bold" />
           </span>
         ) : complet ? (

@@ -34,7 +34,7 @@ describe('emails de prospection', () => {
     expect(t).toContain('De 8 000 € à 12 000 €');
     expect(t).toContain('https://portailtravaux.fr/pro/projets/1750');
     // Présenter sa fiche est gratuit, 0 % de commission (10/12/2026) : plus jamais « 5 % ».
-    expect(t).toContain('Présenter votre fiche au client est gratuit');
+    expect(t).toContain('Vous proposer pour ce chantier est gratuit');
     expect(t).not.toMatch(/\b5 %/);
     // La fiche et l'origine de l'adresse restent dites.
     expect(t).toContain(base.lien);

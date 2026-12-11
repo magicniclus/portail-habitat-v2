@@ -38,7 +38,7 @@ export default async function PageProjetsPro() {
                     maintenant={maintenant}
                   />
                   <span className="absolute right-3 bottom-3 rounded-pill bg-succes px-2.5 py-1 text-[13px] font-bold text-blanc">
-                    Fiche présentée
+                    Vous êtes proposé
                   </span>
                 </div>
               ) : (
@@ -57,8 +57,8 @@ export default async function PageProjetsPro() {
       <div className="grid gap-1">
         <h1 className="m-0 text-[clamp(24px,3vw,32px)]">Projets près de chez moi</h1>
         <p className="m-0 text-neutre-800">
-          Présentez votre fiche gratuitement, 0 % de commission : le client vous contacte
-          directement.
+          Proposez-vous gratuitement, 0 % de commission : le client reçoit votre fiche et vous
+          appelle directement.
         </p>
       </div>
       {liste('secteur', 'Dans votre secteur', d.secteur)}

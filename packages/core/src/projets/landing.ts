@@ -1,18 +1,18 @@
 /**
  * Textes des projets publiés (page liste, page projet, emails). Fonctionnement du 10/12/2026 :
- * l'artisan présente sa fiche, gratuitement, 0 % de commission ; le client le contacte directement.
+ * l'artisan se propose pour le chantier (le client reçoit sa fiche), gratuitement, 0 % de commission ; le client le contacte directement.
  * Vouvoiement, phrases courtes ; jamais « lead », « lancement » ni chiffre inventé.
  */
 export const LANDING_PROJETS = {
   titre: 'Projets de travaux près de chez vous · artisans | Portail Travaux',
   description:
-    'Des clients cherchent un artisan près de chez vous. Présentez votre fiche gratuitement, 0 % de commission : le client vous contacte directement.',
-  bandeau: 'Présenter votre fiche est gratuit · 0 % de commission',
+    'Des clients cherchent un artisan près de chez vous. Proposez-vous gratuitement, 0 % de commission : le client reçoit votre fiche et vous appelle directement.',
+  bandeau: 'Gratuit · 0 % de commission · Le client vous appelle directement',
   h1a: 'Des clients cherchent un artisan',
   h1b: 'près de chez vous',
   arguments: 'Gratuit · 0 % de commission · Le client vous contacte',
-  cta: 'Présenter ma fiche',
-  ctaClient: 'Présenter ma fiche au client',
+  cta: 'Me proposer',
+  ctaClient: 'Me proposer pour ce chantier',
   sousBouton: 'Gratuit · 2 minutes · Le client vous contacte directement',
   etapes: [
     {
@@ -20,13 +20,13 @@ export const LANDING_PROJETS = {
       texte: 'Vous voyez le chantier, la ville et le budget estimé avant de vous engager.',
     },
     {
-      titre: 'Présentez votre fiche',
+      titre: 'Proposez-vous',
       texte:
-        'Elle se crée en 2 minutes à partir de votre numéro SIRET. Ajoutez un mot pour le client si vous le souhaitez.',
+        'Votre fiche entreprise se crée en 2 minutes à partir de votre numéro SIRET. Le client la reçoit, avec un mot de votre part si vous le souhaitez.',
     },
     {
       titre: 'Le client vous contacte',
-      texte: 'Il compare les fiches présentées et appelle directement l’artisan qu’il a choisi.',
+      texte: 'Il compare les artisans proposés et appelle directement celui qu’il a choisi.',
     },
     {
       titre: 'Vous fixez la visite et faites votre devis',
@@ -43,11 +43,11 @@ export const LANDING_PROJETS = {
   faq: [
     {
       q: 'Est-ce vraiment gratuit ?',
-      r: 'Oui. Vous présentez votre fiche sans carte bancaire et sans abonnement. Aucune commission, même si le client signe avec vous.',
+      r: 'Oui. Vous vous proposez sans carte bancaire et sans abonnement. Aucune commission, même si le client signe avec vous.',
     },
     {
       q: 'Dois-je envoyer un devis ?',
-      r: 'Non. Vous présentez votre fiche, avec un mot pour le client si vous le souhaitez. Le devis se fait après la visite, avec l’outil de devis gratuit si vous le voulez.',
+      r: 'Non. Vous vous proposez : le client reçoit votre fiche entreprise, avec un mot de votre part si vous le souhaitez. Le devis se fait après la visite, avec l’outil de devis gratuit si vous le voulez.',
     },
     {
       q: 'Comment le client me contacte-t-il ?',

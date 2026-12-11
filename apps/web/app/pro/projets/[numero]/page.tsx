@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const titre = `${typeTravaux(v)} à ${v.lieu} · projet à chiffrer | Portail Travaux`;
   return {
     title: { absolute: titre },
-    description: `${titre}. Budget estimé : ${v.budget}. Présentez votre fiche gratuitement, 0 % de commission : le client vous contacte directement.`,
+    description: `${titre}. Budget estimé : ${v.budget}. Proposez-vous gratuitement, 0 % de commission : le client reçoit votre fiche et vous appelle directement.`,
     alternates: { canonical: v.lien },
     // Fermé : la page reste en ligne (marquée « Fermé », liens vers les projets ouverts).
     robots: { index: v.ouvert, follow: true },
@@ -71,7 +71,7 @@ function BlocAction({
   if (connecte?.candidature)
     return (
       <p className="m-0 rounded-[16px] bg-blanc p-5 text-center text-[17px] font-bold text-texte">
-        Fiche présentée sur ce projet.{' '}
+        Vous êtes proposé pour ce chantier.{' '}
         <Link href={'/pro/projets-a-chiffrer#candidatures' as Route} className="text-accent-700">
           Mes candidatures
         </Link>
@@ -119,7 +119,7 @@ function BlocAction({
           groupes={groupesMetiers()}
           chantiers={chantiersParMetier()}
           demandesMois={null}
-          titre="Présentez votre fiche au client"
+          titre="Proposez-vous pour ce chantier"
           cta={L.ctaClient}
           rassurance={L.sousBouton}
           source="projets"
@@ -176,7 +176,7 @@ export default async function PageProjet({ params }: { params: Params }) {
       </main>
       <PiedPublic {...piedPro} variantLogo="pro" clair />
       <div aria-hidden="true" className="h-[76px] md:hidden" />
-      {v.ouvert ? <BarreMobile libelle="Présenter ma fiche · gratuit" projet={v.numero} /> : null}
+      {v.ouvert ? <BarreMobile libelle="Me proposer · gratuit" projet={v.numero} /> : null}
     </>
   );
 }

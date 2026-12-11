@@ -81,7 +81,7 @@ test('PRJ-01, PRJ-02, PRJ-03 : landing et page projet, sans donnée du client', 
   // Jamais le nombre de fiches présentées côté public (11/12/2026) : un tag « Gratuit ».
   await expect(carte).toContainText('Gratuit');
   await expect(carte).not.toContainText(/fiches? présentées?|\/5/);
-  await expect(carte).toContainText('Présenter ma fiche');
+  await expect(carte).toContainText('Me proposer');
   await page.getByText(/Projets complets ou fermés/).click();
   await expect(
     page.locator('#projets').getByRole('article', { name: `Projet n°${clos.numero}` }),
@@ -101,7 +101,7 @@ test('PRJ-01, PRJ-02, PRJ-03 : landing et page projet, sans donnée du client', 
   expect(await page.content()).not.toMatch(/fiches? présentées? sur|presentees/);
   await expect(page.getByText(/visite est toujours faite avec le client/).first()).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Présenter ma fiche au client' }).first(),
+    page.getByRole('button', { name: 'Me proposer pour ce chantier' }).first(),
   ).toBeVisible();
   expect(await page.content()).not.toMatch(/Client Secret Durand|33612345678|5 %|[Ss]oumettre/);
   expect((await page.goto('/pro/projets/1749'))?.status()).toBe(404);
@@ -143,7 +143,7 @@ test('page projet à 390 × 844 : le bouton fixe apparaît hors du formulaire et
   const p = await projetPublie();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/pro/projets/${p.numero}`);
-  const barre = page.getByRole('link', { name: 'Présenter ma fiche · gratuit' });
+  const barre = page.getByRole('link', { name: 'Me proposer · gratuit' });
   await page
     .locator('#comment-ca-marche, h2:has-text("De votre fiche")')
     .first()
@@ -161,11 +161,9 @@ test('PRJ-04 : l’inscription depuis un projet le rappelle à l’étape suivan
   await f.getByLabel('Métier principal').selectOption('plombier');
   await f.getByLabel(/Code postal/).fill('69003');
   await f.getByLabel(/Email/).fill(`projet-${p.numero}@test.local`);
-  await f.getByRole('button', { name: 'Présenter ma fiche au client' }).click();
+  await f.getByRole('button', { name: 'Me proposer pour ce chantier' }).click();
   await expect(page).toHaveURL(/\/pro\/inscription\/zone/, { timeout: 15_000 });
-  await expect(page.locator('[data-rappel-projet]')).toContainText(
-    'Vous présentez votre fiche pour',
-  );
+  await expect(page.locator('[data-rappel-projet]')).toContainText('Vous vous proposez pour');
 });
 
 /** L'entreprise du compte « proprio » fait de la plomberie (lots des projets de test). */
@@ -182,19 +180,17 @@ test('candidature : message contrôlé, fiche présentée, message modifié, ret
   const p = await projetPublie();
   const { db, artisanId } = await proprioPlombier();
   await connecter(page, COMPTES.proprio, `/pro/projets-a-chiffrer/${p.numero}`);
-  await expect(
-    page.getByRole('heading', { name: 'Présentez votre fiche au client' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Proposez-vous pour ce chantier' })).toBeVisible();
   const champ = page.getByLabel('Un mot pour le client (facultatif)');
   await champ.fill('Appelez-moi au 06 12 34 56 78');
   await expect(
     page.getByText('Le client vous contactera via votre fiche, inutile d’ajouter vos coordonnées.'),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Présenter ma fiche au client' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Me proposer pour ce chantier' })).toBeDisabled();
   await champ.fill('15 ans d’expérience, disponible cette semaine.');
   await expect(page.getByText(/\/300 caractères/)).toBeVisible();
-  await page.getByRole('button', { name: 'Présenter ma fiche au client' }).click();
-  await expect(page.getByText('Votre fiche est présentée au client.')).toBeVisible({
+  await page.getByRole('button', { name: 'Me proposer pour ce chantier' }).click();
+  await expect(page.getByText('C’est fait : vous êtes proposé au client.')).toBeVisible({
     timeout: 15_000,
   });
   const ref = db.doc(chemins.candidature(p.id, artisanId));
@@ -208,7 +204,7 @@ test('candidature : message contrôlé, fiche présentée, message modifié, ret
   const ligne = page.locator('#candidatures li', {
     hasText: `Salle de bains à rénover ${p.numero}`,
   });
-  await expect(ligne).toContainText('Fiche présentée');
+  await expect(ligne).toContainText('Proposé au client');
   await ligne.getByRole('button', { name: 'Modifier mon message' }).click();
   await ligne.getByLabel('Un mot pour le client (facultatif)').fill('Disponible lundi.');
   await ligne.getByRole('button', { name: 'Enregistrer' }).click();

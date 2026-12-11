@@ -59,7 +59,7 @@ export function PageListeProjets({
               <strong className="text-blanc">
                 {ouverts} projet{ouverts > 1 ? 's' : ''} ouvert{ouverts > 1 ? 's' : ''}.
               </strong>{' '}
-              Présentez votre fiche gratuitement, le client vous contacte directement.
+              Proposez-vous gratuitement : le client reçoit votre fiche et vous appelle directement.
             </p>
             <p className="m-0 text-[13px] font-semibold text-blanc/80 md:text-[14px]">
               {L.arguments}

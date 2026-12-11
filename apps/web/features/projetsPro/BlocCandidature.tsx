@@ -178,7 +178,8 @@ export function BlocCandidature({
             className="flex-none text-succes"
             aria-hidden="true"
           />
-          Votre fiche est présentée au client. Vous serez prévenu dès qu’il la consulte.
+          C’est fait : vous êtes proposé au client. Vous serez prévenu dès qu’il consulte votre
+          fiche.
         </p>
         {!fiche.verifiee ? (
           <p className="m-0 text-[15px]">
@@ -202,7 +203,7 @@ export function BlocCandidature({
   return (
     <section className="grid gap-4 rounded-[16px] border border-trait bg-blanc p-5 text-texte">
       <h2 className="m-0 flex flex-wrap items-center gap-2 text-[20px] leading-[1.25]">
-        Présentez votre fiche au client <Badge tone="succes">Gratuit</Badge>
+        Proposez-vous pour ce chantier <Badge tone="succes">Gratuit</Badge>
       </h2>
       <p className="m-0 text-[15px] text-neutre-800">
         {projet.titre}, {projet.lieu}
@@ -241,7 +242,7 @@ export function BlocCandidature({
         onClick={() => void envoyer()}
         className="min-h-12 w-full"
       >
-        {enCours ? 'Envoi…' : 'Présenter ma fiche au client'}
+        {enCours ? 'Envoi…' : 'Me proposer pour ce chantier'}
       </Button>
       {avecPasser ? (
         <button

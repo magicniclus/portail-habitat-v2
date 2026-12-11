@@ -11,7 +11,10 @@ import { flagActif } from '@/server/flags';
 import { lireProjetPourCandidater } from '@/server/projetsEspace';
 import { sessionPro } from '@/server/sessionPro';
 
-export const metadata: Metadata = { title: 'Présenter ma fiche', robots: { index: false } };
+export const metadata: Metadata = {
+  title: 'Me proposer pour ce chantier',
+  robots: { index: false },
+};
 
 type Props = {
   params: Promise<{ numero: string }>;
