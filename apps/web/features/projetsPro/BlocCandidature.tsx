@@ -10,7 +10,7 @@ import { Banner, Button, Checkbox, Field, Textarea } from '@ph/ui';
 import { CheckCircleIcon, SealCheckIcon, StarIcon } from '@phosphor-icons/react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CarteProjet } from '@/features/projetsPublics/CarteProjet';
 import { mesurerProjets } from '@/features/projetsPublics/mesure';
 import { routes } from '@/lib/routes';
@@ -129,6 +129,10 @@ export function BlocCandidature({
   const [fait, setFait] = useState(false);
   const [enCours, setEnCours] = useState(false);
   const erreurMessage = verifierMessageCandidature(message);
+  // Arrivée juste après l'inscription depuis ce projet : la fiche vient d'être créée.
+  useEffect(() => {
+    if (avecPasser) mesurerProjets('projet_fiche_creee', { projet: projet.numero });
+  }, [avecPasser, projet.numero]);
 
   const envoyer = async (sansMessage = false) => {
     if (!sansMessage && erreurMessage) return;

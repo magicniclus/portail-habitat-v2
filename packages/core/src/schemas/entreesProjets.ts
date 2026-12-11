@@ -199,3 +199,9 @@ export const entreeModererCandidature = z.strictObject({
   artisanId: z.string().min(1).max(128),
   message: messageCandidature,
 });
+
+/** Administration : fiches envoyées au client, ou client relancé (noté à la main par l'équipe). */
+export const entreeEnvoiClientProjet = z.strictObject({
+  projetId: z.string().min(1).max(128),
+  quoi: z.enum(['envoi', 'relance']),
+});

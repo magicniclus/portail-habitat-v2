@@ -419,6 +419,8 @@ L'admin peut toujours **forcer** un prix (`mode: 'manuel'`), le mettre **gratuit
 ## 5 bis. Projets à chiffrer (D95, voir PROJETS.md)
 `projets/{id}` (aucune donnée du client), `projets/{id}/prive/client` (équipe seulement), `projets/{id}/propositions/{artisanId}` (écrites par le serveur, lues par l'entreprise et l'équipe), `compteurs/projets` (numéros à partir de 1750). Champ `clotureAutoLe?` : clôture automatique prévue (publication + 7 jours). Champs `deposePar?` et `nomDeposant?` : projet confié par une entreprise (PROJETS §7). Champ `datePrevue?` sur un brouillon : date de publication choisie (import, modification groupée). Schémas : `packages/core/src/schemas/projets.ts`. Aucun index composé ni de groupe : lectures par numéro, puis par projet (fonctionne sans déployer d'index). Règles : section admin `prj` (`projets.lire`).
 
+**Depuis le 10/12/2026 (D104).** `projets/{id}/candidatures/{artisanId}` : `artisanId`, `nomEntreprise`, `lots` (métiers du projet), `message` (≤ 300, sans coordonnées), `statut` `presentee · vue · contacte · retiree`, `partenaire`, `presenteeLe`, `valideeLe?`, `envoyeeLe?`, `vueLe?`, `contacteLe?`, `retireeLe?`, `moderee?` ; lue par l'entreprise concernée (`isOperationnel`) et l'équipe (`prj`), écrite par le serveur seulement. Sur `projets/{id}` : `fichesParLot` (compteur par lot), `complet`, `envoiClient.envoyeLe?` et `envoiClient.relanceLe?` (notés à la main par l'équipe). Index de groupe `candidatures` : `artisanId` ↑, `presenteeLe` ↓ (« Mes candidatures »), **à déployer**. `propositions` n'est plus écrite (lecture seule).
+
 ## 6. Diagnostic immobilier
 
 ### `dossiersDiag/{id}`

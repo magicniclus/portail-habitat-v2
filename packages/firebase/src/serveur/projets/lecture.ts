@@ -16,6 +16,9 @@ export interface ProjetDoc extends ProjetLu {
   nomDeposant?: string;
   /** Brouillon : date de publication choisie. */
   datePrevue?: Date;
+  /** Fiches envoyées au client / client relancé, à la main par l'équipe. */
+  envoiClientLe?: Date;
+  relanceClientLe?: Date;
   createdAt: Date;
 }
 
@@ -52,6 +55,12 @@ export function versProjet(d: DocumentSnapshot): ProjetDoc {
       ? { deposePar: g<string>('deposePar'), nomDeposant: optionnel<string>('nomDeposant') ?? '' }
       : {}),
     ...(date(d.get('datePrevue')) ? { datePrevue: date(d.get('datePrevue'))! } : {}),
+    ...(date(d.get('envoiClient.envoyeLe'))
+      ? { envoiClientLe: date(d.get('envoiClient.envoyeLe'))! }
+      : {}),
+    ...(date(d.get('envoiClient.relanceLe'))
+      ? { relanceClientLe: date(d.get('envoiClient.relanceLe'))! }
+      : {}),
     createdAt: date(d.get('createdAt')) ?? new Date(0),
   };
 }

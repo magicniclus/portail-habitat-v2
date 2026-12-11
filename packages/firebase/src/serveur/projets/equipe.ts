@@ -5,6 +5,7 @@ import type { EntreeSaisieProjet } from '@ph/core/schemas';
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { chemins, collections } from '../../chemins';
 import { auditerAdmin } from '../admin/audit';
+import { lireCandidaturesEquipe } from './candidatures';
 import { versProjet, type ProjetDoc } from './lecture';
 
 /**
@@ -436,7 +437,9 @@ export async function lireProjetEquipe(db: Firestore, projetId: string) {
   return {
     projet: versProjet(d),
     client: client.exists ? (client.data() as Record<string, unknown>) : null,
+    /** Anciennes propositions de devis (avant le 10/12/2026), en lecture seule. */
     propositions,
+    candidatures: await lireCandidaturesEquipe(db, projetId),
   };
 }
 

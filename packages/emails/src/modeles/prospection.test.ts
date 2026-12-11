@@ -26,16 +26,16 @@ describe('emails de prospection', () => {
     ).toBeLessThan(60);
   });
 
-  it('avec un vrai projet : le projet passe en premier, gratuit et 5 % dits ensemble', () => {
+  it('avec un vrai projet : le projet passe en premier, gratuit et sans commission', () => {
     const m = modelesProspection['prospection-fiche'];
     const t = texte(m.blocs(avecProjet));
     expect(m.sujet(avecProjet)).toContain('Bordeaux (33)');
     expect(t).toContain('Rénovation d’une salle de bain');
     expect(t).toContain('De 8 000 € à 12 000 €');
     expect(t).toContain('https://portailtravaux.fr/pro/projets/1750');
-    // Jamais « gratuit » sans la commission du canal projets (D95).
-    expect(t).toContain('gratuit');
-    expect(t).toContain('5 % seulement si le client signe');
+    // Présenter sa fiche est gratuit, 0 % de commission (10/12/2026) : plus jamais « 5 % ».
+    expect(t).toContain('Présenter votre fiche au client est gratuit');
+    expect(t).not.toMatch(/\b5 %/);
     // La fiche et l'origine de l'adresse restent dites.
     expect(t).toContain(base.lien);
     expect(t).toContain('Pourquoi ce message');

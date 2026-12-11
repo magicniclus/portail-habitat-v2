@@ -12,34 +12,35 @@ import {
 } from '@ph/core/projets';
 import {
   entreeDateProjets,
-  entreeDecisionProposition,
+  entreeEnvoiClientProjet,
+  entreeGesteCandidature,
+  entreeModererCandidature,
   entreeImportProjets,
   entreeProlongerProjets,
   entreeRecalculerProjets,
   entreePublierProjets,
   entreeSupprimerProjets,
   entreeSaisieProjet,
-  entreeSignatureProposition,
   entreeStatutProjet,
 } from '@ph/core/schemas';
 import type { z } from '@ph/core/zod';
 import {
   changerStatutProjet,
   daterProjets,
-  deciderProposition,
   enregistrerProjet,
+  gererCandidatureEquipe,
+  marquerEnvoiClient,
+  modererMessageCandidature,
   prolongerProjets,
   recalculerProjets,
-  suivreSignature,
   supprimerProjets,
 } from '@ph/firebase/projets';
 import { revalidatePath } from 'next/cache';
 import { actionAdmin } from '@/server/actionAdmin';
-import { annoncerNouveauProjet, annoncerDecision } from '@/server/notificationsProjets';
+import { annoncerNouveauProjet } from '@/server/notificationsProjets';
 import { bucketProjets, centreCommune, communeDe, servicesProjets } from '@/server/projets';
-import { annoncerReponseConfiee } from '@/server/projetsConfies';
 
-/** Projets à chiffrer (D95), back-office : chaque écriture est auditée dans sa transaction. */
+/** Projets, back-office : chaque écriture est auditée dans sa transaction. */
 
 const enregistrer = actionAdmin(
   { schema: entreeSaisieProjet, nom: 'adminEnregistrerProjet', permission: 'projets.gerer' },
@@ -57,34 +58,6 @@ const statut = actionAdmin(
     const r = await changerStatutProjet(servicesProjets(), { acteurUid: ctx.uid!, ...e });
     // Première publication : les artisans du métier et du secteur sont prévenus.
     if (r.premierePublication) await annoncerNouveauProjet(e.projetId);
-    return null;
-  },
-);
-
-const decider = actionAdmin(
-  {
-    schema: entreeDecisionProposition,
-    nom: 'adminDeciderProposition',
-    permission: 'projets.gerer',
-  },
-  async (e, ctx) => {
-    const r = await deciderProposition(servicesProjets(), { acteurUid: ctx.uid!, ...e });
-    if (r.statutAvant !== e.decision) await annoncerDecision(e.projetId, e.artisanId, e.decision);
-    // Projet confié par une entreprise : elle voit la réponse présentée et en est prévenue.
-    if (e.decision === 'transmise' && r.statutAvant === 'envoyee')
-      await annoncerReponseConfiee(e.projetId, e.artisanId);
-    return null;
-  },
-);
-
-const signature = actionAdmin(
-  {
-    schema: entreeSignatureProposition,
-    nom: 'adminSignatureProposition',
-    permission: 'projets.gerer',
-  },
-  async (e, ctx) => {
-    await suivreSignature(servicesProjets(), { acteurUid: ctx.uid!, ...e });
     return null;
   },
 );
@@ -212,9 +185,34 @@ const recalculer = actionAdmin(
     }),
 );
 
+const geste = actionAdmin(
+  { schema: entreeGesteCandidature, nom: 'adminGererCandidature', permission: 'projets.gerer' },
+  async (e, ctx) => {
+    await gererCandidatureEquipe(servicesProjets(), { acteurUid: ctx.uid!, ...e });
+    return null;
+  },
+);
+
+const moderer = actionAdmin(
+  { schema: entreeModererCandidature, nom: 'adminModererCandidature', permission: 'projets.gerer' },
+  async (e, ctx) => {
+    await modererMessageCandidature(servicesProjets(), { acteurUid: ctx.uid!, ...e });
+    return null;
+  },
+);
+
+const envoiClient = actionAdmin(
+  { schema: entreeEnvoiClientProjet, nom: 'adminEnvoiClientProjet', permission: 'projets.gerer' },
+  async (e, ctx) => {
+    await marquerEnvoiClient(servicesProjets(), { acteurUid: ctx.uid!, ...e });
+    return null;
+  },
+);
+
 const fin = <T>(r: Resultat<T>) => {
   revalidatePath('/admin/projets');
   revalidatePath('/pro/projets');
+  revalidatePath('/pro/projets-a-chiffrer');
   return r;
 };
 
@@ -223,12 +221,6 @@ export async function enregistrerProjetAdmin(e: z.input<typeof entreeSaisieProje
 }
 export async function statutProjetAdmin(e: z.input<typeof entreeStatutProjet>) {
   return fin(await statut(e));
-}
-export async function deciderPropositionAdmin(e: z.input<typeof entreeDecisionProposition>) {
-  return fin(await decider(e));
-}
-export async function signaturePropositionAdmin(e: z.input<typeof entreeSignatureProposition>) {
-  return fin(await signature(e));
 }
 export async function importerProjetsAdmin(e: z.input<typeof entreeImportProjets>) {
   return fin(await importer(e));
@@ -247,4 +239,13 @@ export async function prolongerProjetsAdmin(e: z.input<typeof entreeProlongerPro
 }
 export async function recalculerProjetsAdmin(e: z.input<typeof entreeRecalculerProjets>) {
   return fin(await recalculer(e));
+}
+export async function gesteCandidatureAdmin(e: z.input<typeof entreeGesteCandidature>) {
+  return fin(await geste(e));
+}
+export async function modererCandidatureAdmin(e: z.input<typeof entreeModererCandidature>) {
+  return fin(await moderer(e));
+}
+export async function envoiClientProjetAdmin(e: z.input<typeof entreeEnvoiClientProjet>) {
+  return fin(await envoiClient(e));
 }

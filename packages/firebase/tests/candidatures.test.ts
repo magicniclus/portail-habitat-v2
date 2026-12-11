@@ -6,10 +6,12 @@ import {
   gererCandidatureEquipe,
   lireCandidaturesArtisan,
   lireCandidaturesEquipe,
+  marquerEnvoiClient,
   modererMessageCandidature,
   modifierMessageCandidature,
   presenterFiche,
   retirerCandidature,
+  suiviCandidatures,
 } from '../src/serveur/projets';
 
 /** Candidatures (10/12/2026) : fiche présentée, 5 par lot, retrait, gestes de l'équipe. */
@@ -245,6 +247,76 @@ describe('après la candidature', () => {
       'adminGererCandidature',
       'adminGererCandidature',
       'adminModererCandidature',
+    ]);
+  });
+});
+
+describe('envoi au client et tableau de suivi', () => {
+  it('envoi : date sur le projet, candidatures validées envoyées ; relance après l’envoi seulement', async () => {
+    await artisan('a1', ['chauffagiste']);
+    await artisan('a2', ['chauffagiste']);
+    for (const id of ['a1', 'a2'])
+      await presenterFiche(s(), {
+        artisanId: id,
+        numero: 1750,
+        lots: ['chauffagiste'],
+        message: '',
+      });
+    await gererCandidatureEquipe(s(), {
+      acteurUid: 'adm',
+      projetId: 'pj1',
+      artisanId: 'a1',
+      geste: 'valider',
+    });
+    await expect(
+      marquerEnvoiClient(s(), { acteurUid: 'adm', projetId: 'pj1', quoi: 'relance' }),
+    ).rejects.toMatchObject({ code: 'PRECONDITION' });
+    await marquerEnvoiClient(s(), { acteurUid: 'adm', projetId: 'pj1', quoi: 'envoi' });
+    await marquerEnvoiClient(s(T0 + 2 * J), { acteurUid: 'adm', projetId: 'pj1', quoi: 'relance' });
+    const p = await fiches();
+    expect((p.envoiClient.envoyeLe as Timestamp).toMillis()).toBe(T0);
+    expect((p.envoiClient.relanceLe as Timestamp).toMillis()).toBe(T0 + 2 * J);
+    const [c1, c2] = await Promise.all(
+      ['a1', 'a2'].map(async (id) => (await db.doc(chemins.candidature('pj1', id)).get()).data()!),
+    );
+    expect(c1!.envoyeeLe).toBeDefined();
+    expect(c2!.envoyeeLe).toBeUndefined();
+  });
+
+  it('suivi sur 7 et 30 jours : projets, fiches, moyenne, part contactée, inscrits via les projets', async () => {
+    await artisan('a1', ['chauffagiste']);
+    await presenterFiche(s(), {
+      artisanId: 'a1',
+      numero: 1750,
+      lots: ['chauffagiste'],
+      message: '',
+    });
+    await gererCandidatureEquipe(s(), {
+      acteurUid: 'adm',
+      projetId: 'pj1',
+      artisanId: 'a1',
+      geste: 'contacte',
+    });
+    await db.doc(chemins.artisan('n1')).set({
+      acquisition: { source: 'projets', landingAt: Timestamp.fromMillis(T0 - 10 * J) },
+    });
+    expect(await suiviCandidatures(db, T0)).toEqual([
+      {
+        jours: 7,
+        projetsPublies: 1,
+        fichesPresentees: 1,
+        moyenneFiches: 1,
+        partContactes: 100,
+        nouveauxArtisans: 0,
+      },
+      {
+        jours: 30,
+        projetsPublies: 1,
+        fichesPresentees: 1,
+        moyenneFiches: 1,
+        partContactes: 100,
+        nouveauxArtisans: 1,
+      },
     ]);
   });
 });

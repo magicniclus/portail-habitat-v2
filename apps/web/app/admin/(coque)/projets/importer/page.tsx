@@ -5,7 +5,7 @@ import { FormulaireImport } from '@/features/adminProjets/FormulaireImport';
 import { maintenantServeur } from '@/server/adminLectures';
 import { pageAdmin } from '@/server/sessionAdmin';
 
-export const metadata: Metadata = { title: 'Importer des projets à chiffrer' };
+export const metadata: Metadata = { title: 'Importer des projets' };
 
 /** Back-office › Projets à chiffrer › Importer (D95) : lignes collées → brouillons. */
 export default async function ImporterProjets() {

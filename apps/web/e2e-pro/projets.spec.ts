@@ -236,6 +236,47 @@ test('candidature : lot complet (5 fiches), refus propre avec les autres projets
   await expect(page.getByText('Les autres projets ouverts de votre secteur')).toBeVisible();
 });
 
+test('admin : candidatures par lot, validation, envoi au client, relance et contact', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Back-office : vérifié sur ordinateur');
+  const p = await projetPublie('ouvert', { fiches: { plombier: 1 } });
+  const { db, artisanId } = await proprioPlombier();
+  const { Timestamp } = await admin();
+  const ref = db.doc(chemins.candidature(p.id, artisanId));
+  await ref.set({
+    schemaVersion: 1,
+    artisanId,
+    nomEntreprise: 'Plomberie e2e',
+    lots: ['plombier'],
+    message: 'Disponible cette semaine.',
+    statut: 'presentee',
+    partenaire: false,
+    presenteeLe: Timestamp.now(),
+  });
+  await connecter(page, 'admin@test.local', `/admin/projets?f=tous&id=${p.id}`, 'admin');
+  await expect(page.getByText('Part des projets où le client a contacté').first()).toBeVisible();
+  const cand = page.locator(`[data-candidature="${artisanId}"]`);
+  await expect(page.locator('[data-lot-admin="plombier"]')).toContainText('1/5 fiches');
+  await expect(cand).toContainText('« Disponible cette semaine. »');
+  await expect(page.getByText(/1 fiche à valider/)).toBeVisible();
+  await cand.getByRole('button', { name: 'Valider' }).click();
+  await expect.poll(async () => Boolean((await ref.get()).get('valideeLe'))).toBe(true);
+  await page.getByRole('button', { name: 'Fiches envoyées au client' }).click();
+  await expect.poll(async () => Boolean((await ref.get()).get('envoyeeLe'))).toBe(true);
+  await page.getByRole('button', { name: 'Client relancé' }).click();
+  await expect
+    .poll(async () =>
+      Boolean((await db.doc(chemins.projet(p.id)).get()).get('envoiClient.relanceLe')),
+    )
+    .toBe(true);
+  await cand.getByRole('button', { name: 'Le client a contacté' }).click();
+  await expect.poll(async () => (await ref.get()).get('statut')).toBe('contacte');
+  await expect(page.getByText('Le client a contacté au moins une entreprise.')).toBeVisible();
+  expect(await page.content()).not.toMatch(/\b5 %/);
+});
+
 test('PRJ-06 : l’équipe crée un projet en brouillon puis le publie', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Back-office : vérifié sur ordinateur');
   await connecter(page, 'admin@test.local', '/admin/projets/nouveau', 'admin');

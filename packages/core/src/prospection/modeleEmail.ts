@@ -62,7 +62,7 @@ const textesDe = (m: ModeleEmailEdite) => [
 
 /**
  * Règles de contenu de la prospection : jamais « lead », jamais « abonnement » ni de prix avant
- * l'inscription (PAIEMENTS), « gratuit » toujours avec « 5 % seulement si le client signe » (D95),
+ * l'inscription (PAIEMENTS), aucune commission sur les projets (0 % depuis le 10/12/2026),
  * un lien vers la fiche (reprise et suppression), couleurs lisibles, images en https avec texte.
  */
 export function controlerModeleEmail(
@@ -86,12 +86,9 @@ export function controlerModeleEmail(
   if (/abonnement/i.test(tout))
     return non('Le mot « abonnement » est interdit dans la prospection.');
   if (/€|\beuros?\b/i.test(tout)) return non('Aucun prix avant l’inscription (€ interdit).');
-  // Envoyer un devis sur un projet est gratuit, mais 5 % seulement si le client signe (D95) : dit dans le même texte.
-  const surProjet = (t: string) => /projet|envoy\w+ (votre |un |des |le )?devis/i.test(t);
-  if (textes.some((t) => /gratuit/i.test(t) && surProjet(t) && !/5\s?%/.test(t)))
-    return non(
-      '« Gratuit » à propos d’un projet ou de l’envoi d’un devis doit s’accompagner de « 5 % seulement si le client signe ».',
-    );
+  // Projets : présenter sa fiche est gratuit, 0 % de commission (10/12/2026) ; plus jamais « 5 % ».
+  if (/\b5\s?%/.test(tout))
+    return non('Plus de commission sur les projets : retirez « 5 % » (c’est gratuit, 0 %).');
   if (!HEX.test(m.style.accent) || !HEX.test(m.style.bouton)) return non('Couleur invalide.');
   if (contrasteBlancSur(m.style.bouton) < 4.5)
     return non('Contraste insuffisant : le texte blanc du bouton serait illisible.');

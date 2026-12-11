@@ -6,10 +6,10 @@ import { modele } from '../modele';
  * sans chiffre non sourcé ni promesse : d'où vient l'adresse, ce qu'est la fiche, comment la
  * reprendre ou la faire supprimer. Rien ne part tant que l'interrupteur de l'admin est sur arrêt.
  *
- * Quand un vrai projet à chiffrer est ouvert dans le département de l'entreprise et pour son
- * métier, il passe en premier : c'est la raison la plus concrète de s'inscrire. Sans projet réel,
- * l'email n'en évoque aucun. « Gratuit » n'est jamais écrit sans « 5 % seulement si le client
- * signe » (D95), et le mot « abonnement » n'apparaît pas (PAIEMENTS §1).
+ * Quand un vrai projet est ouvert dans le département de l'entreprise et pour son métier, il passe
+ * en premier : c'est la raison la plus concrète de s'inscrire. Sans projet réel, l'email n'en
+ * évoque aucun. Présenter sa fiche est gratuit, 0 % de commission (10/12/2026), et le mot
+ * « abonnement » n'apparaît pas (PAIEMENTS §1).
  */
 interface Fiche {
   nom: string;
@@ -58,7 +58,7 @@ const origine = (d: Fiche): Bloc =>
   );
 
 const GRATUIT_PROJET =
-  'Envoyer votre devis au client est gratuit : 5 % seulement si le client signe. Inscription gratuite, sans engagement.';
+  'Présenter votre fiche au client est gratuit, 0 % de commission. Inscription gratuite, sans engagement.';
 
 const carteProjet = (p: NonNullable<Fiche['projet']>): Bloc =>
   recap([
@@ -89,7 +89,7 @@ export const modelesProspection = {
       ).slice(0, 59),
     preheader: (d) =>
       d.projet
-        ? `${d.projet.titre}. Envoyer votre devis est gratuit.`
+        ? `${d.projet.titre}. Présenter votre fiche au client est gratuit.`
         : 'Elle est gratuite. Vous pouvez la reprendre ou la faire supprimer.',
     blocs: (d) =>
       avecProjet(d)
@@ -126,7 +126,7 @@ export const modelesProspection = {
   'prospection-demande': modele<Fiche>({
     sujet: (d) => `Nouvelle demande à ${d.projet?.lieu ?? d.ville}`.slice(0, 59),
     preheader: (d) =>
-      `${d.projet?.titre ?? 'Un projet ouvert aux devis'}. Envoyer votre devis est gratuit.`,
+      `${d.projet?.titre ?? 'Un projet ouvert aux artisans'}. Présenter votre fiche au client est gratuit.`,
     blocs: (d) => [
       titre(
         d.distanceKm

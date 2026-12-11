@@ -1,5 +1,10 @@
 import 'server-only';
-import { cheminProjet, vuePubliqueProjet, type VuePubliqueProjet } from '@ph/core/projets';
+import {
+  cheminProjet,
+  departementDe,
+  vuePubliqueProjet,
+  type VuePubliqueProjet,
+} from '@ph/core/projets';
 import { appAdmin, bucketFichiers } from '@ph/firebase/admin';
 import {
   cloturerSiEchus,
@@ -12,7 +17,7 @@ import { nomMetier } from '@/features/pro/metiers';
 import { flagActif } from './flags';
 import { chercherCommunes } from './lieux';
 
-/** Projets à chiffrer (D95) : lectures et services partagés par l'admin, la landing et l'espace. */
+/** Projets : lectures et services partagés par l'admin, la landing et l'espace. */
 
 export const dbProjets = () => getFirestore(appAdmin());
 export const servicesProjets = () => ({ db: dbProjets(), horloge: Date.now });
@@ -51,8 +56,11 @@ export async function projetPublie(numero: number) {
 export async function projetsOuvertsSitemap(): Promise<string[]> {
   if (!(await flagActif('projetsGratuits'))) return [];
   const { docs } = await projetsPublies().catch(() => ({ docs: [] as ProjetDoc[] }));
+  // Pages département : une par département ayant au moins un projet publié.
+  const departements = [...new Set(docs.map((p) => departementDe(p.codePostal)))].sort();
   return [
     '/pro/projets',
+    ...departements.map((d) => `/pro/projets/departement/${d}`),
     ...docs.filter((p) => p.statut === 'ouvert').map((p) => cheminProjet(p.numero)),
   ];
 }

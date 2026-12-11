@@ -1,30 +1,40 @@
-import { formatDate, formatRelatif } from '@ph/core/format';
+import { formatDate, formatEuros, formatRelatif } from '@ph/core/format';
 import { structurerDescription, texteTempsRestant, type VuePubliqueProjet } from '@ph/core/projets';
-import type { PropositionEquipe } from '@ph/firebase/projets';
+import type { CandidatureEquipe, PropositionEquipe } from '@ph/firebase/projets';
 import { Badge } from '@ph/ui';
 import { ArrowSquareOutIcon, LightbulbIcon, XIcon } from '@phosphor-icons/react/ssr';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { ActionsProjet } from './ActionsProjet';
-import { PropositionAdmin } from './PropositionAdmin';
+import { CandidaturesAdmin } from './CandidaturesAdmin';
 
 const LIBELLES = { brouillon: 'Brouillon', ouvert: 'Ouvert', cloture: 'Clôturé' } as const;
 const carte = 'grid gap-3 rounded-[16px] border border-trait bg-blanc p-4';
 
 /** Ce qu'il reste à faire sur ce projet, en une phrase. */
-function prochaineEtape(statut: keyof typeof LIBELLES, props: PropositionEquipe[]) {
+function prochaineEtape(
+  statut: keyof typeof LIBELLES,
+  cands: CandidatureEquipe[],
+  envoye: boolean,
+) {
   if (statut === 'brouillon')
     return 'Relisez le projet (« Modifier » au besoin), puis publiez-le : les artisans du métier et du secteur seront prévenus par email.';
+  const actives = cands.filter((c) => c.statut !== 'retiree');
+  const aValider = actives.filter((c) => !c.valideeLe).length;
+  if (aValider)
+    return `${aValider} fiche${aValider > 1 ? 's' : ''} à valider (SIREN, décennale, message), puis envoyez-les au client.`;
+  const aEnvoyer = actives.filter((c) => !c.envoyeeLe).length;
+  if (aEnvoyer)
+    return `${aEnvoyer} fiche${aEnvoyer > 1 ? 's' : ''} validée${aEnvoyer > 1 ? 's' : ''} à envoyer au client, puis cliquez « Fiches envoyées au client ».`;
+  if (actives.some((c) => c.statut === 'contacte'))
+    return 'Le client a contacté au moins une entreprise.';
+  if (envoye)
+    return 'Fiches envoyées : notez quand le client les consulte ou contacte une entreprise, relancez-le au besoin.';
   if (statut === 'cloture') return 'Projet clôturé : il reste visible comme référence sur le site.';
-  if (props.some((p) => p.statut === 'retenue'))
-    return 'Une entreprise est retenue : suivez la signature puis la commission ci-dessous.';
-  const n = props.filter((p) => p.statut === 'envoyee').length;
-  if (n)
-    return `${n} réponse${n > 1 ? 's' : ''} à étudier : présentez celles qui conviennent, écartez les autres.`;
-  return 'En attente des réponses des artisans.';
+  return 'En attente des fiches des artisans.';
 }
 
-/** Fiche d'un projet dans l'admin (D95) : prochaine étape, contenu, client, réponses triées. */
+/** Fiche d'un projet dans l'admin : prochaine étape, contenu, client, candidatures par lot. */
 export function FicheProjetAdmin({
   id,
   statut,
@@ -32,24 +42,28 @@ export function FicheProjetAdmin({
   vue,
   client,
   propositions,
+  candidatures,
+  envoiClient,
   peutGerer,
   voitClient,
   maintenant,
   fermer,
-  confiePar,
 }: {
   id: string;
   statut: 'brouillon' | 'ouvert' | 'cloture';
   dejaPublie: boolean;
   vue: VuePubliqueProjet;
   client: Record<string, unknown> | null;
+  /** Anciennes propositions de devis (avant le 10/12/2026), en lecture seule. */
   propositions: PropositionEquipe[];
+  candidatures: CandidatureEquipe[];
+  envoiClient: { envoyeLe?: number | undefined; relanceLe?: number | undefined };
   peutGerer: boolean;
   voitClient: boolean;
   maintenant: number;
   fermer: string;
-  confiePar?: string | undefined;
 }) {
+  const quand = (ms: number | undefined) => (ms ? formatRelatif(ms, maintenant) : undefined);
   const ligne = (l: string, v: string | null | undefined) =>
     v ? (
       <div className="grid gap-0.5">
@@ -98,30 +112,32 @@ export function FicheProjetAdmin({
           />
           <span>
             <strong>Prochaine étape · </strong>
-            {prochaineEtape(statut, propositions)}
+            {prochaineEtape(statut, candidatures, Boolean(envoiClient.envoyeLe))}
           </span>
         </p>
-        {peutGerer ? <ActionsProjet projetId={id} statut={statut} dejaPublie={dejaPublie} /> : null}
+        {peutGerer ? (
+          <ActionsProjet
+            projetId={id}
+            statut={statut}
+            dejaPublie={dejaPublie}
+            envoye={Boolean(envoiClient.envoyeLe)}
+          />
+        ) : null}
       </header>
-      {confiePar ? (
-        <p className="m-0 rounded-[12px] border border-trait bg-blanc p-3 text-sm">
-          Projet confié par <strong>{confiePar}</strong> : présentez-lui les réponses qui
-          conviennent, c’est elle qui choisit son partenaire (5 % pour le partenaire retenu).
-        </p>
-      ) : null}
       <dl className={`${carte} m-0 sm:grid-cols-3`}>
         {ligne('Secteur', vue.lieu)}
         {ligne('Budget', vue.budget)}
         {ligne('Délai', vue.delai)}
         {vue.fin
           ? ligne(
-              'Fin des réponses',
+              'Fin des candidatures',
               `${formatDate(vue.fin, 'dateHeure')} (dans ${texteTempsRestant(vue.fin, maintenant)})`,
             )
           : null}
         {ligne('Surface', vue.surface)}
         {ligne('Métiers', [vue.metier, ...vue.metiersSecondaires].join(', '))}
-        {confiePar ? ligne('Origine', `Confié par ${confiePar}`) : null}
+        {ligne('Fiches envoyées au client', quand(envoiClient.envoyeLe) ?? 'pas encore')}
+        {ligne('Client relancé', quand(envoiClient.relanceLe))}
       </dl>
       <details className={carte}>
         <summary className="min-h-11 cursor-pointer content-center font-bold">
@@ -157,42 +173,50 @@ export function FicheProjetAdmin({
           <p className="m-0 text-sm text-neutre-700">Coordonnées masquées pour votre rôle.</p>
         )}
       </section>
-      <section className="grid gap-3">
-        <h3 className="m-0 text-lg">
-          Réponses des artisans ({propositions.length})
-          <span className="block text-sm font-normal text-neutre-700">
-            Triées par correspondance avec le projet
-          </span>
-        </h3>
-        {propositions.length === 0 ? (
-          <p className="m-0 rounded-[12px] border border-dashed border-neutre-400 p-4 text-center text-sm text-neutre-700">
-            Aucune réponse pour l’instant.
-          </p>
-        ) : (
-          <ul className="m-0 grid list-none gap-3 p-0">
+      <CandidaturesAdmin
+        projetId={id}
+        lots={vue.lots}
+        peutGerer={peutGerer}
+        candidatures={candidatures.map((c) => ({
+          artisanId: c.artisanId,
+          nomEntreprise: c.nomEntreprise,
+          lots: c.lots,
+          message: c.message,
+          statut: c.statut,
+          partenaire: c.partenaire,
+          moderee: c.moderee,
+          presentee: formatRelatif(c.presenteeLe, maintenant),
+          ...(c.valideeLe ? { validee: quand(c.valideeLe)! } : {}),
+          ...(c.envoyeeLe ? { envoyee: quand(c.envoyeeLe)! } : {}),
+          ...(c.vueLe ? { vue: quand(c.vueLe)! } : {}),
+          ...(c.contacteLe ? { contacte: quand(c.contacteLe)! } : {}),
+        }))}
+      />
+      {propositions.length ? (
+        <details className={carte}>
+          <summary className="min-h-11 cursor-pointer content-center font-bold">
+            Anciennes propositions de devis ({propositions.length}, lecture seule)
+          </summary>
+          <ul className="m-0 grid list-none gap-2 p-0">
             {propositions.map((p) => (
-              <PropositionAdmin
-                key={p.artisanId}
-                projetId={id}
-                peutGerer={peutGerer}
-                confiePar={confiePar}
-                p={{
-                  artisanId: p.artisanId,
-                  nomEntreprise: p.nomEntreprise,
-                  montantHtCentimes: p.montantHtCentimes,
-                  message: p.message,
-                  statut: p.statut,
-                  correspondance: p.correspondance,
-                  envoyee: formatRelatif(p.envoyeeLe, maintenant),
-                  lienPdf: `/admin/projets/${id}/propositions/${p.artisanId}/pdf`,
-                  lienFiche: `/admin/artisans?id=${p.artisanId}`,
-                  ...(p.signature ? { signature: p.signature } : {}),
-                }}
-              />
+              <li key={p.artisanId} className="grid gap-0.5 border-t border-trait pt-2 text-sm">
+                <span>
+                  <strong>{p.nomEntreprise}</strong> · {formatEuros(p.montantHtCentimes)} HT ·{' '}
+                  {formatRelatif(p.envoyeeLe, maintenant)}
+                </span>
+                {p.message ? <span className="text-neutre-700">{p.message}</span> : null}
+                <Link
+                  href={`/admin/projets/${id}/propositions/${p.artisanId}/pdf` as Route}
+                  target="_blank"
+                  className="font-semibold text-accent-700"
+                >
+                  PDF
+                </Link>
+              </li>
             ))}
           </ul>
-        )}
-      </section>
+        </details>
+      ) : null}
     </section>
   );
 }

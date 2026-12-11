@@ -285,3 +285,94 @@ export async function lireCandidaturesArtisan(db: Firestore, artisanId: string) 
     }),
   );
 }
+
+/**
+ * Le propriétaire a envoyé les fiches au client (ou l'a relancé), lui-même : la date est notée sur
+ * le projet ; à l'envoi, les candidatures validées pas encore envoyées le sont. Audité.
+ */
+export async function marquerEnvoiClient(
+  s: Services,
+  e: { acteurUid: string; projetId: string; quoi: 'envoi' | 'relance' },
+): Promise<void> {
+  const refProjet = s.db.collection(collections.projets).doc(e.projetId);
+  const t0 = Timestamp.fromMillis(s.horloge());
+  await s.db.runTransaction(async (t) => {
+    const [p, cands] = await Promise.all([
+      t.get(refProjet),
+      t.get(s.db.collection(chemins.candidatures(e.projetId))),
+    ]);
+    if (!p.exists) throw new ErreurMetier('INTROUVABLE');
+    if (e.quoi === 'relance' && !p.get('envoiClient.envoyeLe'))
+      throw new ErreurMetier('PRECONDITION', 'Envoyez d’abord les fiches au client.');
+    t.update(refProjet, {
+      [e.quoi === 'envoi' ? 'envoiClient.envoyeLe' : 'envoiClient.relanceLe']: t0,
+      updatedAt: t0,
+    });
+    if (e.quoi === 'envoi')
+      for (const c of cands.docs)
+        if (c.get('statut') !== 'retiree' && c.get('valideeLe') && !c.get('envoyeeLe'))
+          t.update(c.ref, { envoyeeLe: t0, updatedAt: t0 });
+    auditerAdmin(
+      s.db,
+      {
+        acteurUid: e.acteurUid,
+        action: e.quoi === 'envoi' ? 'adminEnvoiClientProjet' : 'adminRelanceClientProjet',
+        cible: refProjet.path,
+      },
+      s.horloge(),
+      t,
+    );
+  });
+}
+
+export interface SuiviPeriode {
+  jours: number;
+  projetsPublies: number;
+  fichesPresentees: number;
+  /** Fiches par projet publié, une décimale ; `null` sans projet. */
+  moyenneFiches: number | null;
+  /** Part des projets publiés où le client a contacté au moins un artisan (0–100) ; `null` sans projet. */
+  partContactes: number | null;
+  nouveauxArtisans: number;
+}
+
+/** Tableau de suivi de l'admin : 7 et 30 derniers jours (lectures bornées aux projets récents). */
+export async function suiviCandidatures(
+  db: Firestore,
+  maintenant: number,
+): Promise<SuiviPeriode[]> {
+  const J = 86_400_000;
+  const depuis30 = Timestamp.fromMillis(maintenant - 30 * J);
+  const [projets, artisans] = await Promise.all([
+    db.collection(collections.projets).where('publieLe', '>=', depuis30).get(),
+    db.collection(collections.artisans).where('acquisition.source', '==', 'projets').get(),
+  ]);
+  const candidatures = await Promise.all(
+    projets.docs.map(async (p) => ({
+      publie: (p.get('publieLe') as Timestamp).toMillis(),
+      cands: (await db.collection(chemins.candidatures(p.id)).get()).docs.filter(
+        (c) => c.get('statut') !== 'retiree',
+      ),
+    })),
+  );
+  const inscrits = artisans.docs
+    .map((a) => ms(a.get('acquisition.landingAt')) ?? ms(a.get('createdAt')) ?? 0)
+    .filter(Boolean);
+  return [7, 30].map((jours) => {
+    const debut = maintenant - jours * J;
+    const dansPeriode = candidatures.filter((p) => p.publie >= debut);
+    const fiches = dansPeriode.reduce((n, p) => n + p.cands.length, 0);
+    const contactes = dansPeriode.filter((p) =>
+      p.cands.some((c) => c.get('statut') === 'contacte'),
+    ).length;
+    const n = dansPeriode.length;
+    return {
+      jours,
+      projetsPublies: n,
+      fichesPresentees: fiches,
+      moyenneFiches: n ? Math.round((fiches / n) * 10) / 10 : null,
+      partContactes: n ? Math.round((contactes / n) * 100) : null,
+      nouveauxArtisans: inscrits.filter((t) => t >= debut).length,
+    };
+  });
+}

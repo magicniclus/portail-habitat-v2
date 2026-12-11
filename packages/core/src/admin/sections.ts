@@ -77,7 +77,7 @@ export const SECTIONS_ADMIN: readonly SectionAdmin[] = [
   },
   {
     id: 'projets',
-    libelle: 'Projets à chiffrer',
+    libelle: 'Projets',
     chemin: 'projets',
     lecture: ['projets.lire'],
     icone: 'M4 5h16v14H4zM4 9h16M9 13h6M9 16h4',

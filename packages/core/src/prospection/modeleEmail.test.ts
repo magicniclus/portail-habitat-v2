@@ -60,27 +60,27 @@ describe('contrôle d’un modèle d’email de prospection', () => {
     /prix|€/i,
   );
   refus(
-    '« gratuit » sans la mention des 5 %',
+    'une commission sur les projets (plus de 5 % depuis le 10/12/2026)',
     {
       ...BON,
       blocs: [
         ...BON.blocs,
-        { type: 'paragraphe', texte: 'Envoyer un devis sur ce projet est gratuit' },
+        { type: 'paragraphe', texte: 'Gratuit : 5 % seulement si le client signe.' },
       ],
     },
-    /gratuit/i,
+    /commission|0 %/i,
   );
-  it('accepte « gratuit » avec la mention des 5 %', () => {
+  it('accepte « gratuit » pour présenter sa fiche sur un projet', () => {
     const m = {
       ...BON,
       blocs: [
         ...BON.blocs,
-        { type: 'paragraphe', texte: 'Gratuit : 5 % seulement si le client signe.' } as const,
+        { type: 'paragraphe', texte: 'Présenter votre fiche sur ce projet est gratuit.' } as const,
       ],
     };
     expect(controlerModeleEmail(m)).toEqual({ ok: true });
   });
-  it('« gratuit » pour les devis et factures de l’outil est permis sans les 5 %', () => {
+  it('« gratuit » pour les devis et factures de l’outil est permis', () => {
     const m = {
       ...BON,
       blocs: [
