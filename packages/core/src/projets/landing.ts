@@ -51,7 +51,7 @@ export const LANDING_PROJETS = {
     },
     {
       q: 'Comment le client me contacte-t-il ?',
-      r: 'Il reçoit les fiches présentées et contacte directement l’artisan qu’il a choisi, depuis sa fiche.',
+      r: 'Il reçoit la fiche des artisans proposés et appelle directement celui qu’il a choisi.',
     },
     {
       q: 'Combien d’artisans par projet ?',
