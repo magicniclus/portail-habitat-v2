@@ -85,14 +85,14 @@ describe('candidatures : message au client', () => {
 });
 
 describe('candidatures : ordre présenté au client', () => {
-  it('partenaires d’abord, puis par date de présentation', () => {
+  it('par ordre d’arrivée seulement : aucune distinction entre formules (11/12/2026)', () => {
     const c = [
       { id: 'a', partenaire: false, presenteeLe: 1 },
       { id: 'b', partenaire: true, presenteeLe: 3 },
       { id: 'c', partenaire: false, presenteeLe: 0 },
       { id: 'd', partenaire: true, presenteeLe: 2 },
     ];
-    expect(ordreCandidatures(c).map((x) => x.id)).toEqual(['d', 'b', 'c', 'a']);
+    expect(ordreCandidatures(c).map((x) => x.id)).toEqual(['c', 'a', 'd', 'b']);
   });
 });
 

@@ -2,7 +2,7 @@
  * Candidatures sur les projets (décision du propriétaire du 10/12/2026, remplace les propositions
  * de devis de D95) : l'artisan présente sa fiche, avec s'il le veut un mot pour le client.
  * Gratuit, 0 % de commission. 5 fiches au plus par lot (un lot = un métier du projet) ;
- * les partenaires (Tout inclus) sont montrés en premier au client et comptent dans la limite.
+ * aucune distinction entre formules gratuite et payantes : les fiches sont montrées par ordre d'arrivée.
  */
 
 export const LIMITE_FICHES_LOT = 5;
@@ -82,11 +82,10 @@ export function verifierMessageCandidature(texte: string): string | null {
   return null;
 }
 
-/** Ordre présenté au client : partenaires d'abord, puis par date de présentation. */
-export function ordreCandidatures<T extends { partenaire: boolean; presenteeLe: number }>(
-  liste: readonly T[],
-): T[] {
-  return [...liste].sort(
-    (a, b) => Number(b.partenaire) - Number(a.partenaire) || a.presenteeLe - b.presenteeLe,
-  );
+/**
+ * Ordre présenté au client : par ordre d'arrivée seulement. Aucune distinction entre les formules
+ * gratuite et payantes (décision du propriétaire du 11/12/2026).
+ */
+export function ordreCandidatures<T extends { presenteeLe: number }>(liste: readonly T[]): T[] {
+  return [...liste].sort((a, b) => a.presenteeLe - b.presenteeLe);
 }

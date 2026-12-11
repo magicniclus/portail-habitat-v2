@@ -13,7 +13,6 @@ export interface CandidatureVue {
   lots: string[];
   message: string;
   statut: StatutCandidature;
-  partenaire: boolean;
   moderee: boolean;
   /** Dates déjà formatées (« il y a 2 h », « 10/12/2026 »). */
   presentee: string;
@@ -72,7 +71,6 @@ function Candidature({
     >
       <div className="flex flex-wrap items-center gap-2">
         <strong>{c.nomEntreprise}</strong>
-        {c.partenaire ? <Badge tone="succes">Partenaire</Badge> : null}
         <Badge tone={TONS[c.statut]}>{LIBELLES_CANDIDATURE[c.statut]}</Badge>
         {c.validee ? null : retiree ? null : <Badge tone="attention">À valider</Badge>}
         <Link
@@ -157,7 +155,7 @@ function Candidature({
   );
 }
 
-/** Candidatures d'un projet, par lot, dans l'ordre où le client les verra (partenaires d'abord). */
+/** Candidatures d'un projet, par lot, dans l'ordre où le client les verra (par ordre d'arrivée). */
 export function CandidaturesAdmin({
   projetId,
   lots,
@@ -175,7 +173,7 @@ export function CandidaturesAdmin({
       <h3 className="m-0 text-lg">
         Candidatures ({candidatures.length - retirees.length})
         <span className="block text-sm font-normal text-neutre-700">
-          Par lot, partenaires d’abord : l’ordre dans lequel le client les verra.
+          Par lot, par ordre d’arrivée : l’ordre dans lequel le client les verra.
         </span>
       </h3>
       {lots.map((lot) => {

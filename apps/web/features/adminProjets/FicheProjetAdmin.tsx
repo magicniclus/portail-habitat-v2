@@ -183,7 +183,6 @@ export function FicheProjetAdmin({
           lots: c.lots,
           message: c.message,
           statut: c.statut,
-          partenaire: c.partenaire,
           moderee: c.moderee,
           presentee: formatRelatif(c.presenteeLe, maintenant),
           ...(c.valideeLe ? { validee: quand(c.valideeLe)! } : {}),

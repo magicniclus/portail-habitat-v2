@@ -172,7 +172,7 @@ export interface CandidatureEquipe {
 
 const ms = (v: unknown) => (v instanceof Timestamp ? v.toMillis() : undefined);
 
-/** Candidatures d'un projet, dans l'ordre où le client les verra (partenaires d'abord). */
+/** Candidatures d'un projet, dans l'ordre où le client les verra (par ordre d'arrivée). */
 export async function lireCandidaturesEquipe(
   db: Firestore,
   projetId: string,
