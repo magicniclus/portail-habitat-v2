@@ -20,6 +20,10 @@ import { styleSerifTitres } from '@/features/vitrine/serifTitres';
 import { maintenantServeur } from '@/server/adminLectures';
 import { flagActif } from '@/server/flags';
 import { projetPublie, projetsPublies } from '@/server/projets';
+import { peut } from '@ph/core/equipe';
+import { BlocCandidature } from '@/features/projetsPro/BlocCandidature';
+import { lireProjetPourCandidater } from '@/server/projetsEspace';
+import { lireSessionPro } from '@/server/sessionPro';
 
 // Rendue à chaque visite : statut, places restantes et échéance toujours à jour.
 export const dynamic = 'force-dynamic';
@@ -46,9 +50,33 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-/** Bloc d'action : échéance, places du lot, formulaire ; fermé ou complet : projets ouverts. */
-function BlocAction({ v, suffixe }: { v: VuePubliqueProjet; suffixe: string }) {
+type Candidater = NonNullable<Awaited<ReturnType<typeof lireProjetPourCandidater>>>;
+
+/**
+ * Bloc d'action : échéance, places du lot, formulaire ; artisan connecté : le bloc de candidature
+ * (ou « Fiche présentée ») ; fermé ou complet : projets ouverts du département.
+ */
+function BlocAction({
+  v,
+  suffixe,
+  connecte,
+  maintenant,
+}: {
+  v: VuePubliqueProjet;
+  suffixe: string;
+  connecte: Candidater | null;
+  maintenant: number;
+}) {
   const principal = v.lots[0];
+  if (connecte?.candidature)
+    return (
+      <p className="m-0 rounded-[16px] bg-blanc p-5 text-center text-[17px] font-bold text-texte">
+        Fiche présentée sur ce projet.{' '}
+        <Link href={'/pro/projets-a-chiffrer#candidatures' as Route} className="text-accent-700">
+          Mes candidatures
+        </Link>
+      </p>
+    );
   if (!v.ouvert)
     return (
       <div className="grid gap-3 rounded-[16px] border border-trait bg-blanc p-5 text-texte shadow-sm">
@@ -64,7 +92,17 @@ function BlocAction({ v, suffixe }: { v: VuePubliqueProjet; suffixe: string }) {
   return (
     <>
       {v.fin ? <RappelFin fin={v.fin} /> : null}
-      {principal ? (
+      {connecte && connecte.lots.length ? (
+        <BlocCandidature
+          projet={v}
+          lots={connecte.lots}
+          fiche={connecte.fiche}
+          dernierMessage={connecte.dernierMessage}
+          autres={connecte.autres}
+          maintenant={maintenant}
+        />
+      ) : null}
+      {connecte && connecte.lots.length ? null : principal ? (
         <p
           data-compteur-lot
           className="m-0 text-center text-[15px] font-semibold text-blanc"
@@ -74,7 +112,7 @@ function BlocAction({ v, suffixe }: { v: VuePubliqueProjet; suffixe: string }) {
           {principal.presentees > 1 ? 's' : ''} sur {principal.limite}
         </p>
       ) : null}
-      <div data-formulaire-landing>
+      <div data-formulaire-landing hidden={Boolean(connecte?.lots.length)}>
         <FormulaireInscription
           key={suffixe}
           groupes={groupesMetiers()}
@@ -107,20 +145,33 @@ export default async function PageProjet({ params }: { params: Params }) {
   if (!p) notFound();
   const v = p.vue;
   const autres = (await projetsPublies().catch(() => ({ vues: [] as VuePubliqueProjet[] }))).vues;
+  const maintenant = maintenantServeur();
+  // Artisan connecté (et autorisé à répondre) : le bloc de candidature remplace le formulaire.
+  const session = await lireSessionPro().catch(() => null);
+  const active = session?.espace.active;
+  const connecte =
+    active && peut(active.membre, 'demandes.repondre')
+      ? await lireProjetPourCandidater(active.artisanId, v.numero, maintenant)
+      : null;
   return (
     <>
       <EnTeteLanding bandeau={L.bandeau} />
       <main style={styleSerifTitres}>
         <SuiviProjet numero={v.numero} lots={v.lots} />
-        <HeroProjet v={v} formulaire={<BlocAction v={v} suffixe="haut" />} />
+        <HeroProjet
+          v={v}
+          formulaire={
+            <BlocAction v={v} suffixe="haut" connecte={connecte} maintenant={maintenant} />
+          }
+        />
         <SectionMaison v={v} />
         <ParcoursProjet v={v} />
         <section className="bg-nuit py-[clamp(28px,4vw,56px)] text-blanc">
           <div className={`${conteneur} mx-auto grid max-w-[520px] gap-3`}>
-            <BlocAction v={v} suffixe="bas" />
+            <BlocAction v={v} suffixe="bas" connecte={connecte} maintenant={maintenant} />
           </div>
         </section>
-        <ProjetsProches v={v} projets={autres} maintenant={maintenantServeur()} />
+        <ProjetsProches v={v} projets={autres} maintenant={maintenant} />
       </main>
       <PiedPublic {...piedPro} variantLogo="pro" clair />
       <div aria-hidden="true" className="h-[76px] md:hidden" />

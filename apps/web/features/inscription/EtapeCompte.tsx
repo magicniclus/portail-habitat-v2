@@ -104,7 +104,7 @@ export function EtapeCompte({
         </h1>
         <p className="m-0 text-[15px] leading-[23px] text-neutre-800">
           {projet
-            ? 'Dernière étape avant d’envoyer votre proposition.'
+            ? 'Dernière étape avant de présenter votre fiche.'
             : 'Dernière étape avant de recevoir vos demandes.'}
         </p>
       </div>

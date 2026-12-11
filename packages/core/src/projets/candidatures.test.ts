@@ -104,3 +104,24 @@ describe('candidatures : projet complet et libellés', () => {
     expect(LIBELLES_CANDIDATURE.contacte).toBe('Le client vous a contacté');
   });
 });
+
+describe('candidatures : entrée « présenter ma fiche »', async () => {
+  const { entreePresenterFiche } = await import('../schemas');
+  it('message facultatif ; coordonnées refusées ; au moins un lot', () => {
+    expect(entreePresenterFiche.parse({ numero: 1760, lots: ['menuisier'] })).toEqual({
+      numero: 1760,
+      lots: ['menuisier'],
+      message: '',
+    });
+    const r = entreePresenterFiche.safeParse({
+      numero: 1760,
+      lots: ['menuisier'],
+      message: 'Appelez le 0612345678',
+    });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.message).toBe(
+      'Le client vous contactera via votre fiche, inutile d’ajouter vos coordonnées.',
+    );
+    expect(entreePresenterFiche.safeParse({ numero: 1760, lots: [] }).success).toBe(false);
+  });
+});
