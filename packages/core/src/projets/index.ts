@@ -1,6 +1,7 @@
 import { formatEuros, formatFourchette, formatRelatif } from '../format';
 import { distanceKm, type Point } from '../matching';
 import type { DELAIS_PROJET, ORIGINES_PROJET, STATUTS_PROPOSITION } from '../schemas/projets';
+import { etatLots } from './candidatures';
 
 /**
  * Projets à chiffrer (décision D95) : numéros, commission du canal, vue publique sans donnée du
@@ -94,6 +95,10 @@ export interface ProjetLu {
   /** Clôture automatique prévue (projet ouvert). */
   clotureAutoLe?: Date | undefined;
   nbPropositions: number;
+  /** Fiches présentées par lot (candidatures) ; absent sur les projets plus anciens. */
+  fichesParLot?: Record<string, number> | undefined;
+  /** Tous les lots ont leurs 5 fiches. */
+  complet?: boolean | undefined;
 }
 
 export const CHAMPS_PUBLICS_PROJET = [
@@ -117,6 +122,8 @@ export const CHAMPS_PUBLICS_PROJET = [
   'fin',
   'budgetMax',
   'publieMs',
+  'lots',
+  'complet',
 ] as const;
 
 export interface VuePubliqueProjet {
@@ -144,6 +151,10 @@ export interface VuePubliqueProjet {
   budgetMax: number | null;
   /** Publication (ms) : tri par date et badge « Nouveau ». */
   publieMs: number | null;
+  /** Fiches présentées par lot (un lot = un métier) : chiffres seulement, jamais d'entreprise. */
+  lots: { id: string; nom: string; presentees: number; limite: number; complet: boolean }[];
+  /** Tous les lots sont complets : plus de candidature (le projet reste affiché). */
+  complet: boolean;
 }
 
 function texteBudget(min?: number, max?: number): string {
@@ -161,7 +172,10 @@ export function vuePubliqueProjet(
   const nom = (id: string) => ctx.nomMetier(id) ?? id;
   const departement = departementDe(p.codePostal);
   const fin = finProjet(p);
-  const ouvert = p.statut === 'ouvert' && (fin === null || fin > ctx.maintenant);
+  const lots = etatLots(p, p.fichesParLot);
+  const complet = p.complet === true || lots.every((l) => l.complet);
+  // Fermé aux candidatures : échéance passée ou tous les lots complets.
+  const ouvert = p.statut === 'ouvert' && !complet && (fin === null || fin > ctx.maintenant);
   return {
     numero: p.numero,
     lien: cheminProjet(p.numero),
@@ -184,6 +198,14 @@ export function vuePubliqueProjet(
     fin: ouvert ? fin : null,
     budgetMax: p.budgetMaxCentimes ?? p.budgetMinCentimes ?? null,
     publieMs: p.publieLe ? p.publieLe.getTime() : null,
+    lots: lots.map((l) => ({
+      id: l.lot,
+      nom: nom(l.lot),
+      presentees: l.presentees,
+      limite: l.limite,
+      complet: l.complet,
+    })),
+    complet,
   };
 }
 
@@ -289,3 +311,4 @@ export function conseilsFicheProjets(f: ContenuFicheProjets) {
 }
 export { LANDING_PROJETS } from './landing';
 export * from './import';
+export * from './candidatures';

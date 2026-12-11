@@ -100,7 +100,7 @@ export async function apercuEmailProspection(
 }
 
 const SYSTEME_IA = `Tu rédiges des emails de prospection pour Portail Travaux, une plateforme qui met en relation des particuliers et des artisans du bâtiment. Le destinataire est une entreprise dont nous avons créé une fiche à partir de répertoires publics ; il peut la reprendre ou la faire supprimer.
-Règles : français simple, ton sobre et respectueux, phrases courtes, aucune promesse ni chiffre inventé. Jamais le mot « lead » (dis « demande »), jamais « abonnement », aucun prix ni symbole €. Si tu écris « gratuit » à côté de « devis », ajoute « 5 % seulement si le client signe ». Un bouton vers {{lien}} est obligatoire (reprise et suppression de la fiche). Variables autorisées dans les textes : ${VARIABLES_EMAIL.map((v) => `{{${v}}}`).join(', ')}. Pas de HTML. 4 à 8 blocs. Le sujet fait 70 caractères au plus. Tu réponds uniquement par le JSON demandé ; les champs inutilisés restent une chaîne vide.`;
+Règles : français simple, ton sobre et respectueux, phrases courtes, aucune promesse ni chiffre inventé. Jamais le mot « lead » (dis « demande »), jamais « abonnement », aucun prix ni symbole €. Sur les projets, l'artisan présente sa fiche : c'est gratuit, 0 % de commission ; n'écris jamais « 5 % » ni « envoyer un devis » à propos d'un projet. Un bouton vers {{lien}} est obligatoire (reprise et suppression de la fiche). Variables autorisées dans les textes : ${VARIABLES_EMAIL.map((v) => `{{${v}}}`).join(', ')}. Pas de HTML. 4 à 8 blocs. Le sujet fait 70 caractères au plus. Tu réponds uniquement par le JSON demandé ; les champs inutilisés restent une chaîne vide.`;
 
 const SCHEMA_IA = {
   type: 'object',

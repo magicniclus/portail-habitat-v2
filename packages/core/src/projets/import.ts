@@ -605,6 +605,10 @@ const TRAVAUX_DU_LOT: Record<string, Travaux> = {
   Isolation: 'isolation',
   'Panneaux solaires': 'solaire',
   Ventilation: 'ventilation',
+  Fenêtres: 'menuiserie',
+  Poêle: 'poele',
+  'VMC double flux': 'vmc-double-flux',
+  'Chauffe-eau solaire': 'chauffe-eau-solaire',
 };
 
 /**

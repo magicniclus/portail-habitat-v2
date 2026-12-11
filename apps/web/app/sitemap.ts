@@ -33,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(dessin && dessinPublic
       ? [routes.planMaison as string, ...GUIDES_PLAN.map((g) => routes.planMaisonGuide(g.slug))]
       : []),
-    // Projets à chiffrer (D95) : la landing et chaque projet ouvert, quand le canal est ouvert.
+    // Projets : la landing, les pages département et chaque projet ouvert, quand le canal est ouvert.
     ...projets,
   ];
   // Référencement local : index, métiers, pages de secteur indexées du registre (métier × commune

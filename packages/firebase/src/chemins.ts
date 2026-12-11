@@ -167,6 +167,8 @@ export const chemins = {
   clientProjet: (id: string) => `projets/${id}/prive/client`,
   propositions: (id: string) => `projets/${id}/propositions`,
   proposition: (id: string, artisanId: string) => `projets/${id}/propositions/${artisanId}`,
+  candidatures: (id: string) => `projets/${id}/candidatures`,
+  candidature: (id: string, artisanId: string) => `projets/${id}/candidatures/${artisanId}`,
   compteurProjets: () => 'compteurs/projets',
   deblocage: (aoId: string, artisanId: string) => `appelsOffres/${aoId}/deblocages/${artisanId}`,
   reponse: (aoId: string, artisanId: string) => `appelsOffres/${aoId}/reponses/${artisanId}`,
@@ -241,6 +243,8 @@ export const GROUPE_ATTRIBUTIONS = 'attributions';
 
 /** Collection group des propositions sur projet (`projets/{id}/propositions/{artisanId}`). */
 export const GROUPE_PROPOSITIONS = 'propositions';
+/** Collection group des candidatures sur projet (`projets/{id}/candidatures/{artisanId}`). */
+export const GROUPE_CANDIDATURES = 'candidatures';
 
 /** Chemins Storage (storage.rules) : fichiers de l'entreprise. */
 export const fichiers = {

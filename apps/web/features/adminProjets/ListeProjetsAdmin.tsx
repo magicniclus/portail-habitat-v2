@@ -12,8 +12,12 @@ export interface LigneProjetAdmin {
   titre: string;
   lieu: string;
   statut: 'brouillon' | 'ouvert' | 'cloture';
-  confie: boolean;
-  nbPropositions: number;
+  /** Fiches par lot : « Plomberie 3/5 · Électricité 0/5 ». */
+  fiches: string;
+  /** Tous les lots sont complets. */
+  complet: boolean;
+  /** Envoi des fiches au client : pas encore, envoyées ou client relancé. */
+  envoi: string;
   /** « 29/11/2026 » : publication (prévue pour un brouillon). */
   date: string;
   /** Clôture automatique d'un projet ouvert (« 07/12/2026 »), ou `null`. */
@@ -25,7 +29,7 @@ export interface LigneProjetAdmin {
 const STATUTS = {
   brouillon: ['Brouillon', 'attention'],
   ouvert: ['Ouvert', 'succes'],
-  cloture: ['Clôturé', 'neutre'],
+  cloture: ['Fermé', 'neutre'],
 } as const;
 
 /**
@@ -119,20 +123,22 @@ export function ListeProjetsAdmin({
                 </span>
                 <span className="truncate text-[13px] text-neutre-700">
                   {x.lieu}
-                  {x.confie ? ' · confié par une entreprise' : ''}
                   {compacte
                     ? ''
                     : ` · ${x.statut === 'brouillon' ? 'publication prévue le' : 'publié le'} ${x.date}${x.fin ? ` · fin le ${x.fin}` : ''}`}
                 </span>
               </Link>
               {compacte ? null : (
-                <span className="w-28 flex-none text-right text-sm text-neutre-800 max-md:hidden">
-                  {x.nbPropositions
-                    ? `${x.nbPropositions} réponse${x.nbPropositions > 1 ? 's' : ''}`
-                    : '—'}
+                <span className="grid w-56 flex-none gap-0.5 text-right text-[13px] text-neutre-800 max-md:hidden">
+                  <span data-fiches>{x.fiches}</span>
+                  <span>Client : {x.envoi}</span>
                 </span>
               )}
-              <Badge tone={STATUTS[x.statut][1]}>{STATUTS[x.statut][0]}</Badge>
+              {x.statut === 'ouvert' && x.complet ? (
+                <Badge tone="attention">Complet</Badge>
+              ) : (
+                <Badge tone={STATUTS[x.statut][1]}>{STATUTS[x.statut][0]}</Badge>
+              )}
             </li>
           ))}
         </ul>

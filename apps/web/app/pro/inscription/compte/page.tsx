@@ -33,7 +33,7 @@ export default async function PageCompte() {
         ouvert ? (
           <RappelProjet
             projet={ouvert}
-            reste="Dernière étape : votre entreprise et votre compte. Ensuite, vous envoyez votre proposition."
+            reste="Dernière étape : votre entreprise et votre compte. Ensuite, vous présentez votre fiche."
           />
         ) : undefined
       }

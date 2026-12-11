@@ -1,0 +1,130 @@
+import { LANDING_PROJETS as L, type VuePubliqueProjet } from '@ph/core/projets';
+import { cn } from '@ph/ui';
+import { FaqLanding } from '@/features/landings/FaqLanding';
+import { EnTeteLanding } from '@/features/landings/Sections';
+import { bande, conteneur, titre2 } from '@/features/landings/styles';
+import { FormulaireInscription } from '@/features/pro/FormulaireInscription';
+import { chantiersParMetier, groupesMetiers } from '@/features/pro/metiers';
+import { piedPro } from '@/features/pro/navigation';
+import { JsonLd } from '@/features/vitrine/JsonLd';
+import { PiedPublic } from '@/features/vitrine/PiedPublic';
+import { faqPage } from '@/features/vitrine/seo';
+import { styleSerifTitres } from '@/features/vitrine/serifTitres';
+import { CatalogueProjets } from './CatalogueProjets';
+
+/** Quadrillage de plan sur fond nuit (comme l'en-tête d'un projet). */
+const FOND = {
+  backgroundImage: [
+    'linear-gradient(color-mix(in srgb, var(--color-blanc) 6%, transparent) 1px, transparent 1px)',
+    'linear-gradient(90deg, color-mix(in srgb, var(--color-blanc) 6%, transparent) 1px, transparent 1px)',
+  ].join(', '),
+  backgroundSize: '32px 32px, 32px 32px',
+};
+
+/**
+ * Liste des projets (10/12/2026), France entière ou un département : en-tête très court pour que le
+ * premier projet soit visible sans défiler sur un téléphone (390 × 844), puis les filtres et les
+ * cartes compactes ; en bas, « Comment ça marche », les alertes et la FAQ.
+ */
+export function PageListeProjets({
+  vues,
+  maintenant,
+  metier,
+  dept,
+  departementFixe,
+  nomDepartement,
+}: {
+  vues: VuePubliqueProjet[];
+  maintenant: number;
+  metier?: string;
+  dept?: string;
+  departementFixe?: string;
+  nomDepartement?: string;
+}) {
+  const ouverts = vues.filter((v) => v.ouvert).length;
+  return (
+    <>
+      <JsonLd donnees={faqPage(L.faq)} />
+      <EnTeteLanding bandeau={L.bandeau} />
+      <main style={styleSerifTitres}>
+        <section className="bg-nuit text-blanc" style={FOND}>
+          <div className={cn(conteneur, 'grid gap-1.5 py-4 md:gap-2 md:py-8')}>
+            <h1 className="m-0 text-[clamp(23px,3.4vw,40px)] leading-[1.1] tracking-[-0.02em] text-blanc">
+              {L.h1a}{' '}
+              <span className="accent-editorial">
+                {nomDepartement ? `en ${nomDepartement}` : L.h1b}
+              </span>
+            </h1>
+            <p className="m-0 text-[15px] leading-[21px] text-blanc/85 md:text-[17px]">
+              <strong className="text-blanc">
+                {ouverts} projet{ouverts > 1 ? 's' : ''} ouvert{ouverts > 1 ? 's' : ''}.
+              </strong>{' '}
+              Présentez votre fiche gratuitement, le client vous contacte directement.
+            </p>
+            <p className="m-0 text-[13px] font-semibold text-blanc/80 md:text-[14px]">
+              {L.arguments}
+            </p>
+          </div>
+        </section>
+        <section id="projets" aria-label="Les projets" className="py-4 md:py-8">
+          <div className={conteneur}>
+            <CatalogueProjets
+              projets={vues}
+              maintenant={maintenant}
+              metierInitial={metier ?? ''}
+              deptInitial={dept ?? ''}
+              {...(departementFixe ? { departementFixe } : {})}
+            />
+            <details id="comment-ca-marche" className="mt-6 border-t border-trait pt-3">
+              <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-semibold text-neutre-800">
+                Comment ça marche en 30 secondes
+              </summary>
+              <ol className="m-0 mt-2 grid list-none gap-3 p-0 md:grid-cols-4">
+                {L.etapes.map((e, i) => (
+                  <li key={e.titre} className="grid content-start gap-1">
+                    <strong className="text-[15px]">
+                      {i + 1}. {e.titre}
+                    </strong>
+                    <span className="text-[14px] leading-[21px] text-neutre-800">{e.texte}</span>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          </div>
+        </section>
+        <section id="alertes" className={cn(bande, 'bg-neutre-50')}>
+          <div
+            className={cn(
+              conteneur,
+              'grid items-center gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(340px,0.9fr)]',
+            )}
+          >
+            <div>
+              <h2 className={titre2}>{L.alertes.titre}</h2>
+              <p className="m-0 max-w-[52ch] text-[17px] leading-[28px] text-neutre-800">
+                {L.alertes.texte}
+              </p>
+            </div>
+            <div data-formulaire-landing>
+              <FormulaireInscription
+                groupes={groupesMetiers()}
+                chantiers={chantiersParMetier()}
+                demandesMois={null}
+                titre="Recevoir les nouveaux projets"
+                cta={L.alertes.cta}
+                source="projets"
+              />
+            </div>
+          </div>
+        </section>
+        <section id="faq" className={bande}>
+          <div className={cn(conteneur, 'max-w-[880px]')}>
+            <h2 className={cn(titre2, 'mb-6')}>Les questions qu’on nous pose</h2>
+            <FaqLanding faq={L.faq} />
+          </div>
+        </section>
+      </main>
+      <PiedPublic {...piedPro} variantLogo="pro" clair />
+    </>
+  );
+}

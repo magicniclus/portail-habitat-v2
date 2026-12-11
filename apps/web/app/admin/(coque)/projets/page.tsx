@@ -1,17 +1,19 @@
 import { formatDate, jourIso } from '@ph/core/format';
-import { finProjet } from '@ph/core/projets';
-import { lireProjetEquipe, lireProjetsEquipe } from '@ph/firebase/projets';
+import { nomDepartement } from '@ph/core/geo';
+import { finProjet, texteTempsRestant } from '@ph/core/projets';
+import { lireProjetEquipe, lireProjetsEquipe, suiviCandidatures } from '@ph/firebase/projets';
 import { cn } from '@ph/ui';
 import { MagnifyingGlassIcon, PlusIcon, UploadSimpleIcon } from '@phosphor-icons/react/ssr';
 import type { Metadata, Route } from 'next';
 import Link from 'next/link';
 import { FicheProjetAdmin } from '@/features/adminProjets/FicheProjetAdmin';
 import { ListeProjetsAdmin } from '@/features/adminProjets/ListeProjetsAdmin';
+import { SuiviProjetsAdmin } from '@/features/adminProjets/SuiviProjetsAdmin';
 import { maintenantServeur } from '@/server/adminLectures';
 import { clotureEchus, dbProjets, vuePublique } from '@/server/projets';
 import { pageAdmin } from '@/server/sessionAdmin';
 
-export const metadata: Metadata = { title: 'Projets à chiffrer' };
+export const metadata: Metadata = { title: 'Projets' };
 
 type Params = Promise<Record<string, string | undefined>>;
 
@@ -22,20 +24,23 @@ const ONGLETS = {
   tous: 'Tous',
 } as const;
 const sansAccents = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const champ = 'min-h-11 rounded-control border border-neutre-400 bg-blanc px-3 text-base';
 const lien =
   'inline-flex min-h-11 items-center gap-2 rounded-control px-4 font-semibold no-underline';
 
 /**
- * Back-office › Projets à chiffrer (D95) : onglets par statut (avec leur nombre), recherche, liste
- * en lignes avec actions groupées ; la fiche du projet s'ouvre à côté.
+ * Back-office › Projets : suivi sur 7 et 30 jours, onglets par statut (avec leur nombre), filtres
+ * métier et département, recherche, liste avec actions groupées ; la fiche s'ouvre à côté.
  */
 export default async function ProjetsAdmin({ searchParams }: { searchParams: Params }) {
   const p = await searchParams;
   const s = await pageAdmin('/admin/projets', 'projets');
   const db = dbProjets();
-  const [tous, fiche] = await Promise.all([
+  const maintenant = maintenantServeur();
+  const [tous, fiche, suivi] = await Promise.all([
     lireProjetsEquipe(db),
     p.id ? lireProjetEquipe(db, p.id) : null,
+    suiviCandidatures(db, maintenant),
   ]);
   // Échéance passée : clôturé tout de suite (sans attendre la tâche planifiée).
   await clotureEchus([...tous, ...(fiche ? [fiche.projet] : [])]);
@@ -46,23 +51,30 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
   const nombre = (f: keyof typeof ONGLETS) =>
     f === 'tous' ? tous.length : tous.filter((x) => x.statut === f).length;
   const q = sansAccents(p.q?.trim() ?? '');
+  const vues = new Map(tous.map((x) => [x.id, vuePublique(x, maintenant)]));
+  const metiers = [...new Set(tous.flatMap((x) => vues.get(x.id)!.lots.map((l) => l.nom)))].sort();
+  const departements = [...new Set(tous.map((x) => vues.get(x.id)!.departement))].sort();
   const lignes = tous
     .filter((x) => filtre === 'tous' || x.statut === filtre)
+    .filter((x) => !p.metier || vues.get(x.id)!.lots.some((l) => l.nom === p.metier))
+    .filter((x) => !p.dept || vues.get(x.id)!.departement === p.dept)
     .filter(
       (x) => !q || sansAccents(`${x.numero} ${x.titre} ${x.ville} ${x.codePostal}`).includes(q),
     );
-  const maintenant = maintenantServeur();
+  const garde = Object.fromEntries(
+    (['q', 'metier', 'dept'] as const).filter((k) => p[k]).map((k) => [k, p[k]!]),
+  );
   const url = (o: Record<string, string>) =>
-    `/admin/projets?${new URLSearchParams({ f: filtre, ...(p.q ? { q: p.q } : {}), ...o })}` as Route;
+    `/admin/projets?${new URLSearchParams({ f: filtre, ...garde, ...o })}` as Route;
   const peutGerer = s.permissions.includes('projets.gerer');
   return (
     <main className="grid content-start gap-5 px-[clamp(16px,3vw,32px)] py-[clamp(20px,3vw,32px)]">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="m-0 text-[clamp(26px,3vw,32px)]">Projets à chiffrer</h1>
+          <h1 className="m-0 text-[clamp(26px,3vw,32px)]">Projets</h1>
           <p className="m-0 text-sm text-neutre-800">
-            Importez ou créez des projets, relisez-les, puis publiez-les sur /pro/projets. 5 % à la
-            signature sur ce canal.
+            Importez ou créez des projets, publiez-les sur /pro/projets, validez les fiches
+            présentées puis envoyez-les au client. Gratuit pour les artisans.
           </p>
         </div>
         {peutGerer ? (
@@ -85,6 +97,8 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
         ) : null}
       </header>
 
+      <SuiviProjetsAdmin periodes={suivi} />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Filtres" className="flex flex-wrap gap-1 rounded-[14px] bg-neutre-100 p-1">
           {(Object.keys(ONGLETS) as (keyof typeof ONGLETS)[]).map((f) => (
@@ -101,8 +115,30 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
             </Link>
           ))}
         </nav>
-        <form action="/admin/projets" className="flex items-center gap-2">
+        <form action="/admin/projets" className="flex flex-wrap items-center gap-2">
           <input type="hidden" name="f" value={filtre} />
+          <label className="grid">
+            <span className="sr-only">Métier</span>
+            <select name="metier" defaultValue={p.metier ?? ''} className={champ}>
+              <option value="">Tous les métiers</option>
+              {metiers.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="grid">
+            <span className="sr-only">Département</span>
+            <select name="dept" defaultValue={p.dept ?? ''} className={champ}>
+              <option value="">Tous les départements</option>
+              {departements.map((d) => (
+                <option key={d} value={d}>
+                  {d} · {nomDepartement(d)}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="relative">
             <span className="sr-only">Rechercher un projet</span>
             <MagnifyingGlassIcon
@@ -115,9 +151,12 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
               name="q"
               defaultValue={p.q}
               placeholder="N°, titre, ville…"
-              className="min-h-11 w-[min(320px,70vw)] rounded-control border border-neutre-400 bg-blanc pr-3 pl-9 text-base"
+              className="min-h-11 w-[min(260px,70vw)] rounded-control border border-neutre-400 bg-blanc pr-3 pl-9 text-base"
             />
           </label>
+          <button type="submit" className={cn(lien, 'border border-neutre-400 text-texte')}>
+            Filtrer
+          </button>
         </form>
       </div>
 
@@ -146,12 +185,23 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
             id: x.id,
             numero: x.numero,
             titre: x.titre,
-            lieu: vuePublique(x, maintenant).lieu,
+            lieu: vues.get(x.id)!.lieu,
             statut: x.statut,
-            confie: Boolean(x.deposePar),
-            nbPropositions: x.nbPropositions,
+            fiches: vues
+              .get(x.id)!
+              .lots.map((l) => `${l.nom} ${l.presentees}/${l.limite}`)
+              .join(' · '),
+            complet: vues.get(x.id)!.complet,
+            envoi: x.relanceClientLe
+              ? `relancé le ${formatDate(x.relanceClientLe)}`
+              : x.envoiClientLe
+                ? `fiches envoyées le ${formatDate(x.envoiClientLe)}`
+                : 'pas encore',
             date: formatDate(x.publieLe ?? x.datePrevue ?? maintenant),
-            fin: x.statut === 'ouvert' && finProjet(x) ? formatDate(finProjet(x)!) : null,
+            fin:
+              x.statut === 'ouvert' && finProjet(x)
+                ? `${formatDate(finProjet(x)!)} (${texteTempsRestant(finProjet(x)!, maintenant) ?? 'échu'})`
+                : null,
             lien: url({ id: x.id }),
             courant: x.id === p.id,
           }))}
@@ -164,13 +214,15 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
             vue={vuePublique(fiche.projet, maintenant)}
             client={fiche.client}
             propositions={fiche.propositions}
+            candidatures={fiche.candidatures}
+            envoiClient={{
+              envoyeLe: fiche.projet.envoiClientLe?.getTime(),
+              relanceLe: fiche.projet.relanceClientLe?.getTime(),
+            }}
             peutGerer={peutGerer}
             voitClient={s.pii}
             maintenant={maintenant}
             fermer={url({})}
-            confiePar={
-              fiche.projet.deposePar ? fiche.projet.nomDeposant || 'l’entreprise' : undefined
-            }
           />
         ) : null}
       </div>

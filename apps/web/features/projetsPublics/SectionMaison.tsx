@@ -15,6 +15,7 @@ const PAR_LOT: [RegExp, PartieMaison][] = [
   [/charpent/i, 'charpente'],
   [/ma[çc]on/i, 'maconnerie'],
   [/pompe/i, 'pac'],
+  [/po[eê]le/i, 'chauffage'],
   [/chauff/i, 'chauffage'],
   [/isol/i, 'isolation'],
   [/solaire|panneau/i, 'solaire'],
@@ -82,6 +83,14 @@ export function SectionMaison({ v }: { v: VuePubliqueProjet }) {
       if (p && !parties.has(p)) parties.set(p, { n: parties.size + 1, titre: noms[i] ?? id });
     });
   }
+  // Places d'un lot de la description : le lot du projet dont le métier touche la même partie.
+  const fichesDuLot = (titre: string) => {
+    const partie = PAR_LOT.find(([r]) => r.test(titre))?.[1];
+    const l = partie ? v.lots.find((x) => PAR_METIER[x.id] === partie) : undefined;
+    return l
+      ? { metier: l.id, presentees: l.presentees, limite: l.limite, complet: l.complet }
+      : undefined;
+  };
   return (
     <section className={cn(bande, 'bg-neutre-50')}>
       <div
@@ -118,18 +127,27 @@ export function SectionMaison({ v }: { v: VuePubliqueProjet }) {
           </div>
           {d.lots.length ? (
             <div className="grid gap-2.5">
-              {d.lots.map((lot, i) => (
-                <LotDetaille key={lot.titre} n={i + 1} lot={lot} ouvert={i === 0} />
-              ))}
+              {d.lots.map((lot, i) => {
+                const f = fichesDuLot(lot.titre);
+                return (
+                  <LotDetaille
+                    key={lot.titre}
+                    n={i + 1}
+                    lot={lot}
+                    ouvert={i === 0}
+                    {...(f ? { fiches: f } : {})}
+                  />
+                );
+              })}
             </div>
           ) : null}
           {d.conclusion ? (
-            <p className="m-0 flex items-start gap-2.5 rounded-[14px] border border-accent-300 bg-blanc p-3.5 text-[15px] leading-[22px] font-semibold">
+            <p className="m-0 flex items-start gap-2.5 rounded-[14px] border border-trait bg-blanc p-3.5 text-[15px] leading-[22px] font-semibold">
               <InfoIcon
                 size={20}
                 weight="bold"
                 aria-hidden="true"
-                className="flex-none text-accent-700"
+                className="flex-none text-neutre-800"
               />
               {d.conclusion}
             </p>

@@ -1,7 +1,10 @@
 import { alerte, bouton, etapes, note, para, recap, titre } from '../blocs';
 import { modele } from '../modele';
 
-/** Projets à chiffrer (D95, PROJETS §5) : emails aux artisans. */
+/**
+ * Projets : emails aux artisans. Depuis le 10/12/2026, l'artisan présente sa fiche (gratuit, 0 %
+ * de commission) ; les modèles « proposition » et « confié » ne servent plus qu'aux anciennes données.
+ */
 
 interface NouveauProjet {
   numero: number;
@@ -43,16 +46,15 @@ interface SansReponse {
   lienFiche: string;
 }
 
-const RDV =
-  'Un rendez-vous est toujours pris avec le client : votre devis n’est pas définitif tant que le chantier n’a pas été vu.';
+const RDV = 'Une visite est toujours faite avec le client avant le devis définitif.';
 
 export const modelesProjets = {
   'projet-nouveau-secteur': modele<NouveauProjet>({
-    sujet: (d) => `Projet n°${d.numero} à chiffrer : ${d.metier}`.slice(0, 59),
+    sujet: (d) => `Nouveau projet n°${d.numero} : ${d.metier}`.slice(0, 59),
     preheader: (d) => `${d.lieu} · ${d.budget} · gratuit`,
     blocs: (d) => [
       titre('Un nouveau projet près de chez vous'),
-      para(`${d.titre}. Proposer votre devis est gratuit.`),
+      para(`${d.titre}. Présenter votre fiche au client est gratuit, 0 % de commission.`),
       recap([
         ['Projet', `n°${d.numero}`],
         ['Travaux', d.metier],
@@ -60,8 +62,8 @@ export const modelesProjets = {
         ['Budget', d.budget],
         ['Délai', d.delai],
       ]),
-      bouton('Voir le projet et proposer mon devis', d.lien),
-      note('Les premiers devis sont souvent les plus regardés par le client.'),
+      bouton('Voir le projet et présenter ma fiche', d.lien),
+      note('5 fiches au plus par métier : les premières arrivées sont les premières présentées.'),
     ],
     exemple: {
       numero: 1750,
@@ -107,9 +109,6 @@ export const modelesProjets = {
         `Pour « ${d.titre} », le client a choisi votre proposition. Ses coordonnées sont dans votre espace : appelez-le pour fixer le rendez-vous sur place.`,
       ),
       alerte(RDV),
-      note(
-        'À la signature, 5 % du montant HT signé sont dus à la plateforme, à verser au premier paiement du client.',
-      ),
       bouton('Voir les coordonnées du client', d.lien),
     ],
     exemple: {
@@ -131,9 +130,7 @@ export const modelesProjets = {
         ['Entreprise', d.entreprise],
         ['Montant HT', d.montant],
       ]),
-      note(
-        'Ce service est gratuit pour vous : seule l’entreprise que vous choisissez verse 5 % du montant HT signé.',
-      ),
+      note('Ce service est gratuit pour vous.'),
       bouton('Voir la proposition', d.lien),
     ],
     exemple: {
@@ -151,7 +148,7 @@ export const modelesProjets = {
     blocs: (d) => [
       titre('Votre candidature n’a pas été retenue'),
       para(
-        `Pour « ${d.titre} », le client n’a pas retenu votre proposition. D’autres projets de votre secteur attendent un devis : vous pouvez y répondre dès maintenant.`,
+        `Pour « ${d.titre} », le client n’a pas retenu votre proposition. D’autres projets de votre secteur sont ouverts : présentez-y votre fiche dès maintenant, c’est gratuit.`,
       ),
       ...(d.conseils.length
         ? [

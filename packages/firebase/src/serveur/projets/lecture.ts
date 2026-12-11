@@ -16,6 +16,9 @@ export interface ProjetDoc extends ProjetLu {
   nomDeposant?: string;
   /** Brouillon : date de publication choisie. */
   datePrevue?: Date;
+  /** Fiches envoyées au client / client relancé, à la main par l'équipe. */
+  envoiClientLe?: Date;
+  relanceClientLe?: Date;
   createdAt: Date;
 }
 
@@ -44,12 +47,20 @@ export function versProjet(d: DocumentSnapshot): ProjetDoc {
     publieLe: date(d.get('publieLe')),
     clotureAutoLe: date(d.get('clotureAutoLe')),
     nbPropositions: optionnel<number>('nbPropositions') ?? 0,
+    fichesParLot: optionnel<Record<string, number>>('fichesParLot') ?? {},
+    complet: d.get('complet') === true,
     ...(d.get('demandeId') ? { demandeId: g<string>('demandeId') } : {}),
     ...(date(d.get('clotureLe')) ? { clotureLe: date(d.get('clotureLe'))! } : {}),
     ...(d.get('deposePar')
       ? { deposePar: g<string>('deposePar'), nomDeposant: optionnel<string>('nomDeposant') ?? '' }
       : {}),
     ...(date(d.get('datePrevue')) ? { datePrevue: date(d.get('datePrevue'))! } : {}),
+    ...(date(d.get('envoiClient.envoyeLe'))
+      ? { envoiClientLe: date(d.get('envoiClient.envoyeLe'))! }
+      : {}),
+    ...(date(d.get('envoiClient.relanceLe'))
+      ? { relanceClientLe: date(d.get('envoiClient.relanceLe'))! }
+      : {}),
     createdAt: date(d.get('createdAt')) ?? new Date(0),
   };
 }

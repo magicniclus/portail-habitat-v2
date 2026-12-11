@@ -1,4 +1,5 @@
 import { z } from '../zod';
+import { MESSAGE_CANDIDATURE_MAX, verifierMessageCandidature } from '../projets/candidatures';
 import { codePostal, email, id, telephoneFr } from './commun';
 import { DELAIS_PROJET, ORIGINES_PROJET } from './projets';
 
@@ -155,4 +156,52 @@ export const entreeDepotProposition = entreeProposerFichier.extend({
       message: 'Déposez votre devis au format PDF.',
     }),
   nom: z.string().trim().min(1).max(200),
+});
+
+/** Message de candidature : facultatif, 300 caractères, sans téléphone, email ni lien. */
+const messageCandidature = z
+  .string()
+  .trim()
+  .max(MESSAGE_CANDIDATURE_MAX)
+  .default('')
+  .superRefine((m, ctx) => {
+    const erreur = verifierMessageCandidature(m);
+    if (erreur) ctx.addIssue({ code: 'custom', message: erreur });
+  });
+
+/** Espace pro : présenter sa fiche sur un projet (un ou plusieurs lots de ses métiers). */
+export const entreePresenterFiche = z.strictObject({
+  numero: z.number().int().min(1750),
+  lots: z
+    .array(z.string().regex(/^[a-z0-9-]{1,40}$/))
+    .min(1)
+    .max(10),
+  message: messageCandidature,
+});
+
+/** Espace pro : changer son mot pour le client (avant l'envoi au client). */
+export const entreeMessageCandidature = z.strictObject({
+  numero: z.number().int().min(1750),
+  message: messageCandidature,
+});
+
+/** Espace pro : retirer sa candidature (avant l'envoi au client), la place se libère. */
+export const entreeRetirerCandidature = z.strictObject({ numero: z.number().int().min(1750) });
+
+/** Administration : geste sur une candidature, ou modération de son message. */
+export const entreeGesteCandidature = z.strictObject({
+  projetId: z.string().min(1).max(128),
+  artisanId: z.string().min(1).max(128),
+  geste: z.enum(['valider', 'envoyer', 'vue', 'contacte', 'retirer']),
+});
+export const entreeModererCandidature = z.strictObject({
+  projetId: z.string().min(1).max(128),
+  artisanId: z.string().min(1).max(128),
+  message: messageCandidature,
+});
+
+/** Administration : fiches envoyées au client, ou client relancé (noté à la main par l'équipe). */
+export const entreeEnvoiClientProjet = z.strictObject({
+  projetId: z.string().min(1).max(128),
+  quoi: z.enum(['envoi', 'relance']),
 });

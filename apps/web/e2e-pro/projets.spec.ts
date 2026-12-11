@@ -1,9 +1,8 @@
 import { chemins, collections } from '@ph/firebase/chemins';
 import { expect, test } from '@playwright/test';
-import { pdfMinimal } from './dessinOutils';
 import { admin, COMPTES, connecter, entrepriseDe, flagGlobal } from './outils';
 
-/** Projets à chiffrer (D95, PROJETS §6, PRJ-01 à PRJ-08). */
+/** Projets (fonctionnement du 10/12/2026 : fiche présentée, 0 % de commission ; PROJETS §6). */
 
 let remettre: (() => Promise<void>) | undefined;
 test.beforeAll(async () => {
@@ -14,7 +13,10 @@ test.afterAll(async () => {
 });
 
 /** Projet publié directement en base (comme l'équipe), numéro unique par test. */
-async function projetPublie(statut: 'ouvert' | 'cloture' = 'ouvert') {
+async function projetPublie(
+  statut: 'ouvert' | 'cloture' = 'ouvert',
+  o: { secondaires?: string[]; fiches?: Record<string, number> } = {},
+) {
   const { db, Timestamp } = await admin();
   const numero = 50_000 + Math.floor(Math.random() * 900_000);
   const ref = db.doc(chemins.projet('_')).parent.doc();
@@ -28,7 +30,8 @@ async function projetPublie(statut: 'ouvert' | 'cloture' = 'ouvert') {
     titre: `Salle de bains à rénover ${numero}`,
     description: 'Douche à l’italienne, meuble double vasque, faïence toute hauteur.',
     metier: 'plombier',
-    metiersSecondaires: [],
+    metiersSecondaires: o.secondaires ?? [],
+    fichesParLot: o.fiches ?? {},
     pointsCles: ['Logement occupé'],
     ville: 'Lyon',
     codePostal: '69003',
@@ -67,73 +70,211 @@ test('PRJ-01, PRJ-02, PRJ-03 : landing et page projet, sans donnée du client', 
       { timeout: 30_000 },
     )
     .toBe(1);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('à chiffrer gratuitement');
-  await expect(page.getByText(/5 % seulement si le client signe/).first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('près de chez vous');
   await expect(
-    page.locator('#projets').getByRole('article', { name: `Projet n°${ouvert.numero}` }),
+    page.getByText('Gratuit · 0 % de commission · Le client vous contacte'),
   ).toBeVisible();
-  await page.getByText(/Projets clôturés/).click();
+  const carte = page
+    .locator('#projets')
+    .getByRole('article', { name: `Projet n°${ouvert.numero}` });
+  await expect(carte).toContainText('Budget estimé');
+  await expect(carte).toContainText('0/5 fiches présentées');
+  await expect(carte).toContainText('Présenter ma fiche');
+  await page.getByText(/Projets complets ou fermés/).click();
   await expect(
     page.locator('#projets').getByRole('article', { name: `Projet n°${clos.numero}` }),
-  ).toContainText('Clôturé');
+  ).toContainText('Fermé');
   expect(await page.content()).not.toContain('Client Secret Durand');
+  expect(await page.content()).not.toMatch(/5 %|[Ss]oumettre/);
   // Alertes du secteur sans projet choisi.
   await expect(
     page.getByRole('button', { name: 'Recevoir les nouveaux projets de mon secteur' }),
   ).toBeVisible();
 
   await page.goto(`/pro/projets/${ouvert.numero}`);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Salle de bains à rénover');
-  await expect(page.getByText(/votre devis n’est pas définitif/).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Soumettre mon devis au client' })).toBeVisible();
-  expect(await page.content()).not.toMatch(/Client Secret Durand|33612345678/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Lyon');
+  await expect(page.getByText('Ouvert aux candidatures').first()).toBeVisible();
+  await expect(page.getByText(/Fin des candidatures dans/).first()).toBeVisible();
+  await expect(page.getByText('0 fiche présentée sur 5').first()).toBeVisible();
+  await expect(page.getByText(/visite est toujours faite avec le client/).first()).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Présenter ma fiche au client' }).first(),
+  ).toBeVisible();
+  expect(await page.content()).not.toMatch(/Client Secret Durand|33612345678|5 %|[Ss]oumettre/);
   expect((await page.goto('/pro/projets/1749'))?.status()).toBe(404);
+  // Projet fermé : la page reste en ligne, avec les projets ouverts du département.
+  await page.goto(`/pro/projets/${clos.numero}`);
+  await expect(
+    page.getByText('Les candidatures sont fermées pour ce projet').first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Voir les projets ouverts en Rhône' }).first(),
+  ).toHaveAttribute('href', '/pro/projets/departement/69');
+});
+
+test('liste à 390 × 844 : premier projet visible sans défiler ; filtres lus dans l’URL', async ({
+  page,
+}) => {
+  const p = await projetPublie();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/pro/projets?dept=69&metier=plombier');
+  await expect(page.getByLabel('Métier', { exact: true })).toHaveValue('plombier');
+  await expect(page.getByLabel('Département')).toHaveValue('69');
+  const premiere = page.locator('#projets').getByRole('article').first();
+  const b = (await premiere.boundingBox())!;
+  expect(b.y + b.height).toBeLessThanOrEqual(844);
+  await page.getByLabel('Département').selectOption('');
+  await expect(page).not.toHaveURL(/dept=/);
+  await expect(page).toHaveURL(/metier=plombier/);
+  // Page du département (référencement).
+  await page.goto('/pro/projets/departement/69');
+  await expect(page).toHaveTitle('Projets de travaux en Rhône · artisans | Portail Travaux');
+  await expect(
+    page.locator('#projets').getByRole('article', { name: `Projet n°${p.numero}` }),
+  ).toBeVisible();
+});
+
+test('page projet à 390 × 844 : le bouton fixe apparaît hors du formulaire et y ramène', async ({
+  page,
+}) => {
+  const p = await projetPublie();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/pro/projets/${p.numero}`);
+  const barre = page.getByRole('link', { name: 'Présenter ma fiche · gratuit' });
+  await page
+    .locator('#comment-ca-marche, h2:has-text("De votre fiche")')
+    .first()
+    .scrollIntoViewIfNeeded();
+  await expect(barre).toBeVisible();
+  await barre.click();
+  await expect(page.locator('[data-formulaire-inscription]').first()).toBeInViewport();
+  await expect(barre).toBeHidden();
 });
 
 test('PRJ-04 : l’inscription depuis un projet le rappelle à l’étape suivante', async ({ page }) => {
   const p = await projetPublie();
   await page.goto(`/pro/projets/${p.numero}`);
-  const f = page.locator('[data-formulaire-inscription]');
+  const f = page.locator('[data-formulaire-inscription]').first();
   await f.getByLabel('Métier principal').selectOption('plombier');
   await f.getByLabel(/Code postal/).fill('69003');
   await f.getByLabel(/Email/).fill(`projet-${p.numero}@test.local`);
-  await f.getByRole('button', { name: 'Soumettre mon devis au client' }).click();
+  await f.getByRole('button', { name: 'Présenter ma fiche au client' }).click();
   await expect(page).toHaveURL(/\/pro\/inscription\/zone/, { timeout: 15_000 });
-  await expect(page.locator('[data-rappel-projet]')).toContainText(`Projet n°${p.numero}`);
+  await expect(page.locator('[data-rappel-projet]')).toContainText(
+    'Vous présentez votre fiche pour',
+  );
 });
 
-test('PRJ-05, PRJ-07, PRJ-08 : proposer un PDF, non retenue à J+7, client donné au retenu', async ({
+/** L'entreprise du compte « proprio » fait de la plomberie (lots des projets de test). */
+async function proprioPlombier() {
+  const { db } = await admin();
+  const artisanId = await entrepriseDe(COMPTES.proprio);
+  await db.doc(chemins.artisan(artisanId)).update({ metiers: ['plombier'] });
+  return { db, artisanId };
+}
+
+test('candidature : message contrôlé, fiche présentée, message modifié, retrait qui libère la place', async ({
   page,
 }) => {
   const p = await projetPublie();
+  const { db, artisanId } = await proprioPlombier();
   await connecter(page, COMPTES.proprio, `/pro/projets-a-chiffrer/${p.numero}`);
-  await expect(page.getByText(/votre devis n’est pas définitif/)).toBeVisible();
-  await page.getByRole('tab', { name: 'Mon devis en PDF' }).click();
-  await page.getByLabel(/Votre devis \(PDF/).setInputFiles({
-    name: 'devis.pdf',
-    mimeType: 'application/pdf',
-    buffer: pdfMinimal(),
+  await expect(
+    page.getByRole('heading', { name: 'Présentez votre fiche au client' }),
+  ).toBeVisible();
+  const champ = page.getByLabel('Un mot pour le client (facultatif)');
+  await champ.fill('Appelez-moi au 06 12 34 56 78');
+  await expect(
+    page.getByText('Le client vous contactera via votre fiche, inutile d’ajouter vos coordonnées.'),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Présenter ma fiche au client' })).toBeDisabled();
+  await champ.fill('15 ans d’expérience, disponible cette semaine.');
+  await expect(page.getByText(/\/300 caractères/)).toBeVisible();
+  await page.getByRole('button', { name: 'Présenter ma fiche au client' }).click();
+  await expect(page.getByText('Votre fiche est présentée au client.')).toBeVisible({
+    timeout: 15_000,
   });
-  await page.getByLabel(/Montant HT du devis/).fill('9800');
-  await page.getByRole('button', { name: 'Envoyer ma proposition' }).click();
-  await expect(page).toHaveURL(new RegExp(`envoye=${p.numero}`), { timeout: 20_000 });
-  const ligne = page.locator('li', { hasText: `Projet n°${p.numero}` });
-  await expect(ligne).toContainText('Envoyée');
+  const ref = db.doc(chemins.candidature(p.id, artisanId));
+  expect((await ref.get()).data()).toMatchObject({
+    statut: 'presentee',
+    lots: ['plombier'],
+    message: '15 ans d’expérience, disponible cette semaine.',
+  });
 
-  const { db, Timestamp } = await admin();
-  const artisanId = await entrepriseDe(COMPTES.proprio);
-  const ref = db.doc(chemins.proposition(p.id, artisanId));
-  expect((await ref.get()).get('montantHtCentimes')).toBe(980_000);
-  await ref.update({ envoyeeLe: Timestamp.fromMillis(Date.now() - 8 * 24 * 3600 * 1000) });
-  // Rouvert à la même adresse (et non `reload()` : dans le WebKit de Playwright, recharger puis
-  // changer de page fait planter l'onglet sur une assertion interne du moteur).
-  await page.goto(page.url());
-  await expect(ligne).toContainText('Non retenue');
-  await expect(ligne).toContainText('n’a pas été retenue');
+  await page.goto('/pro/projets-a-chiffrer');
+  const ligne = page.locator('#candidatures li', {
+    hasText: `Salle de bains à rénover ${p.numero}`,
+  });
+  await expect(ligne).toContainText('Fiche présentée');
+  await ligne.getByRole('button', { name: 'Modifier mon message' }).click();
+  await ligne.getByLabel('Un mot pour le client (facultatif)').fill('Disponible lundi.');
+  await ligne.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect.poll(async () => (await ref.get()).get('message')).toBe('Disponible lundi.');
+  page.once('dialog', (d) => void d.accept());
+  await ligne.getByRole('button', { name: 'Retirer ma candidature' }).click();
+  await expect.poll(async () => (await ref.get()).get('statut')).toBe('retiree');
+  expect((await db.doc(chemins.projet(p.id)).get()).get('fichesParLot')).toEqual({ plombier: 0 });
 
-  await ref.update({ statut: 'retenue', envoyeeLe: Timestamp.now() });
-  await page.goto(`/pro/projets-a-chiffrer/${p.numero}`);
-  await expect(page.getByText('Client Secret Durand')).toBeVisible();
+  // Page publique, connecté : le bloc de candidature remplace le formulaire, mot pré-rempli.
+  await page.goto(`/pro/projets/${p.numero}`);
+  await expect(page.getByLabel('Un mot pour le client (facultatif)').first()).toHaveValue(
+    'Disponible lundi.',
+  );
+});
+
+test('candidature : lot complet (5 fiches), refus propre avec les autres projets', async ({
+  page,
+}) => {
+  const plein = await projetPublie('ouvert', {
+    secondaires: ['carreleur'],
+    fiches: { plombier: 5 },
+  });
+  await projetPublie();
+  await proprioPlombier();
+  await connecter(page, COMPTES.proprio, `/pro/projets-a-chiffrer/${plein.numero}`);
+  await expect(page.getByText(/Ce projet est complet : 5 fiches/)).toBeVisible();
+  await expect(page.getByText('Les autres projets ouverts de votre secteur')).toBeVisible();
+});
+
+test('admin : candidatures par lot, validation, envoi au client, relance et contact', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Back-office : vérifié sur ordinateur');
+  const p = await projetPublie('ouvert', { fiches: { plombier: 1 } });
+  const { db, artisanId } = await proprioPlombier();
+  const { Timestamp } = await admin();
+  const ref = db.doc(chemins.candidature(p.id, artisanId));
+  await ref.set({
+    schemaVersion: 1,
+    artisanId,
+    nomEntreprise: 'Plomberie e2e',
+    lots: ['plombier'],
+    message: 'Disponible cette semaine.',
+    statut: 'presentee',
+    partenaire: false,
+    presenteeLe: Timestamp.now(),
+  });
+  await connecter(page, 'admin@test.local', `/admin/projets?f=tous&id=${p.id}`, 'admin');
+  await expect(page.getByText('Part des projets où le client a contacté').first()).toBeVisible();
+  const cand = page.locator(`[data-candidature="${artisanId}"]`);
+  await expect(page.locator('[data-lot-admin="plombier"]')).toContainText('1/5 fiches');
+  await expect(cand).toContainText('« Disponible cette semaine. »');
+  await expect(page.getByText(/1 fiche à valider/)).toBeVisible();
+  await cand.getByRole('button', { name: 'Valider' }).click();
+  await expect.poll(async () => Boolean((await ref.get()).get('valideeLe'))).toBe(true);
+  await page.getByRole('button', { name: 'Fiches envoyées au client' }).click();
+  await expect.poll(async () => Boolean((await ref.get()).get('envoyeeLe'))).toBe(true);
+  await page.getByRole('button', { name: 'Client relancé' }).click();
+  await expect
+    .poll(async () =>
+      Boolean((await db.doc(chemins.projet(p.id)).get()).get('envoiClient.relanceLe')),
+    )
+    .toBe(true);
+  await cand.getByRole('button', { name: 'Le client a contacté' }).click();
+  await expect.poll(async () => (await ref.get()).get('statut')).toBe('contacte');
+  await expect(page.getByText('Le client a contacté au moins une entreprise.')).toBeVisible();
+  expect(await page.content()).not.toMatch(/\b5 %/);
 });
 
 test('PRJ-06 : l’équipe crée un projet en brouillon puis le publie', async ({ page, isMobile }) => {
@@ -244,57 +385,4 @@ test('PRJ-10 : import de lignes collées, date groupée puis publication', async
   const publie = (await db.doc(chemins.projet(cree.id)).get()).data()!;
   expect(publie.statut).toBe('ouvert');
   expect(publie.publieLe.toDate().toISOString().slice(0, 10)).toBe(hier);
-});
-
-test('PRJ-11 : une entreprise confie un projet, l’équipe filtre, elle choisit son partenaire', async ({
-  page,
-}) => {
-  await connecter(page, COMPTES.proprio, '/pro/projets-a-chiffrer/confier');
-  const titre = `Tableau électrique à refaire ${Date.now()}`;
-  await page.getByLabel('Titre du projet').fill(titre);
-  await page
-    .getByLabel('Description des travaux')
-    .fill('Remplacement du tableau et mise aux normes, maison de 90 m² habitée.');
-  await page.getByLabel('Métier recherché').selectOption('electricien');
-  await page.getByLabel('Code postal du chantier').fill('69003');
-  await page.getByLabel('Ville').fill('Lyon');
-  await page.getByLabel('Nom du client').fill('Client Confié Martin');
-  await page.getByRole('button', { name: 'Confier ce projet' }).click();
-  await expect(page).toHaveURL(/confies\?confie=\d+/, { timeout: 20_000 });
-  const carte = page.locator('li', { hasText: titre });
-  await expect(carte).toContainText('En relecture par notre équipe');
-
-  // L'équipe publie, deux entreprises répondent, une seule est présentée.
-  const { db, Timestamp } = await admin();
-  const deposant = await entrepriseDe(COMPTES.proprio);
-  const doc = (
-    await db.doc(chemins.projet('_')).parent.where('deposePar', '==', deposant).get()
-  ).docs.find((d) => d.get('titre') === titre)!;
-  expect(doc.get('origine')).toBe('partenaire');
-  const maintenant = Timestamp.now();
-  await doc.ref.update({ statut: 'ouvert', publieLe: maintenant });
-  const reponse = (id: string, nom: string, presentee: boolean) =>
-    db.doc(chemins.proposition(doc.id, id)).set({
-      schemaVersion: 1,
-      artisanId: id,
-      nomEntreprise: nom,
-      mode: 'fichier',
-      fichier: { storagePath: `x/${id}.pdf`, nom: 'devis.pdf', taille: 10 },
-      montantHtCentimes: 640_000,
-      message: 'Disponible le mois prochain.',
-      statut: presentee ? 'transmise' : 'envoyee',
-      correspondance: 80,
-      envoyeeLe: maintenant,
-      ...(presentee ? { transmiseLe: maintenant } : {}),
-    });
-  await reponse(`e2e-elec-${Date.now()}`, 'Élec Présentée', true);
-  await reponse(`e2e-cache-${Date.now()}`, 'Élec Cachée', false);
-  await page.goto('/pro/projets-a-chiffrer/confies');
-  await expect(carte).toContainText('Élec Présentée');
-  await expect(carte).not.toContainText('Élec Cachée');
-  page.once('dialog', (d) => void d.accept());
-  await carte.getByRole('button', { name: 'Choisir ce partenaire' }).click();
-  await expect(carte).toContainText('Votre partenaire', { timeout: 15_000 });
-  await expect(carte).toContainText('Partenaire choisi');
-  expect((await doc.ref.get()).get('statut')).toBe('cloture');
 });

@@ -28,7 +28,7 @@ export function OutilsGratuits({
 }: {
   outil: OutilLanding;
   eco: ContenuLanding['eco'];
-  /** Pastilles sous le texte (les pages projets n'affichent pas « Sans commission » : 5 %, D95). */
+  /** Pastilles sous le texte . */
   badges?: readonly string[];
 }) {
   const outils = [...OUTILS_INCLUS].sort((a, b) => Number(b.id === outil) - Number(a.id === outil));

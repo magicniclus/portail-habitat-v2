@@ -53,8 +53,8 @@ const SECTIONS: {
         // Ce que la plateforme veut vendre : couleur différente dans le menu.
         enAvant: true,
       },
-      // Projets à chiffrer (D95) : affiché seulement quand le flag `projetsGratuits` est actif.
-      { cle: 'projets', libelle: 'Projets publiés', visible: droit('demandes.repondre') },
+      // Projets près de chez moi (candidatures) : affiché seulement quand le flag `projetsGratuits` est actif.
+      { cle: 'projets', libelle: 'Projets près de chez moi', visible: droit('demandes.repondre') },
     ],
   },
   {

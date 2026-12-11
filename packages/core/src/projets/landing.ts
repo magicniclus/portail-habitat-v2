@@ -1,51 +1,39 @@
 /**
- * Textes de la landing des projets à chiffrer (D95, PROJETS §3). Le vocabulaire du site : projet,
- * devis, proposition, mise en relation ; jamais « lead ». Les 5 % ne concernent que ce canal.
+ * Textes des projets publiés (page liste, page projet, emails). Fonctionnement du 10/12/2026 :
+ * l'artisan présente sa fiche, gratuitement, 0 % de commission ; le client le contacte directement.
+ * Vouvoiement, phrases courtes ; jamais « lead », « lancement » ni chiffre inventé.
  */
 export const LANDING_PROJETS = {
-  titre: 'Projets de travaux à chiffrer gratuitement · Portail Travaux Pro',
+  titre: 'Projets de travaux près de chez vous · artisans | Portail Travaux',
   description:
-    'Des projets de travaux près de chez vous, publiés par notre équipe : proposez votre devis gratuitement. 5 % seulement si le client signe, au premier versement.',
-  bandeau: 'Soumettre un devis est gratuit · 5 % seulement si le client signe',
-  surtitre: 'Projets à chiffrer',
-  h1a: 'Des projets de travaux près de chez vous,',
-  h1b: 'à chiffrer gratuitement',
-  sousTitre:
-    'Des particuliers cherchent **un ou plusieurs artisans** pour leurs travaux. Ces projets viennent de **notre outil de plans** et de **nos artisans partenaires** : notre équipe les vérifie avant de les publier. Vous proposez votre devis **sans rien payer**.',
-  points: [
-    'Gratuit pour répondre',
-    'Projets vérifiés par notre équipe',
-    '5 % seulement à la signature',
-  ],
-  commission: {
-    titre: 'Gratuit pour vous, 5 % seulement si le client signe',
-    texte:
-      'Répondre à un projet ne coûte rien. Si le client signe votre devis, vous nous versez 5 % du montant HT signé, au moment où le client vous fait son premier versement. Pas de signature, rien à payer. Cette commission ne concerne que les projets publiés sur cette page : vos propres clients restent à 0 %.',
-  },
+    'Des clients cherchent un artisan près de chez vous. Présentez votre fiche gratuitement, 0 % de commission : le client vous contacte directement.',
+  bandeau: 'Présenter votre fiche est gratuit · 0 % de commission',
+  h1a: 'Des clients cherchent un artisan',
+  h1b: 'près de chez vous',
+  arguments: 'Gratuit · 0 % de commission · Le client vous contacte',
+  cta: 'Présenter ma fiche',
+  ctaClient: 'Présenter ma fiche au client',
+  sousBouton: 'Gratuit · 2 minutes · Le client vous contacte directement',
   etapes: [
     {
-      titre: 'Choisissez un projet',
-      texte:
-        'Type de travaux, secteur, budget, délai : tout ce qu’il faut pour savoir si le projet est pour vous.',
+      titre: 'Choisissez le projet',
+      texte: 'Vous voyez le chantier, la ville et le budget estimé avant de vous engager.',
     },
     {
-      titre: 'Créez votre espace en 3 minutes',
+      titre: 'Présentez votre fiche',
       texte:
-        'Votre numéro SIRET suffit : nous retrouvons votre entreprise et créons votre fiche. Logo facultatif.',
+        'Elle se crée en 2 minutes à partir de votre numéro SIRET. Ajoutez un mot pour le client si vous le souhaitez.',
     },
     {
-      titre: 'Envoyez votre devis',
-      texte:
-        'Rédigez-le avec notre logiciel de devis gratuit, ou déposez votre propre devis en PDF.',
+      titre: 'Le client vous contacte',
+      texte: 'Il compare les fiches présentées et appelle directement l’artisan qu’il a choisi.',
     },
     {
-      titre: 'Nous le présentons au client',
-      texte:
-        'Notre équipe transmet votre proposition. Si le client la retient, vous recevez ses coordonnées pour fixer le rendez-vous.',
+      titre: 'Vous fixez la visite et faites votre devis',
+      texte: '0 % de commission, même si vous signez.',
     },
   ],
-  rendezVous:
-    'Un rendez-vous est toujours pris avec le client : votre devis n’est pas définitif tant que le chantier n’a pas été vu.',
+  rendezVous: 'Une visite est toujours faite avec le client avant le devis définitif.',
   alertes: {
     titre: 'Aucun projet pour vous aujourd’hui ?',
     texte:
@@ -54,28 +42,28 @@ export const LANDING_PROJETS = {
   },
   faq: [
     {
-      q: 'Est-ce vraiment gratuit de proposer un devis ?',
-      r: 'Oui. Vous créez votre espace et envoyez votre proposition sans carte bancaire et sans abonnement. Vous ne payez que si le client signe votre devis : 5 % du montant HT signé.',
+      q: 'Est-ce vraiment gratuit ?',
+      r: 'Oui. Vous présentez votre fiche sans carte bancaire et sans abonnement. Aucune commission, même si le client signe avec vous.',
     },
     {
-      q: 'Quand dois-je verser les 5 % ?',
-      r: 'Au moment où le client vous fait son premier versement (acompte ou paiement). Tant que vous n’avez rien encaissé, vous ne nous devez rien.',
+      q: 'Dois-je envoyer un devis ?',
+      r: 'Non. Vous présentez votre fiche, avec un mot pour le client si vous le souhaitez. Le devis se fait après la visite, avec l’outil de devis gratuit si vous le voulez.',
     },
     {
-      q: 'D’où viennent ces projets ?',
-      r: 'De particuliers qui ont dessiné leur projet avec notre outil de plans, et d’artisans partenaires qui nous transmettent des projets qu’ils ne peuvent pas prendre. Notre équipe vérifie chaque projet avant de le publier.',
+      q: 'Comment le client me contacte-t-il ?',
+      r: 'Il reçoit les fiches présentées et contacte directement l’artisan qu’il a choisi, depuis sa fiche.',
+    },
+    {
+      q: 'Combien d’artisans par projet ?',
+      r: 'Cinq fiches au plus par type de travaux. Quand les places sont prises, le projet est complet.',
     },
     {
       q: 'Pourquoi ne voit-on pas le nom ni l’adresse du client ?',
-      r: 'Pour protéger le client. Notre équipe lui présente les propositions ; s’il retient la vôtre, vous recevez ses coordonnées pour fixer le rendez-vous sur place.',
-    },
-    {
-      q: 'Mon devis m’engage-t-il ?',
-      r: 'Non. Un rendez-vous est toujours pris avec le client : votre devis n’est pas définitif tant que vous n’avez pas vu le chantier.',
+      r: 'Pour protéger le client. C’est lui qui vous contacte, s’il choisit votre fiche.',
     },
     {
       q: 'Comment mettre toutes les chances de mon côté ?',
-      r: 'Complétez bien votre fiche : présentation, logo, photos de chantiers et avis clients. C’est elle que nous regardons en premier pour choisir les propositions présentées au client.',
+      r: 'Complétez votre fiche : présentation, logo, photos de chantiers et avis clients. C’est ce que le client regarde pour choisir.',
     },
   ],
 } as const;

@@ -1225,7 +1225,7 @@ Entreprise : Élec Rhône
 
 Montant HT : 6 400 €
 
-Ce service est gratuit pour vous : seule l’entreprise que vous choisissez verse 5 % du montant HT signé.
+Ce service est gratuit pour vous.
 
 Voir la proposition https://portailtravaux.fr/pro/projets-a-chiffrer/confies
 
@@ -1239,7 +1239,7 @@ Portail Travaux · Raison sociale · Adresse postale"
 `;
 
 exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > projet-nouveau-secteur : version texte 1`] = `
-"Projet n°1750 à chiffrer : Plombier
+"Nouveau projet n°1750 : Plombier
 Lyon (69) · 8 000 – 12 000 € · gratuit
 
 PORTAIL TRAVAUX PRO
@@ -1247,7 +1247,7 @@ PORTAIL TRAVAUX PRO
 
 UN NOUVEAU PROJET PRÈS DE CHEZ VOUS
 
-Rénovation complète d’une salle de bains de 8 m². Proposer votre devis est gratuit.
+Rénovation complète d’une salle de bains de 8 m². Présenter votre fiche au client est gratuit, 0 % de commission.
 
 Projet : n°1750
 
@@ -1259,9 +1259,9 @@ Budget : 8 000 – 12 000 €
 
 Délai : Dans 1 à 3 mois
 
-Voir le projet et proposer mon devis https://portailtravaux.fr/pro/projets/1750
+Voir le projet et présenter ma fiche https://portailtravaux.fr/pro/projets/1750
 
-Les premiers devis sont souvent les plus regardés par le client.
+5 fiches au plus par métier : les premières arrivées sont les premières présentées.
 
 L’équipe Portail Travaux Pro
 
@@ -1295,7 +1295,7 @@ Présentée au client par notre équipe
 
 Rendez-vous sur place avec le client
 
-Un rendez-vous est toujours pris avec le client : votre devis n’est pas définitif tant que le chantier n’a pas été vu.
+Une visite est toujours faite avec le client avant le devis définitif.
 
 Suivre ma proposition https://portailtravaux.fr/pro/projets-a-chiffrer
 
@@ -1319,9 +1319,7 @@ LE CLIENT A RETENU VOTRE PROPOSITION
 
 Pour « Rénovation complète d’une salle de bains de 8 m² », le client a choisi votre proposition. Ses coordonnées sont dans votre espace : appelez-le pour fixer le rendez-vous sur place.
 
-Un rendez-vous est toujours pris avec le client : votre devis n’est pas définitif tant que le chantier n’a pas été vu.
-
-À la signature, 5 % du montant HT signé sont dus à la plateforme, à verser au premier paiement du client.
+Une visite est toujours faite avec le client avant le devis définitif.
 
 Voir les coordonnées du client https://portailtravaux.fr/pro/projets-a-chiffrer
 
@@ -1343,7 +1341,7 @@ PORTAIL TRAVAUX PRO
 
 VOTRE CANDIDATURE N’A PAS ÉTÉ RETENUE
 
-Pour « Rénovation complète d’une salle de bains de 8 m² », le client n’a pas retenu votre proposition. D’autres projets de votre secteur attendent un devis : vous pouvez y répondre dès maintenant.
+Pour « Rénovation complète d’une salle de bains de 8 m² », le client n’a pas retenu votre proposition. D’autres projets de votre secteur sont ouverts : présentez-y votre fiche dès maintenant, c’est gratuit.
 
 Pour obtenir plus de réponses, complétez votre fiche : c’est elle que nous regardons en premier.
 
@@ -1493,7 +1491,7 @@ Portail Travaux · Raison sociale · Adresse postale"
 
 exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > prospection-demande : version texte 1`] = `
 "Nouvelle demande à Bordeaux (33)
-Rénovation d’une salle de bain. Envoyer votre devis est gratuit.
+Rénovation d’une salle de bain. Présenter votre fiche au client est gratuit.
 
 PORTAIL TRAVAUX PRO
 
@@ -1510,7 +1508,7 @@ Budget du client : De 8 000 € à 12 000 €
 
 Délai souhaité : Sous 1 mois
 
-Envoyer votre devis au client est gratuit : 5 % seulement si le client signe. Inscription gratuite, sans engagement.
+Présenter votre fiche au client est gratuit, 0 % de commission. Inscription gratuite, sans engagement.
 
 Voir le projet et envoyer mon devis https://portailtravaux.fr/pro/projets/1750
 
@@ -1572,7 +1570,7 @@ Portail Travaux · Raison sociale · Adresse postale"
 
 exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > prospection-fiche : version texte 1`] = `
 "Projet à chiffrer à Bordeaux (33)
-Rénovation d’une salle de bain. Envoyer votre devis est gratuit.
+Rénovation d’une salle de bain. Présenter votre fiche au client est gratuit.
 
 PORTAIL TRAVAUX PRO
 
@@ -1589,7 +1587,7 @@ Budget du client : De 8 000 € à 12 000 €
 
 Délai souhaité : Sous 1 mois
 
-Envoyer votre devis au client est gratuit : 5 % seulement si le client signe. Inscription gratuite, sans engagement.
+Présenter votre fiche au client est gratuit, 0 % de commission. Inscription gratuite, sans engagement.
 
 Voir le projet et envoyer mon devis https://portailtravaux.fr/pro/projets/1750
 
@@ -1630,7 +1628,7 @@ Budget du client : De 8 000 € à 12 000 €
 
 Délai souhaité : Sous 1 mois
 
-Envoyer votre devis au client est gratuit : 5 % seulement si le client signe. Inscription gratuite, sans engagement.
+Présenter votre fiche au client est gratuit, 0 % de commission. Inscription gratuite, sans engagement.
 
 Voir le projet et envoyer mon devis https://portailtravaux.fr/pro/projets/1750
 
@@ -1673,7 +1671,7 @@ Budget du client : De 8 000 € à 12 000 €
 
 Délai souhaité : Sous 1 mois
 
-Envoyer votre devis au client est gratuit : 5 % seulement si le client signe. Inscription gratuite, sans engagement.
+Présenter votre fiche au client est gratuit, 0 % de commission. Inscription gratuite, sans engagement.
 
 Voir le projet et envoyer mon devis https://portailtravaux.fr/pro/projets/1750
 

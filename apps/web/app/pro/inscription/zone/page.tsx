@@ -40,7 +40,7 @@ export default async function PageZone() {
             rappel: (
               <RappelProjet
                 projet={projet.vue}
-                reste="Plus que 2 étapes avant d’envoyer votre proposition : votre zone, puis votre entreprise."
+                reste="Plus que 2 étapes : votre zone, puis votre entreprise (2 minutes avec votre SIRET)."
               />
             ),
           }
