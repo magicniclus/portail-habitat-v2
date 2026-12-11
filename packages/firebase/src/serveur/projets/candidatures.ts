@@ -265,14 +265,29 @@ export async function modererMessageCandidature(
 
 /** Candidatures d'une entreprise (espace pro « Mes candidatures »), les plus récentes d'abord. */
 export async function lireCandidaturesArtisan(db: Firestore, artisanId: string) {
-  const q = await db
+  const docs = await db
     .collectionGroup('candidatures')
     .where('artisanId', '==', artisanId)
     .orderBy('presenteeLe', 'desc')
     .limit(100)
-    .get();
+    .get()
+    .then((q) => q.docs)
+    // Index de groupe pas encore déployé : lecture projet par projet (120 plus récents).
+    .catch(async () => {
+      const projets = await db
+        .collection(collections.projets)
+        .orderBy('numero', 'desc')
+        .limit(120)
+        .get();
+      const lus = await Promise.all(
+        projets.docs.map((p) => db.doc(chemins.candidature(p.id, artisanId)).get()),
+      );
+      return lus
+        .filter((d) => d.exists)
+        .sort((x, y) => (ms(y.get('presenteeLe')) ?? 0) - (ms(x.get('presenteeLe')) ?? 0));
+    });
   return Promise.all(
-    q.docs.map(async (d) => {
+    docs.map(async (d) => {
       const projet = versProjet(await d.ref.parent.parent!.get());
       return {
         projet,
