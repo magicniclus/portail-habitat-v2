@@ -197,7 +197,7 @@ describe('après la candidature', () => {
     expect(mine!.projet.numero).toBe(1750);
   });
 
-  it('équipe : partenaires d’abord, modération auditée, statuts vue puis contacté, retrait', async () => {
+  it('équipe : ordre d’arrivée sans distinction de formule, modération auditée, statuts vue puis contacté, retrait', async () => {
     await artisan('a1', ['chauffagiste']);
     await artisan('p1', ['chauffagiste'], 'tout_inclus');
     await presenterFiche(s(), {
@@ -215,8 +215,8 @@ describe('après la candidature', () => {
     expect(
       (await lireCandidaturesEquipe(db, 'pj1')).map((c) => [c.artisanId, c.partenaire]),
     ).toEqual([
-      ['p1', true],
       ['a1', false],
+      ['p1', true],
     ]);
     await modererMessageCandidature(s(), {
       acteurUid: 'adm',
