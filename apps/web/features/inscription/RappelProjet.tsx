@@ -14,7 +14,7 @@ export function RappelProjet({ projet, reste }: { projet: VuePubliqueProjet; res
       <p className="m-0 flex items-start gap-2 text-[15px] font-semibold">
         <FileTextIcon size={18} weight="bold" aria-hidden="true" className="mt-0.5 flex-none" />
         <span>
-          Vous présentez votre fiche pour : {projet.titre}, {projet.lieu.replace(/\s*\(.*\)$/, '')}
+          Vous vous proposez pour : {projet.titre}, {projet.lieu.replace(/\s*\(.*\)$/, '')}
           <span className="sr-only"> (projet n°{projet.numero})</span>
         </span>
       </p>

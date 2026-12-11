@@ -58,7 +58,7 @@ const origine = (d: Fiche): Bloc =>
   );
 
 const GRATUIT_PROJET =
-  'Présenter votre fiche au client est gratuit, 0 % de commission. Inscription gratuite, sans engagement.';
+  'Vous proposer pour ce chantier est gratuit, 0 % de commission : le client reçoit votre fiche et vous appelle. Inscription gratuite, sans engagement.';
 
 const carteProjet = (p: NonNullable<Fiche['projet']>): Bloc =>
   recap([
@@ -89,7 +89,7 @@ export const modelesProspection = {
       ).slice(0, 59),
     preheader: (d) =>
       d.projet
-        ? `${d.projet.titre}. Présenter votre fiche au client est gratuit.`
+        ? `${d.projet.titre}. Vous proposer pour ce chantier est gratuit.`
         : 'Elle est gratuite. Vous pouvez la reprendre ou la faire supprimer.',
     blocs: (d) =>
       avecProjet(d)
@@ -126,7 +126,7 @@ export const modelesProspection = {
   'prospection-demande': modele<Fiche>({
     sujet: (d) => `Nouvelle demande à ${d.projet?.lieu ?? d.ville}`.slice(0, 59),
     preheader: (d) =>
-      `${d.projet?.titre ?? 'Un projet ouvert aux artisans'}. Présenter votre fiche au client est gratuit.`,
+      `${d.projet?.titre ?? 'Un projet ouvert aux artisans'}. Vous proposer pour ce chantier est gratuit.`,
     blocs: (d) => [
       titre(
         d.distanceKm

@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const nom = nomDepartement(dep);
   return {
     title: { absolute: `Projets de travaux en ${nom} · artisans | Portail Travaux` },
-    description: `Des clients cherchent un artisan en ${nom}. Présentez votre fiche gratuitement, 0 % de commission : le client vous contacte directement.`,
+    description: `Des clients cherchent un artisan en ${nom}. Proposez-vous gratuitement, 0 % de commission : le client reçoit votre fiche et vous appelle directement.`,
     alternates: { canonical: `/pro/projets/departement/${dep}` },
   };
 }

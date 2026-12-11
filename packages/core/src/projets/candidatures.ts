@@ -15,7 +15,7 @@ const REFUS_COORDONNEES =
 export const STATUTS_CANDIDATURE = ['presentee', 'vue', 'contacte', 'retiree'] as const;
 export type StatutCandidature = (typeof STATUTS_CANDIDATURE)[number];
 export const LIBELLES_CANDIDATURE: Record<StatutCandidature, string> = {
-  presentee: 'Fiche présentée',
+  presentee: 'Proposé au client',
   vue: 'Vue par le client',
   contacte: 'Le client vous a contacté',
   retiree: 'Retirée',

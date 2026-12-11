@@ -151,8 +151,11 @@ export interface VuePubliqueProjet {
   budgetMax: number | null;
   /** Publication (ms) : tri par date et badge « Nouveau ». */
   publieMs: number | null;
-  /** Fiches présentées par lot (un lot = un métier) : chiffres seulement, jamais d'entreprise. */
-  lots: { id: string; nom: string; presentees: number; limite: number; complet: boolean }[];
+  /**
+   * Lots du projet (un lot = un métier) : complet ou non, jamais le nombre de fiches présentées
+   * (décision du propriétaire du 11/12/2026). L'équipe lit les nombres avec `etatLots`.
+   */
+  lots: { id: string; nom: string; complet: boolean }[];
   /** Tous les lots sont complets : plus de candidature (le projet reste affiché). */
   complet: boolean;
 }
@@ -198,13 +201,7 @@ export function vuePubliqueProjet(
     fin: ouvert ? fin : null,
     budgetMax: p.budgetMaxCentimes ?? p.budgetMinCentimes ?? null,
     publieMs: p.publieLe ? p.publieLe.getTime() : null,
-    lots: lots.map((l) => ({
-      id: l.lot,
-      nom: nom(l.lot),
-      presentees: l.presentees,
-      limite: l.limite,
-      complet: l.complet,
-    })),
+    lots: lots.map((l) => ({ id: l.lot, nom: nom(l.lot), complet: l.complet })),
     complet,
   };
 }
