@@ -5,14 +5,14 @@ import { mesurerProjets } from './mesure';
 
 /**
  * Page projet : mesure de la visite, et lot du métier choisi dans le formulaire mis en avant plus
- * bas (`[data-lot]`), avec son compteur de fiches (`[data-compteur-lot]`). Rien n'est rendu.
+ * bas (`[data-lot]`), avec son état (`[data-compteur-lot]` : « Gratuit » ou « Ce lot est complet »). Rien n'est rendu.
  */
 export function SuiviProjet({
   numero,
   lots,
 }: {
   numero: number;
-  lots: { id: string; presentees: number; limite: number; complet: boolean }[];
+  lots: { id: string; complet: boolean }[];
 }) {
   useEffect(() => {
     mesurerProjets('projet_vue', { projet: numero });
@@ -26,9 +26,7 @@ export function SuiviProjet({
       });
       if (!lot) return;
       document.querySelectorAll<HTMLElement>('[data-compteur-lot]').forEach((el) => {
-        el.textContent = lot.complet
-          ? 'Ce lot est complet'
-          : `${lot.presentees} fiche${lot.presentees > 1 ? 's' : ''} présentée${lot.presentees > 1 ? 's' : ''} sur ${lot.limite}`;
+        el.textContent = lot.complet ? 'Ce lot est complet' : 'Gratuit';
       });
     };
     document.addEventListener('change', choisir);

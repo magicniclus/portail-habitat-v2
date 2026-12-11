@@ -1,6 +1,6 @@
 import { formatDate, jourIso } from '@ph/core/format';
 import { nomDepartement } from '@ph/core/geo';
-import { finProjet, texteTempsRestant } from '@ph/core/projets';
+import { finProjet, LIMITE_FICHES_LOT, texteTempsRestant } from '@ph/core/projets';
 import { lireProjetEquipe, lireProjetsEquipe, suiviCandidatures } from '@ph/firebase/projets';
 import { cn } from '@ph/ui';
 import { MagnifyingGlassIcon, PlusIcon, UploadSimpleIcon } from '@phosphor-icons/react/ssr';
@@ -189,7 +189,7 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
             statut: x.statut,
             fiches: vues
               .get(x.id)!
-              .lots.map((l) => `${l.nom} ${l.presentees}/${l.limite}`)
+              .lots.map((l) => `${l.nom} ${x.fichesParLot?.[l.id] ?? 0}/${LIMITE_FICHES_LOT}`)
               .join(' · '),
             complet: vues.get(x.id)!.complet,
             envoi: x.relanceClientLe
@@ -215,6 +215,7 @@ export default async function ProjetsAdmin({ searchParams }: { searchParams: Par
             client={fiche.client}
             propositions={fiche.propositions}
             candidatures={fiche.candidatures}
+            fichesParLot={fiche.projet.fichesParLot ?? {}}
             envoiClient={{
               envoyeLe: fiche.projet.envoiClientLe?.getTime(),
               relanceLe: fiche.projet.relanceClientLe?.getTime(),

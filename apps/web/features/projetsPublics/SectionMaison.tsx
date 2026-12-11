@@ -83,13 +83,11 @@ export function SectionMaison({ v }: { v: VuePubliqueProjet }) {
       if (p && !parties.has(p)) parties.set(p, { n: parties.size + 1, titre: noms[i] ?? id });
     });
   }
-  // Places d'un lot de la description : le lot du projet dont le métier touche la même partie.
+  // Lot du projet pour un lot de la description : le lot du projet dont le métier touche la même partie.
   const fichesDuLot = (titre: string) => {
     const partie = PAR_LOT.find(([r]) => r.test(titre))?.[1];
     const l = partie ? v.lots.find((x) => PAR_METIER[x.id] === partie) : undefined;
-    return l
-      ? { metier: l.id, presentees: l.presentees, limite: l.limite, complet: l.complet }
-      : undefined;
+    return l ? { metier: l.id, complet: l.complet } : undefined;
   };
   return (
     <section className={cn(bande, 'bg-neutre-50')}>

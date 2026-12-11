@@ -103,13 +103,14 @@ function BlocAction({
         />
       ) : null}
       {connecte && connecte.lots.length ? null : principal ? (
-        <p
-          data-compteur-lot
-          className="m-0 text-center text-[15px] font-semibold text-blanc"
-          aria-live="polite"
-        >
-          {principal.presentees} fiche{principal.presentees > 1 ? 's' : ''} présentée
-          {principal.presentees > 1 ? 's' : ''} sur {principal.limite}
+        <p className="m-0 text-center">
+          <span
+            data-compteur-lot
+            aria-live="polite"
+            className="inline-flex items-center rounded-pill bg-succes-fond px-2.5 py-0.5 text-[13px] font-semibold text-succes"
+          >
+            {principal.complet ? 'Ce lot est complet' : 'Gratuit'}
+          </span>
         </p>
       ) : null}
       <div data-formulaire-landing hidden={Boolean(connecte?.lots.length)}>

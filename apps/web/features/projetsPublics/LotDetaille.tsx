@@ -45,8 +45,8 @@ export function LotDetaille({
   n: number;
   lot: { titre: string; postes: string[]; quantite?: string; prix?: string };
   ouvert?: boolean;
-  /** Places du lot (candidatures) : métier du projet, fiches présentées sur 5, complet. */
-  fiches?: { metier: string; presentees: number; limite: number; complet: boolean };
+  /** Lot du projet correspondant (candidatures) : son métier et s'il est complet, sans nombre. */
+  fiches?: { metier: string; complet: boolean };
 }) {
   const Icone = ICONES.find(([r]) => r.test(lot.titre))?.[1] ?? ToolboxIcon;
   const metier = METIER_DU_LOT[lot.titre];
@@ -66,10 +66,8 @@ export function LotDetaille({
         <span className="grid min-w-0 flex-1">
           <span className="font-bold">{lot.titre}</span>
           {metier ? <span className="text-[13px] text-neutre-700">{metier}</span> : null}
-          {fiches ? (
-            <span className="text-[13px] font-semibold text-neutre-800">
-              {fiches.complet ? 'Complet' : `${fiches.presentees}/${fiches.limite} fiches`}
-            </span>
+          {fiches?.complet ? (
+            <span className="text-[13px] font-semibold text-neutre-800">Complet</span>
           ) : null}
         </span>
         {lot.prix ? (

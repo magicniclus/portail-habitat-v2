@@ -78,7 +78,9 @@ test('PRJ-01, PRJ-02, PRJ-03 : landing et page projet, sans donnée du client', 
     .locator('#projets')
     .getByRole('article', { name: `Projet n°${ouvert.numero}` });
   await expect(carte).toContainText('Budget estimé');
-  await expect(carte).toContainText('0/5 fiches présentées');
+  // Jamais le nombre de fiches présentées côté public (11/12/2026) : un tag « Gratuit ».
+  await expect(carte).toContainText('Gratuit');
+  await expect(carte).not.toContainText(/fiches? présentées?|\/5/);
   await expect(carte).toContainText('Présenter ma fiche');
   await page.getByText(/Projets complets ou fermés/).click();
   await expect(
@@ -95,7 +97,8 @@ test('PRJ-01, PRJ-02, PRJ-03 : landing et page projet, sans donnée du client', 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Lyon');
   await expect(page.getByText('Ouvert aux candidatures').first()).toBeVisible();
   await expect(page.getByText(/Fin des candidatures dans/).first()).toBeVisible();
-  await expect(page.getByText('0 fiche présentée sur 5').first()).toBeVisible();
+  await expect(page.locator('[data-compteur-lot]').first()).toHaveText('Gratuit');
+  expect(await page.content()).not.toMatch(/fiches? présentées? sur|presentees/);
   await expect(page.getByText(/visite est toujours faite avec le client/).first()).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Présenter ma fiche au client' }).first(),
@@ -232,7 +235,7 @@ test('candidature : lot complet (5 fiches), refus propre avec les autres projets
   await projetPublie();
   await proprioPlombier();
   await connecter(page, COMPTES.proprio, `/pro/projets-a-chiffrer/${plein.numero}`);
-  await expect(page.getByText(/Ce projet est complet : 5 fiches/)).toBeVisible();
+  await expect(page.getByText('Ce projet est complet pour votre métier.')).toBeVisible();
   await expect(page.getByText('Les autres projets ouverts de votre secteur')).toBeVisible();
 });
 

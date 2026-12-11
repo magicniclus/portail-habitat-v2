@@ -55,7 +55,7 @@ export const LANDING_PROJETS = {
     },
     {
       q: 'Combien d’artisans par projet ?',
-      r: 'Cinq fiches au plus par type de travaux. Quand les places sont prises, le projet est complet.',
+      r: 'Les places sont limitées pour chaque type de travaux. Quand elles sont prises, le projet est complet.',
     },
     {
       q: 'Pourquoi ne voit-on pas le nom ni l’adresse du client ?',

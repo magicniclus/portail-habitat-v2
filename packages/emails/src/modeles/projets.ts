@@ -63,7 +63,7 @@ export const modelesProjets = {
         ['Délai', d.delai],
       ]),
       bouton('Voir le projet et présenter ma fiche', d.lien),
-      note('5 fiches au plus par métier : les premières arrivées sont les premières présentées.'),
+      note('Les places sont limitées : les premières fiches arrivées sont les premières présentées.'),
     ],
     exemple: {
       numero: 1750,

@@ -350,18 +350,19 @@ describe('vue publique : fiches présentées par lot (candidatures, 10/12/2026)'
     nomMetier: (id: string) => id.toUpperCase(),
     maintenant: Date.parse('2026-11-22T10:00:00Z'),
   };
-  it('compteur par lot, chiffres seulement ; tous les lots complets : fermé, mais affiché', () => {
+  it('lot complet ou non, sans aucun nombre de fiches (11/12/2026) ; tout complet : fermé, mais affiché', () => {
     const v = vuePubliqueProjet({ ...base, fichesParLot: { plombier: 5, carreleur: 2 } }, ctx);
     expect(v.lots).toEqual([
-      { id: 'plombier', nom: 'PLOMBIER', presentees: 5, limite: 5, complet: true },
-      { id: 'carreleur', nom: 'CARRELEUR', presentees: 2, limite: 5, complet: false },
+      { id: 'plombier', nom: 'PLOMBIER', complet: true },
+      { id: 'carreleur', nom: 'CARRELEUR', complet: false },
     ]);
+    expect(JSON.stringify(v)).not.toMatch(/presentees|limite/);
     expect(v).toMatchObject({ ouvert: true, complet: false });
     const plein = vuePubliqueProjet(
       { ...base, fichesParLot: { plombier: 5, carreleur: 5 }, complet: true },
       ctx,
     );
     expect(plein).toMatchObject({ ouvert: false, complet: true, fin: null });
-    expect(vuePubliqueProjet(base, ctx).lots.map((l) => l.presentees)).toEqual([0, 0]);
+    expect(vuePubliqueProjet(base, ctx).lots.map((l) => l.complet)).toEqual([false, false]);
   });
 });

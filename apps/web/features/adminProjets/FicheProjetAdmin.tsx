@@ -1,5 +1,10 @@
 import { formatDate, formatEuros, formatRelatif } from '@ph/core/format';
-import { structurerDescription, texteTempsRestant, type VuePubliqueProjet } from '@ph/core/projets';
+import {
+  LIMITE_FICHES_LOT,
+  structurerDescription,
+  texteTempsRestant,
+  type VuePubliqueProjet,
+} from '@ph/core/projets';
 import type { CandidatureEquipe, PropositionEquipe } from '@ph/firebase/projets';
 import { Badge } from '@ph/ui';
 import { ArrowSquareOutIcon, LightbulbIcon, XIcon } from '@phosphor-icons/react/ssr';
@@ -43,6 +48,7 @@ export function FicheProjetAdmin({
   client,
   propositions,
   candidatures,
+  fichesParLot,
   envoiClient,
   peutGerer,
   voitClient,
@@ -57,6 +63,8 @@ export function FicheProjetAdmin({
   /** Anciennes propositions de devis (avant le 10/12/2026), en lecture seule. */
   propositions: PropositionEquipe[];
   candidatures: CandidatureEquipe[];
+  /** Nombre de fiches par lot : visible par l'équipe seulement. */
+  fichesParLot: Record<string, number>;
   envoiClient: { envoyeLe?: number | undefined; relanceLe?: number | undefined };
   peutGerer: boolean;
   voitClient: boolean;
@@ -175,7 +183,11 @@ export function FicheProjetAdmin({
       </section>
       <CandidaturesAdmin
         projetId={id}
-        lots={vue.lots}
+        lots={vue.lots.map((l) => ({
+          ...l,
+          presentees: fichesParLot[l.id] ?? 0,
+          limite: LIMITE_FICHES_LOT,
+        }))}
         peutGerer={peutGerer}
         candidatures={candidatures.map((c) => ({
           artisanId: c.artisanId,

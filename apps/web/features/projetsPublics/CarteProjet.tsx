@@ -1,7 +1,7 @@
 'use client';
 
 import type { VuePubliqueProjet } from '@ph/core/projets';
-import { cn } from '@ph/ui';
+import { Badge, cn } from '@ph/ui';
 import { ArrowRightIcon } from '@phosphor-icons/react';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -29,7 +29,7 @@ export function CarteProjet({
 }: {
   p: VuePubliqueProjet;
   maintenant: number;
-  /** Métier filtré : son lot donne le compteur et l'état « Complet ». */
+  /** Métier filtré : son lot donne le métier affiché et l'état « Complet ». */
   metier?: string;
   titreNiveau?: 2 | 3;
 }) {
@@ -78,9 +78,9 @@ export function CarteProjet({
         </span>
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <span className="text-[13px] leading-[18px] text-neutre-700">
-          {lot ? `${lot.presentees}/${lot.limite} fiches présentées` : null}
-          {ouvert && jours !== null ? ` · Fin dans ${jours} j` : null}
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-[18px] text-neutre-700">
+          {ouvert ? <Badge tone="succes">Gratuit</Badge> : null}
+          {ouvert && jours !== null ? `Fin dans ${jours} j` : null}
         </span>
         {ouvert ? (
           <span

@@ -6,7 +6,7 @@ import {
   verifierMessageCandidature,
   type VuePubliqueProjet,
 } from '@ph/core/projets';
-import { Banner, Button, Checkbox, Field, Textarea } from '@ph/ui';
+import { Badge, Banner, Button, Checkbox, Field, Textarea } from '@ph/ui';
 import { CheckCircleIcon, SealCheckIcon, StarIcon } from '@phosphor-icons/react';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -193,9 +193,7 @@ export function BlocCandidature({
   if (complet)
     return (
       <section className="grid gap-4 rounded-[16px] border border-trait bg-blanc p-5">
-        <p className="m-0 text-[17px] font-bold">
-          Ce projet est complet : 5 fiches ont déjà été présentées pour votre métier.
-        </p>
+        <p className="m-0 text-[17px] font-bold">Ce projet est complet pour votre métier.</p>
         <p className="m-0 text-[15px] text-neutre-800">Votre fiche est prête pour les suivants.</p>
         {suite('Les autres projets ouverts de votre secteur')}
       </section>
@@ -203,7 +201,9 @@ export function BlocCandidature({
 
   return (
     <section className="grid gap-4 rounded-[16px] border border-trait bg-blanc p-5 text-texte">
-      <h2 className="m-0 text-[20px] leading-[1.25]">Présentez votre fiche au client</h2>
+      <h2 className="m-0 flex flex-wrap items-center gap-2 text-[20px] leading-[1.25]">
+        Présentez votre fiche au client <Badge tone="succes">Gratuit</Badge>
+      </h2>
       <p className="m-0 text-[15px] text-neutre-800">
         {projet.titre}, {projet.lieu}
       </p>
@@ -220,14 +220,13 @@ export function BlocCandidature({
                 setChoisis((x) => (c ? [...x, l.id] : x.filter((y) => y !== l.id)));
               }}
             >
-              {l.nom} · {l.complet ? 'Complet' : `${l.presentees}/${l.limite} fiches`}
+              {l.nom}
+              {l.complet ? ' · Complet' : ''}
             </Checkbox>
           ))}
         </fieldset>
       ) : lots[0] ? (
-        <p className="m-0 text-[14px] text-neutre-800">
-          Lot {lots[0].nom} · {lots[0].presentees}/{lots[0].limite} fiches présentées
-        </p>
+        <p className="m-0 text-[14px] text-neutre-800">Lot {lots[0].nom}</p>
       ) : null}
       <Apercu f={fiche} />
       <ChampMessage
