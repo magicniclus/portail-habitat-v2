@@ -28,7 +28,6 @@ export type EvenementProjets =
   | 'projet_bouton_fixe_clic'
   | 'projet_formulaire_envoi'
   | 'projet_fiche_creee'
-  | 'projets_outil3d_video'
   | 'projet_candidature';
 
 export function mesurerProjets(
