@@ -12,6 +12,7 @@ import { faqPage } from '@/features/vitrine/seo';
 import { styleSerifTitres } from '@/features/vitrine/serifTitres';
 import { CarteOutilsGratuits } from './CarteOutilsGratuits';
 import { CatalogueProjets } from './CatalogueProjets';
+import { QuiSommesNous } from './QuiSommesNous';
 
 /** Quadrillage de plan sur fond nuit (comme l'en-tête d'un projet). */
 const FOND = {
@@ -136,6 +137,8 @@ export function PageListeProjets({
           </div>
         </section>
       </main>
+      {/* Téléphone et tablette : la même chose dans une feuille du bas. */}
+      <QuiSommesNous />
       <PiedPublic {...piedPro} variantLogo="pro" clair />
     </>
   );

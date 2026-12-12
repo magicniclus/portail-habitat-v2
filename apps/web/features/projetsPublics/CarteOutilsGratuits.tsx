@@ -1,30 +1,16 @@
 'use client';
 
-import { OUTILS_INCLUS } from '@ph/core/landings';
-import { useEffect, useRef } from 'react';
-import { IconeLanding } from '@/features/landings/IconeLanding';
-
-/** Animation muette de l'outil Plans (plan, meubles, 3D, visite), extraite du film : 12 s, ~120 Ko. */
-const BOUCLE = '/landing/videos/outils/plans-boucle';
-
-/** Outils montrés sous la 3D : tout sauf les demandes de chantiers (c'est la page elle-même). */
-const OUTILS = OUTILS_INCLUS.filter((o) => o.id !== 'chantiers');
+import { useEffect, useState } from 'react';
+import { AnimationPlans, ListeOutils } from './OutilsPlateforme';
 
 /**
  * Colonne de droite de la liste des projets, sur ordinateur seulement (12/12/2026) : rassurer, on
  * n'est pas un vendeur de contacts. L'outil 3D en action (animation muette en boucle), puis les
- * outils gratuits inclus avec le compte. Fixe au défilement. L'animation ne se charge et ne démarre
- * que sur grand écran, et jamais avec « mouvement réduit » (l'image fixe reste).
+ * outils gratuits inclus avec le compte. Fixe au défilement. Sur téléphone : « Qui sommes-nous ? ».
  */
 export function CarteOutilsGratuits() {
-  const video = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
-    const v = video.current;
-    if (!v) return;
-    const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduit || !window.matchMedia('(min-width: 1024px)').matches) return;
-    v.play().catch(() => {});
-  }, []);
+  const [grandEcran, setGrandEcran] = useState(false);
+  useEffect(() => setGrandEcran(window.matchMedia('(min-width: 1024px)').matches), []);
   return (
     <aside
       aria-label="Les outils gratuits de Portail Travaux"
@@ -40,37 +26,8 @@ export function CarteOutilsGratuits() {
           Faites le plan de la maison du client et montrez-la-lui en 3D, depuis votre espace.
         </p>
       </div>
-      <figure className="m-0 grid gap-1.5">
-        <video
-          ref={video}
-          src={`${BOUCLE}.mp4`}
-          poster={`${BOUCLE}.webp`}
-          width={560}
-          height={340}
-          muted
-          loop
-          playsInline
-          preload="none"
-          aria-label="L’outil Plans en action : le plan se dessine, se meuble, puis passe en 3D et en visite"
-          className="block aspect-[560/340] w-full rounded-[12px] border border-trait bg-neutre-100 object-cover shadow-sm"
-        />
-        <figcaption className="text-[12px] text-neutre-700">
-          L’outil Plans, en vrai : du plan à la visite 3D.
-        </figcaption>
-      </figure>
-      <div className="grid gap-2 border-t border-trait pt-2.5">
-        <h3 className="m-0 text-[14px] font-bold">Et aussi, sans abonnement :</h3>
-        <ul className="m-0 grid list-none grid-cols-2 gap-x-2 gap-y-1.5 p-0">
-          {OUTILS.map((o) => (
-            <li key={o.id} className="flex items-center gap-1.5 text-[13px] leading-[18px]">
-              <span className="flex size-7 flex-none items-center justify-center rounded-[8px] bg-neutre-100 text-texte">
-                <IconeLanding nom={o.icone} taille={16} />
-              </span>
-              <span className="font-semibold">{o.titre}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <AnimationPlans lire={grandEcran} />
+      <ListeOutils />
     </aside>
   );
 }

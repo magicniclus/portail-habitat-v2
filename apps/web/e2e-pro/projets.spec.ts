@@ -137,6 +137,31 @@ test('liste à 390 × 844 : premier projet visible sans défiler ; filtres lus d
   ).toBeVisible();
 });
 
+test('liste : outil 3D et outils gratuits, carte à droite sur ordinateur, « Qui sommes-nous ? » sur téléphone', async ({
+  page,
+  isMobile,
+}) => {
+  await projetPublie();
+  await page.goto('/pro/projets');
+  if (!isMobile) {
+    await expect(page.locator('[data-carte-outils]')).toBeVisible();
+    await expect(page.locator('[data-qui-sommes-nous]')).toBeHidden();
+    await expect(page.locator('[data-carte-outils]')).toContainText('Devis et factures');
+    return;
+  }
+  await expect(page.locator('[data-carte-outils]')).toBeHidden();
+  await page.locator('[data-qui-sommes-nous]').click();
+  const feuille = page.getByRole('dialog', { name: 'Qui sommes-nous ?' });
+  await expect(feuille).toBeVisible();
+  await expect(feuille).toContainText('Les chantiers, comment ça marche');
+  await expect(feuille.locator('ol li')).toHaveCount(4);
+  await expect(feuille.locator('video')).toBeVisible();
+  await expect(feuille).toContainText('Site internet');
+  await feuille.getByRole('button', { name: 'Voir les chantiers' }).click();
+  await expect(feuille).toBeHidden();
+  await expect(page.locator('#projets').getByRole('article').first()).toBeVisible();
+});
+
 test('page projet à 390 × 844 : le bouton fixe apparaît hors du formulaire et y ramène', async ({
   page,
 }) => {
@@ -273,7 +298,10 @@ test('admin : candidatures par lot, validation, envoi au client, relance et cont
   await cand.getByRole('button', { name: 'Le client a contacté' }).click();
   await expect.poll(async () => (await ref.get()).get('statut')).toBe('contacte');
   await expect(page.getByText('Le client a contacté au moins une entreprise.')).toBeVisible();
-  expect(await page.content()).not.toMatch(/\b5 %/);
+  // Plus aucune commission (le tableau de suivi peut afficher « 5 % » de projets contactés).
+  expect(await page.content()).not.toMatch(
+    /5 % (à la signature|du montant|seulement)|commission de 5/,
+  );
 });
 
 test('PRJ-06 : l’équipe crée un projet en brouillon puis le publie', async ({ page, isMobile }) => {
