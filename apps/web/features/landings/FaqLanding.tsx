@@ -7,13 +7,16 @@ import { pousserEvenement } from '@/lib/dataLayer';
 export function FaqLanding({
   outil,
   faq,
+  large = false,
 }: {
   /** Landing par outil : événement `faq_opened` ; absent sur les autres pages. */
   outil?: OutilLanding;
   faq: readonly { q: string; r: string }[];
+  /** Toute la largeur, en deux colonnes sur ordinateur (liste des projets). */
+  large?: boolean;
 }) {
   return (
-    <div className="max-w-[74ch]">
+    <div className={large ? 'grid items-start gap-x-10 md:grid-cols-2' : 'max-w-[74ch]'}>
       {faq.map((f, i) => (
         <details
           key={f.q}
