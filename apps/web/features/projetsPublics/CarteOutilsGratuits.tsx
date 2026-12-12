@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useMediaQuery } from '@/lib/useMediaQuery';
 import { AnimationPlans, ListeOutils } from './OutilsPlateforme';
 
 /**
@@ -9,8 +9,7 @@ import { AnimationPlans, ListeOutils } from './OutilsPlateforme';
  * outils gratuits inclus avec le compte. Fixe au défilement. Sur téléphone : « Qui sommes-nous ? ».
  */
 export function CarteOutilsGratuits() {
-  const [grandEcran, setGrandEcran] = useState(false);
-  useEffect(() => setGrandEcran(window.matchMedia('(min-width: 1024px)').matches), []);
+  const grandEcran = useMediaQuery('(min-width: 1024px)', false);
   return (
     <aside
       aria-label="Les outils gratuits de Portail Travaux"
