@@ -96,10 +96,7 @@ export function CatalogueProjets({
         )}
       </div>
       {visibles.length ? (
-        <ul
-          className="m-0 grid list-none gap-3 p-0 md:grid-cols-2 xl:grid-cols-3"
-          aria-label="Projets ouverts"
-        >
+        <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2" aria-label="Projets ouverts">
           {visibles.map((p) => (
             <li key={p.numero}>
               <CarteProjet p={p} maintenant={maintenant} metier={metier || undefined} />
@@ -116,7 +113,7 @@ export function CatalogueProjets({
           <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-semibold">
             Projets complets ou fermés ({autres.length})
           </summary>
-          <ul className="m-0 mt-3 grid list-none gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
+          <ul className="m-0 mt-3 grid list-none gap-3 p-0 md:grid-cols-2">
             {autres.map((p) => (
               <li key={p.numero}>
                 <CarteProjet p={p} maintenant={maintenant} metier={metier || undefined} />
