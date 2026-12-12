@@ -105,7 +105,7 @@ export function PageListeProjets({
             </div>
           </div>
         </section>
-        <section id="alertes" className={cn(bande, 'bg-neutre-50')}>
+        <section id="alertes" className={cn(bande, 'bg-nuit text-blanc')} style={FOND}>
           <div
             className={cn(
               conteneur,
@@ -113,8 +113,8 @@ export function PageListeProjets({
             )}
           >
             <div>
-              <h2 className={titre2}>{L.alertes.titre}</h2>
-              <p className="m-0 max-w-[52ch] text-[17px] leading-[28px] text-neutre-800">
+              <h2 className={cn(titre2, 'text-blanc')}>{L.alertes.titre}</h2>
+              <p className="m-0 max-w-[52ch] text-[17px] leading-[28px] text-blanc/85">
                 {L.alertes.texte}
               </p>
             </div>
@@ -131,9 +131,9 @@ export function PageListeProjets({
           </div>
         </section>
         <section id="faq" className={bande}>
-          <div className={cn(conteneur, 'max-w-[880px]')}>
+          <div className={conteneur}>
             <h2 className={cn(titre2, 'mb-6')}>Les questions qu’on nous pose</h2>
-            <FaqLanding faq={L.faq} />
+            <FaqLanding faq={L.faq} large />
           </div>
         </section>
       </main>
