@@ -10,7 +10,9 @@ import { JsonLd } from '@/features/vitrine/JsonLd';
 import { PiedPublic } from '@/features/vitrine/PiedPublic';
 import { faqPage } from '@/features/vitrine/seo';
 import { styleSerifTitres } from '@/features/vitrine/serifTitres';
+import { CarteOutilsGratuits } from './CarteOutilsGratuits';
 import { CatalogueProjets } from './CatalogueProjets';
+import { QuiSommesNous } from './QuiSommesNous';
 
 /** Quadrillage de plan sur fond nuit (comme l'en-tête d'un projet). */
 const FOND = {
@@ -24,7 +26,7 @@ const FOND = {
 /**
  * Liste des projets (10/12/2026), France entière ou un département : en-tête très court pour que le
  * premier projet soit visible sans défiler sur un téléphone (390 × 844), puis les filtres et les
- * cartes compactes ; en bas, « Comment ça marche », les alertes et la FAQ.
+ * cartes compactes (à droite sur ordinateur : l'outil 3D et les outils gratuits) ; en bas, « Comment ça marche », les alertes et la FAQ.
  */
 export function PageListeProjets({
   vues,
@@ -67,29 +69,40 @@ export function PageListeProjets({
           </div>
         </section>
         <section id="projets" aria-label="Les projets" className="py-4 md:py-8">
-          <div className={conteneur}>
-            <CatalogueProjets
-              projets={vues}
-              maintenant={maintenant}
-              metierInitial={metier ?? ''}
-              deptInitial={dept ?? ''}
-              {...(departementFixe ? { departementFixe } : {})}
-            />
-            <details id="comment-ca-marche" className="mt-6 border-t border-trait pt-3">
-              <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-semibold text-neutre-800">
-                Comment ça marche en 30 secondes
-              </summary>
-              <ol className="m-0 mt-2 grid list-none gap-3 p-0 md:grid-cols-4">
-                {L.etapes.map((e, i) => (
-                  <li key={e.titre} className="grid content-start gap-1">
-                    <strong className="text-[15px]">
-                      {i + 1}. {e.titre}
-                    </strong>
-                    <span className="text-[14px] leading-[21px] text-neutre-800">{e.texte}</span>
-                  </li>
-                ))}
-              </ol>
-            </details>
+          <div
+            className={cn(
+              conteneur,
+              'lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-8',
+            )}
+          >
+            <div className="min-w-0">
+              <CatalogueProjets
+                projets={vues}
+                maintenant={maintenant}
+                metierInitial={metier ?? ''}
+                deptInitial={dept ?? ''}
+                {...(departementFixe ? { departementFixe } : {})}
+              />
+              <details id="comment-ca-marche" className="mt-6 border-t border-trait pt-3">
+                <summary className="flex min-h-11 cursor-pointer items-center text-[15px] font-semibold text-neutre-800">
+                  Comment ça marche en 30 secondes
+                </summary>
+                <ol className="m-0 mt-2 grid list-none gap-3 p-0 md:grid-cols-4">
+                  {L.etapes.map((e, i) => (
+                    <li key={e.titre} className="grid content-start gap-1">
+                      <strong className="text-[15px]">
+                        {i + 1}. {e.titre}
+                      </strong>
+                      <span className="text-[14px] leading-[21px] text-neutre-800">{e.texte}</span>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            </div>
+            {/* Ordinateur seulement : l'outil 3D et les outils gratuits, fixes au défilement. */}
+            <div className="hidden self-stretch lg:block">
+              <CarteOutilsGratuits />
+            </div>
           </div>
         </section>
         <section id="alertes" className={cn(bande, 'bg-neutre-50')}>
@@ -105,7 +118,7 @@ export function PageListeProjets({
                 {L.alertes.texte}
               </p>
             </div>
-            <div data-formulaire-landing>
+            <div id="inscription" data-formulaire-landing>
               <FormulaireInscription
                 groupes={groupesMetiers()}
                 chantiers={chantiersParMetier()}
@@ -124,6 +137,8 @@ export function PageListeProjets({
           </div>
         </section>
       </main>
+      {/* Téléphone et tablette : la même chose dans une feuille du bas. */}
+      <QuiSommesNous />
       <PiedPublic {...piedPro} variantLogo="pro" clair />
     </>
   );
