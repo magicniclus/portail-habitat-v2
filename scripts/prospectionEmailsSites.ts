@@ -43,6 +43,12 @@ const arg = (nom: string) => {
 };
 const DEPARTEMENT = arg('departement');
 const LIMITE = Number(arg('limite') ?? Infinity);
+// Une connexion qui se ferme mal (bogue connu de la bibliothèque réseau de Node) ne doit pas arrêter toute la recherche : on l'ignore, la fiche sera simplement comptée « sans résultat ».
+process.on('uncaughtException', (e) => {
+  if ((e as { code?: string }).code === 'ERR_ASSERTION') return;
+  console.error(e);
+  process.exit(1);
+});
 const SEULEMENT_EI = process.argv.includes('--seulement-ei');
 const AVEC_EI = process.argv.includes('--avec-ei') || SEULEMENT_EI;
 
