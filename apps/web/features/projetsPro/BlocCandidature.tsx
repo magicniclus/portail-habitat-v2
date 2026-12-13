@@ -152,7 +152,7 @@ export function BlocCandidature({
     autres.length ? (
       <div className="grid gap-3">
         <h3 className="m-0 text-[17px]">{titre}</h3>
-        <ul className="m-0 grid list-none auto-rows-fr gap-3 p-0">
+        <ul className="m-0 grid list-none gap-3 p-0">
           {autres.map((p) => (
             <li key={p.numero} className="grid">
               <CarteProjet

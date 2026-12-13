@@ -37,7 +37,7 @@ export function ProjetsProches({
             Voir tous les projets →
           </Link>
         </div>
-        <ul className="m-0 grid list-none auto-rows-fr gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
           {proches.map((p) => (
             <li key={p.numero} className="grid">
               <CarteProjet p={p} maintenant={maintenant} />
