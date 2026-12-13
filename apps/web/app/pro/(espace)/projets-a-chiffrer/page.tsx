@@ -28,7 +28,7 @@ export default async function PageProjetsPro() {
     projets.length ? (
       <section id={id} className="grid scroll-mt-20 gap-3">
         <h2 className="m-0 text-xl">{titre}</h2>
-        <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="m-0 grid list-none auto-rows-fr gap-3 p-0 md:grid-cols-2 xl:grid-cols-3">
           {projets.map((p) => (
             <li key={p.numero} className="grid">
               {d.presentes.has(p.numero) ? (

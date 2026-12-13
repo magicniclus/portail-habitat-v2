@@ -10,6 +10,8 @@ import { mesurerProjets } from './mesure';
 /** Publié depuis moins de 24 h : badge « Nouveau ». */
 const NOUVEAU_MS = 24 * 3600 * 1000;
 const JOUR_MS = 86_400_000;
+/** Étiquettes de métiers affichées sur la carte ; les suivantes deviennent « +N ». */
+const ETIQUETTES_MAX = 2;
 
 /** Lot affiché : celui du métier filtré s'il y en a un, sinon le lot principal. */
 function lotAffiche(p: VuePubliqueProjet, metier?: string) {
@@ -49,7 +51,8 @@ export function CarteProjet({
     <article
       aria-label={`Projet n°${p.numero}`}
       className={cn(
-        'relative grid gap-1 rounded-[14px] border border-trait bg-blanc px-3.5 py-2.5 shadow-sm',
+        // Même hauteur pour toutes les cartes (lignes égales de la liste) : le bas reste aligné.
+        'relative grid h-full grid-rows-[auto_auto_auto_auto_1fr] gap-1 rounded-[14px] border border-trait bg-blanc px-3.5 py-2.5 shadow-sm',
         ouvert ? 'transition-shadow hover:shadow-md' : 'opacity-75',
       )}
     >
@@ -65,7 +68,7 @@ export function CarteProjet({
           </span>
         ) : null}
       </p>
-      <Titre className="m-0 text-[16px] leading-[1.25] font-bold">
+      <Titre className="m-0 line-clamp-2 text-[16px] leading-[1.25] font-bold" title={p.titre}>
         <Link
           href={p.lien as Route}
           onClick={() => mesurerProjets('projets_carte_clic', { projet: p.numero })}
@@ -74,21 +77,35 @@ export function CarteProjet({
           {p.titre}
         </Link>
       </Titre>
-      <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
-        <span>
-          Budget estimé <strong className="whitespace-nowrap">{p.budget}</strong>
-        </span>
-        {metiers.map((m) => (
+      <p className="m-0 truncate text-[14px]">
+        Budget estimé <strong className="whitespace-nowrap">{p.budget}</strong>
+      </p>
+      {/* Tous les métiers demandés, sur une ligne : au-delà de 2, « +N » (liste complète au survol
+          et sur la page du projet) pour que toutes les cartes gardent la même hauteur. */}
+      <p
+        className="m-0 flex flex-nowrap items-center gap-1.5 overflow-hidden"
+        title={metiers.join(', ')}
+      >
+        {metiers.slice(0, ETIQUETTES_MAX).map((m) => (
           <span
             key={m}
             data-metier
-            className="rounded-pill border border-trait px-2 py-0.5 text-[12px] font-semibold text-neutre-800"
+            className="truncate rounded-pill border border-trait px-2 py-0.5 text-[12px] font-semibold text-neutre-800"
           >
             {m}
           </span>
         ))}
+        {metiers.length > ETIQUETTES_MAX ? (
+          <span className="flex-none rounded-pill bg-neutre-100 px-2 py-0.5 text-[12px] font-bold text-neutre-800">
+            +{metiers.length - ETIQUETTES_MAX}
+            <span className="sr-only">
+              {' '}
+              autres métiers : {metiers.slice(ETIQUETTES_MAX).join(', ')}
+            </span>
+          </span>
+        ) : null}
       </p>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 self-end">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-[18px] text-neutre-700">
           {ouvert ? <Badge tone="succes">Gratuit</Badge> : null}
           {ouvert && jours !== null ? `Fin dans ${jours} j` : null}
