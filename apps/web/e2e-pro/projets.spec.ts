@@ -159,9 +159,23 @@ test('liste : outil 3D et outils gratuits, carte à droite sur ordinateur, « Qu
     await expect(page.locator('[data-carte-outils]')).toBeVisible();
     await expect(page.locator('[data-qui-sommes-nous]')).toBeHidden();
     await expect(page.locator('[data-carte-outils]')).toContainText('Devis et factures');
+    // « Aucun chantier pour vous ? » sous la carte : ouvre le formulaire des alertes.
+    await expect(page.locator('[data-alertes-bouton]')).toBeHidden();
+    await page.locator('[data-alertes-carte]').click();
+    const fenetre = page.getByRole('dialog', { name: 'Aucun chantier pour vous ?' });
+    await expect(fenetre.getByLabel('Code postal')).toBeVisible();
+    await expect(
+      fenetre.getByRole('button', { name: 'Recevoir les nouveaux projets de mon secteur' }),
+    ).toBeVisible();
     return;
   }
   await expect(page.locator('[data-carte-outils]')).toBeHidden();
+  // Petit bouton au-dessus de « Qui sommes-nous ? » : le formulaire des alertes dans une feuille.
+  await page.locator('[data-alertes-bouton]').click();
+  const alertes = page.getByRole('dialog', { name: 'Aucun chantier pour vous ?' });
+  await expect(alertes.getByLabel('Code postal')).toBeVisible();
+  await alertes.getByRole('button', { name: 'Fermer' }).click();
+  await expect(alertes).toBeHidden();
   await page.locator('[data-qui-sommes-nous]').click();
   const feuille = page.getByRole('dialog', { name: 'Qui sommes-nous ?' });
   await expect(feuille).toBeVisible();

@@ -47,6 +47,7 @@ export function FormulaireInscription({
   landing,
   projet,
   rassurance = 'Gratuit · sans carte bancaire · 2 minutes',
+  nu = false,
 }: {
   groupes: GroupeMetiers[];
   chantiers: ChantierMetier[];
@@ -61,6 +62,8 @@ export function FormulaireInscription({
   projet?: number;
   /** Sous le bouton. */
   rassurance?: string;
+  /** Sans cadre ni ancre `#inscription` : dans une fenêtre, qui a déjà son titre et son cadre. */
+  nu?: boolean;
 }) {
   const router = useRouter();
   const cible = useMetierCible(groupes);
@@ -123,8 +126,12 @@ export function FormulaireInscription({
 
   return (
     <div
-      id="inscription"
-      className="scroll-mt-[70px] rounded-[16px] border border-trait bg-blanc text-texte p-[clamp(14px,2.4vw,28px)] shadow-lg"
+      {...(nu ? {} : { id: 'inscription' })}
+      className={
+        nu
+          ? 'text-texte'
+          : 'scroll-mt-[70px] rounded-[16px] border border-trait bg-blanc text-texte p-[clamp(14px,2.4vw,28px)] shadow-lg'
+      }
     >
       <form
         ref={formulaire}
@@ -135,7 +142,7 @@ export function FormulaireInscription({
         className="grid gap-3"
       >
         {/* Sur téléphone, le titre de la page suffit : le formulaire tient dans le premier écran. */}
-        <div className="max-md:sr-only">
+        <div className={nu ? 'sr-only' : 'max-md:sr-only'}>
           <h2 className="m-0 mb-1.5 text-[23px]">{titre}</h2>
           {demandesMois ? (
             <p className="m-0 mt-3 flex items-center gap-2 rounded-control bg-accent-100 px-3 py-2 text-sm text-accent-800">
