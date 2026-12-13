@@ -54,7 +54,7 @@ export function AlertesProjets({
           data-alertes-bouton
           className={cn(
             'fixed right-4 bottom-[calc(max(16px,env(safe-area-inset-bottom))+56px)] z-30 lg:hidden',
-            'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-pill bg-accent-action py-2 pr-4 pl-3 text-[13px] font-bold text-blanc shadow-lg',
+            'inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-pill border border-blanc/20 bg-nuit py-2 pr-4 pl-3 text-[13px] font-bold text-blanc shadow-lg',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
           )}
         >
