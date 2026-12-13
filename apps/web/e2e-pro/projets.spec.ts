@@ -93,6 +93,11 @@ test('PRJ-01, PRJ-02, PRJ-03 : landing et page projet, sans donnée du client', 
     page.getByRole('button', { name: 'Recevoir les nouveaux projets de mon secteur' }),
   ).toBeVisible();
 
+  // Le bouton « Me proposer » de la carte mène bien au projet (clic réel sur le bouton).
+  await carte.scrollIntoViewIfNeeded();
+  const bouton = (await carte.getByText('Me proposer').boundingBox())!;
+  await page.mouse.click(bouton.x + bouton.width / 2, bouton.y + bouton.height / 2);
+  await expect(page).toHaveURL(new RegExp(`/pro/projets/${ouvert.numero}$`));
   await page.goto(`/pro/projets/${ouvert.numero}`);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Lyon');
   await expect(page.getByText('Ouvert aux candidatures').first()).toBeVisible();
@@ -141,8 +146,15 @@ test('liste : outil 3D et outils gratuits, carte à droite sur ordinateur, « Qu
   page,
   isMobile,
 }) => {
-  await projetPublie();
+  // Plusieurs prestations demandées : chaque métier a son étiquette sur la carte.
+  const multi = await projetPublie('ouvert', { secondaires: ['carreleur'] });
   await page.goto('/pro/projets');
+  await expect(
+    page
+      .locator('#projets')
+      .getByRole('article', { name: `Projet n°${multi.numero}` })
+      .locator('[data-metier]'),
+  ).toHaveCount(2);
   if (!isMobile) {
     await expect(page.locator('[data-carte-outils]')).toBeVisible();
     await expect(page.locator('[data-qui-sommes-nous]')).toBeHidden();
