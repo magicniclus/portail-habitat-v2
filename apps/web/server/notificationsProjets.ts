@@ -25,12 +25,13 @@ export async function annoncerNouveauProjet(projetId: string): Promise<void> {
       donnees: {
         numero: p.numero,
         titre: p.titre,
-        metier: v.metier,
+        // Tous les métiers demandés (« Chauffagiste, Électricien »).
+        metier: [v.metier, ...v.metiersSecondaires].join(', '),
         lieu: v.lieu,
         budget: v.budget,
         delai: v.delai,
         lien: cheminProjet(p.numero),
-        resumeInApp: `Projet n°${p.numero} · ${v.metier} · ${v.lieu}`,
+        resumeInApp: `Projet n°${p.numero} · ${[v.metier, ...v.metiersSecondaires].join(', ')} · ${v.lieu}`,
         lienInApp: cheminProjet(p.numero),
       },
       titreInApp: 'Nouveau projet dans votre secteur',

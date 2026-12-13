@@ -18,7 +18,7 @@ function lotAffiche(p: VuePubliqueProjet, metier?: string) {
 
 /**
  * Carte compacte d'un projet (10/12/2026) : 2 à 3 par écran de téléphone. Ville et badge, titre,
- * budget estimé et métier, places et échéance, bouton « Me proposer ». Toute la carte mène
+ * budget estimé et tous les métiers demandés, places et échéance, bouton « Me proposer ». Toute la carte mène
  * au projet. Jamais de donnée du client.
  */
 export function CarteProjet({
@@ -29,7 +29,7 @@ export function CarteProjet({
 }: {
   p: VuePubliqueProjet;
   maintenant: number;
-  /** Métier filtré : son lot donne le métier affiché et l'état « Complet ». */
+  /** Métier filtré : son lot passe en premier et donne l'état « Complet ». */
   metier?: string;
   titreNiveau?: 2 | 3;
 }) {
@@ -39,7 +39,12 @@ export function CarteProjet({
   const ouvert = p.ouvert && !complet;
   const nouveau = ouvert && p.publieMs !== null && maintenant - p.publieMs < NOUVEAU_MS;
   const jours = p.fin !== null ? Math.max(1, Math.ceil((p.fin - maintenant) / JOUR_MS)) : null;
-  const metierNom = lot?.nom ?? p.metier;
+  // Tous les métiers demandés, le métier filtré d'abord.
+  const metiers = p.lots.length
+    ? [...p.lots]
+        .sort((x, y) => Number(y.id === lot?.id) - Number(x.id === lot?.id))
+        .map((l) => l.nom)
+    : [p.metier];
   return (
     <article
       aria-label={`Projet n°${p.numero}`}
@@ -73,9 +78,15 @@ export function CarteProjet({
         <span>
           Budget estimé <strong className="whitespace-nowrap">{p.budget}</strong>
         </span>
-        <span className="rounded-pill border border-trait px-2 py-0.5 text-[12px] font-semibold text-neutre-800">
-          {metierNom}
-        </span>
+        {metiers.map((m) => (
+          <span
+            key={m}
+            data-metier
+            className="rounded-pill border border-trait px-2 py-0.5 text-[12px] font-semibold text-neutre-800"
+          >
+            {m}
+          </span>
+        ))}
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-[18px] text-neutre-700">
@@ -85,7 +96,7 @@ export function CarteProjet({
         {ouvert ? (
           <span
             aria-hidden="true"
-            className="relative inline-flex min-h-11 items-center gap-1 rounded-control bg-accent-action px-3 text-[14px] font-bold whitespace-nowrap text-blanc"
+            className="pointer-events-none relative inline-flex min-h-11 items-center gap-1 rounded-control bg-accent-action px-3 text-[14px] font-bold whitespace-nowrap text-blanc"
           >
             Me proposer
             <ArrowRightIcon size={14} weight="bold" />
