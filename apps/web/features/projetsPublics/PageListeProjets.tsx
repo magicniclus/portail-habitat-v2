@@ -10,6 +10,7 @@ import { JsonLd } from '@/features/vitrine/JsonLd';
 import { PiedPublic } from '@/features/vitrine/PiedPublic';
 import { faqPage } from '@/features/vitrine/seo';
 import { styleSerifTitres } from '@/features/vitrine/serifTitres';
+import { AlertesProjets } from './AlertesProjets';
 import { CarteOutilsGratuits } from './CarteOutilsGratuits';
 import { CatalogueProjets } from './CatalogueProjets';
 import { QuiSommesNous } from './QuiSommesNous';
@@ -44,6 +45,8 @@ export function PageListeProjets({
   nomDepartement?: string;
 }) {
   const ouverts = vues.filter((v) => v.ouvert).length;
+  const groupes = groupesMetiers();
+  const chantiers = chantiersParMetier();
   return (
     <>
       <JsonLd donnees={faqPage(L.faq)} />
@@ -101,7 +104,10 @@ export function PageListeProjets({
             </div>
             {/* Ordinateur seulement : l'outil 3D et les outils gratuits, fixes au défilement. */}
             <div className="hidden self-stretch lg:block">
-              <CarteOutilsGratuits />
+              <div className="sticky top-6 grid gap-3">
+                <CarteOutilsGratuits />
+                <AlertesProjets groupes={groupes} chantiers={chantiers} forme="carte" />
+              </div>
             </div>
           </div>
         </section>
@@ -118,10 +124,10 @@ export function PageListeProjets({
                 {L.alertes.texte}
               </p>
             </div>
-            <div id="inscription" data-formulaire-landing>
+            <div data-formulaire-landing>
               <FormulaireInscription
-                groupes={groupesMetiers()}
-                chantiers={chantiersParMetier()}
+                groupes={groupes}
+                chantiers={chantiers}
                 demandesMois={null}
                 titre="Recevoir les nouveaux projets"
                 cta={L.alertes.cta}
@@ -138,6 +144,7 @@ export function PageListeProjets({
         </section>
       </main>
       {/* Téléphone et tablette : la même chose dans une feuille du bas. */}
+      <AlertesProjets groupes={groupes} chantiers={chantiers} forme="bouton" />
       <QuiSommesNous />
       <PiedPublic {...piedPro} variantLogo="pro" clair />
     </>

@@ -49,7 +49,8 @@ export function CarteProjet({
     <article
       aria-label={`Projet n°${p.numero}`}
       className={cn(
-        'relative grid gap-1 rounded-[14px] border border-trait bg-blanc px-3.5 py-2.5 shadow-sm',
+        // Même hauteur que les cartes de sa ligne : le bas (bouton) reste aligné.
+        'relative grid h-full grid-rows-[auto_auto_auto_auto_1fr] gap-1 rounded-[14px] border border-trait bg-blanc px-3.5 py-2.5 shadow-sm',
         ouvert ? 'transition-shadow hover:shadow-md' : 'opacity-75',
       )}
     >
@@ -65,7 +66,7 @@ export function CarteProjet({
           </span>
         ) : null}
       </p>
-      <Titre className="m-0 text-[16px] leading-[1.25] font-bold">
+      <Titre className="m-0 line-clamp-2 text-[16px] leading-[1.25] font-bold" title={p.titre}>
         <Link
           href={p.lien as Route}
           onClick={() => mesurerProjets('projets_carte_clic', { projet: p.numero })}
@@ -74,10 +75,11 @@ export function CarteProjet({
           {p.titre}
         </Link>
       </Titre>
-      <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
-        <span>
-          Budget estimé <strong className="whitespace-nowrap">{p.budget}</strong>
-        </span>
+      <p className="m-0 truncate text-[14px]">
+        Budget estimé <strong className="whitespace-nowrap">{p.budget}</strong>
+      </p>
+      {/* Tous les métiers demandés, visibles au premier coup d'œil (conversion). */}
+      <p className="m-0 flex flex-wrap items-center gap-1.5">
         {metiers.map((m) => (
           <span
             key={m}
@@ -88,7 +90,7 @@ export function CarteProjet({
           </span>
         ))}
       </p>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 self-end">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-[18px] text-neutre-700">
           {ouvert ? <Badge tone="succes">Gratuit</Badge> : null}
           {ouvert && jours !== null ? `Fin dans ${jours} j` : null}

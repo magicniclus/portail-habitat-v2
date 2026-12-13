@@ -6,7 +6,7 @@ import { AnimationPlans, ListeOutils } from './OutilsPlateforme';
 /**
  * Colonne de droite de la liste des projets, sur ordinateur seulement (12/12/2026) : rassurer, on
  * n'est pas un vendeur de contacts. L'outil 3D en action (animation muette en boucle), puis les
- * outils gratuits inclus avec le compte. Fixe au défilement. Sur téléphone : « Qui sommes-nous ? ».
+ * outils gratuits inclus avec le compte (fixe au défilement, avec la carte des alertes). Sur téléphone : « Qui sommes-nous ? ».
  */
 export function CarteOutilsGratuits() {
   const grandEcran = useMediaQuery('(min-width: 1024px)', false);
@@ -14,7 +14,7 @@ export function CarteOutilsGratuits() {
     <aside
       aria-label="Les outils gratuits de Portail Travaux"
       data-carte-outils
-      className="sticky top-6 grid gap-3 rounded-[18px] border border-trait bg-blanc p-4 shadow-sm"
+      className="grid gap-3 rounded-[18px] border border-trait bg-blanc p-4 shadow-sm"
     >
       <div className="grid gap-1">
         <span className="w-fit rounded-pill bg-succes-fond px-2.5 py-0.5 text-[12px] font-bold tracking-[0.04em] text-succes uppercase">
