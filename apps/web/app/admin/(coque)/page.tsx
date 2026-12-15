@@ -3,8 +3,12 @@ import { bouton } from '@ph/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BarresDemandes } from '@/features/admin/BarresDemandes';
+import { SanteVerification } from '@/features/admin/SanteVerification';
+import { lireRefusAppCheck } from '@ph/firebase/admin-serveur';
+import { appAdmin } from '@ph/firebase/admin';
+import { getFirestore } from 'firebase-admin/firestore';
 import { routes } from '@/lib/routes';
-import { lireTableauEtFile } from '@/server/adminLectures';
+import { lireTableauEtFile, maintenantServeur } from '@/server/adminLectures';
 import { pageAdmin } from '@/server/sessionAdmin';
 
 export const metadata: Metadata = { title: 'Tableau de bord' };
@@ -22,7 +26,15 @@ function Indicateur({ l, v, s }: { l: string; v: string; s: string }) {
 /** Maquette « Admin Tableau de bord » (ADMIN §2.1) : indicateurs, demandes, urgences, santé. */
 export default async function TableauDeBordAdmin() {
   const s = await pageAdmin('/admin', 'tableau');
-  const { maintenant, tableau: t, file } = await lireTableauEtFile(s.permissions);
+  const [{ maintenant, tableau: t, file }, refus] = await Promise.all([
+    lireTableauEtFile(s.permissions),
+    lireRefusAppCheck(getFirestore(appAdmin()), maintenantServeur()).catch(() => ({
+      aujourdhui: 0,
+      hier: 0,
+      sansJeton: 0,
+      actions: {},
+    })),
+  ]);
   const parType = new Map<string, { n: number; depasses: number }>();
   for (const x of file) {
     const c = parType.get(x.libelle) ?? { n: 0, depasses: 0 };
@@ -34,6 +46,7 @@ export default async function TableauDeBordAdmin() {
         <p className="m-0 text-sm text-neutre-700">{formatDate(maintenant, 'long')}</p>
         <h1 className="m-0 text-[clamp(26px,3vw,32px)]">Tableau de bord</h1>
       </div>
+      <SanteVerification refus={refus} />
       <ul
         aria-label="Indicateurs"
         className="m-0 grid list-none grid-cols-2 gap-3 p-0 lg:grid-cols-5"
