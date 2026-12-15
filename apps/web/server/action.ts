@@ -15,6 +15,7 @@ import {
   dependancesEnveloppe,
   lireSession,
 } from '@ph/firebase/serveur';
+import { noterRefusAppCheck } from '@ph/firebase/admin-serveur';
 import { getFirestore } from 'firebase-admin/firestore';
 import { cookies, headers } from 'next/headers';
 import { COOKIE_APP_CHECK } from '@/lib/appCheckCookie';
@@ -46,6 +47,13 @@ function appCheckDesactive(): boolean {
   return desactive;
 }
 
+/** Jeton App Check de la requête : en-tête (appels fetch) ou cookie (Server Actions). */
+async function jetonAppCheck(): Promise<string | undefined> {
+  return (
+    (await headers()).get('x-firebase-appcheck') ?? (await cookies()).get(COOKIE_APP_CHECK)?.value
+  );
+}
+
 async function contexteRequete(): Promise<ContexteBase> {
   const h = await headers();
   const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'inconnue';
@@ -59,10 +67,31 @@ async function contexteRequete(): Promise<ContexteBase> {
     appCheckVerifie:
       appCheckDesactive() ||
       // En-tête (appels fetch) ou cookie posé par le navigateur (Server Actions, sans en-tête).
-      (await verifierJetonAppCheck(
-        h.get('x-firebase-appcheck') ?? pot.get(COOKIE_APP_CHECK)?.value,
-      )),
+      (await verifierJetonAppCheck(await jetonAppCheck())),
   };
+}
+
+// Refus regroupés en mémoire : une écriture au plus toutes les 30 s par instance (un robot qui
+// insiste ne multiplie pas les écritures Firestore, COUTS). Les refus en attente partent ensemble.
+const EN_ATTENTE = new Map<string, { avecJeton: boolean; n: number }>();
+let dernierEnvoi = 0;
+async function compterRefus(action: string, avecJeton: boolean): Promise<void> {
+  const cle = `${action}|${avecJeton}`;
+  EN_ATTENTE.set(cle, { avecJeton, n: (EN_ATTENTE.get(cle)?.n ?? 0) + 1 });
+  if (Date.now() - dernierEnvoi < 30_000) return;
+  dernierEnvoi = Date.now();
+  const lot = [...EN_ATTENTE.entries()];
+  EN_ATTENTE.clear();
+  const db = getFirestore(appAdmin());
+  await Promise.all(
+    lot.map(([c, v]) =>
+      noterRefusAppCheck(db, Date.now(), {
+        action: c.split('|')[0]!,
+        avecJeton: v.avecJeton,
+        nombre: v.n,
+      }).catch(() => {}),
+    ),
+  );
 }
 
 /**
@@ -75,7 +104,14 @@ export function action<S extends z.ZodType, R>(
   traitement: Traitement<S, ContexteBase, R>,
 ): (brut: unknown) => Promise<Resultat<R>> {
   const executer = envelopper(options, traitement);
-  return async (brut) => executer(brut, await contexteRequete());
+  return async (brut) => {
+    const r = await executer(brut, await contexteRequete());
+    // Visiteur bloqué par « navigateur non vérifié » : compté pour l'alerte du tableau de bord
+    // (un réglage Google cassé bloquerait inscriptions et paiements). Un échec ici ne gêne rien.
+    if (!r.ok && r.code === 'APP_CHECK_INVALIDE')
+      await compterRefus(options.nom ?? 'anonyme', Boolean(await jetonAppCheck()));
+    return r;
+  };
 }
 
 /**

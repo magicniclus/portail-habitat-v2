@@ -170,6 +170,8 @@ export const chemins = {
   candidatures: (id: string) => `projets/${id}/candidatures`,
   candidature: (id: string, artisanId: string) => `projets/${id}/candidatures/${artisanId}`,
   compteurProjets: () => 'compteurs/projets',
+  /** Refus « navigateur non vérifié » (App Check) d'un jour : `compteurs/appCheck-2026-12-15`. */
+  compteurRefusAppCheck: (jour: string) => `compteurs/appCheck-${jour}`,
   deblocage: (aoId: string, artisanId: string) => `appelsOffres/${aoId}/deblocages/${artisanId}`,
   reponse: (aoId: string, artisanId: string) => `appelsOffres/${aoId}/reponses/${artisanId}`,
   historiquePrix: (aoId: string) => `appelsOffres/${aoId}/historiquePrix`,
