@@ -14,7 +14,9 @@ import { nomMetier, prestationsDuMetier } from '@/server/metiers';
 
 // Générée à la première visite, puis servie depuis le cache une semaine : un robot qui parcourt
 // des milliers de fiches ne provoque qu'une lecture de la base par fiche et par semaine.
-export const revalidate = 604_800;
+// Coût (20/12/2026) : chaque mise à jour de la copie en cache est facturée ; une fois par mois.
+// Fiche publiée, avis validé et interrupteurs de l'admin la rafraîchissent tout de suite.
+export const revalidate = 2_592_000;
 export const generateStaticParams = async () => [];
 
 type Params = Promise<{ slug: string }>;

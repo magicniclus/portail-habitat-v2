@@ -8,8 +8,9 @@ import { routes } from '@/lib/routes';
 import { tousLesMetiers } from '@/server/seoLocal';
 
 // En-tête et pied relus toutes les heures (lien Plans selon le flag `dessinPublic`).
-// Coût (20/12/2026) : chaque réécriture ISR est facturée et les robots passent en continu.
-export const revalidate = 86_400;
+// Coût (20/12/2026) : chaque mise à jour de la copie en cache est facturée ; une fois par mois.
+// Fiche publiée, avis validé et interrupteurs de l'admin la rafraîchissent tout de suite.
+export const revalidate = 2_592_000;
 
 export const metadata: Metadata = {
   title: 'Tous les métiers du bâtiment : trouver un artisan vérifié',
