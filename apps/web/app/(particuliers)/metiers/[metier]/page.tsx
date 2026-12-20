@@ -12,7 +12,8 @@ import { communesDuMetier } from '@/server/pagesSecteur';
 import { metierParId, tousLesMetiers, VILLES_LOCALES } from '@/server/seoLocal';
 
 // En-tête et pied relus toutes les heures (lien Plans selon le flag `dessinPublic`).
-export const revalidate = 3600;
+// Coût (20/12/2026) : chaque réécriture ISR est facturée et les robots passent en continu.
+export const revalidate = 86_400;
 
 type Params = Promise<{ metier: string }>;
 

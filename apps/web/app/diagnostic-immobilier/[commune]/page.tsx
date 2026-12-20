@@ -18,7 +18,8 @@ import { lireTexteCommunePublic } from '@/server/vitrine';
 
 // DIA-05 : les 11 pages sont générées au build ; toute autre commune donne une 404 (notFound).
 /** Textes modifiables depuis l'admin : régénérés toutes les heures, et aussitôt après un enregistrement. */
-export const revalidate = 3600;
+// Coût (20/12/2026) : chaque réécriture ISR est facturée et les robots passent en continu.
+export const revalidate = 604_800;
 
 export const generateStaticParams = () => COMMUNES.map((c) => ({ commune: c.slug }));
 

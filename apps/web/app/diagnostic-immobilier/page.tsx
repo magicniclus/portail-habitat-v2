@@ -20,7 +20,8 @@ import { PiedPublic } from '@/features/vitrine/PiedPublic';
 import { faqPage, filAriane } from '@/features/vitrine/seo';
 import { lireStatsPublic } from '@/server/vitrine';
 
-export const revalidate = 3600;
+// Coût (20/12/2026) : chaque réécriture ISR est facturée et les robots passent en continu.
+export const revalidate = 604_800;
 
 export const metadata: Metadata = {
   title: { absolute: 'Diagnostic immobilier Bordeaux et Gironde · Portail Travaux Diag' },

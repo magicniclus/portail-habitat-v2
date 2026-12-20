@@ -28,7 +28,8 @@ import { metiersPopulaires, nomMetier, prestationsDuMetier } from '@/server/meti
 import { LecteurVideo } from '@/features/fiche/LecteurVideo';
 
 // Fiches générées à la première visite puis régénérées toutes les heures (ISR, README).
-export const revalidate = 3600;
+// Coût (20/12/2026) : chaque réécriture ISR est facturée et les robots passent en continu.
+export const revalidate = 86_400;
 export const generateStaticParams = async () => [];
 
 type Params = Promise<{ slug: string }>;

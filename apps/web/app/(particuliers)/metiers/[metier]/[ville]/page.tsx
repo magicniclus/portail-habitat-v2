@@ -17,7 +17,8 @@ type Params = Promise<{ metier: string; ville: string }>;
 // Page de secteur « métier à une commune » : rendue à la première visite puis mise en cache
 // (ISR, une heure). Indexée seulement si elle est au registre (créée par l'arrivée d'un artisan)
 // et qu'au moins un artisan du secteur est affiché ; sinon « noindex, follow ».
-export const revalidate = 3600;
+// Coût (20/12/2026) : chaque réécriture ISR est facturée et les robots passent en continu.
+export const revalidate = 86_400;
 export const generateStaticParams = async () => [];
 
 async function charger(p: Params) {

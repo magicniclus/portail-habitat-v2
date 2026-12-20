@@ -15,7 +15,8 @@ import {
 type Params = Promise<{ prestation: string; ville: string }>;
 
 // Page permanente « travaux à une ville » (prestations du simulateur) : ISR, une heure.
-export const revalidate = 3600;
+// Coût (20/12/2026) : chaque réécriture ISR est facturée et les robots passent en continu.
+export const revalidate = 86_400;
 export const generateStaticParams = async () => [];
 
 async function charger(p: Params) {
