@@ -53,6 +53,18 @@ const config: NextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
       },
+      // Médias publics (vidéos, captures, visuels, modèles 3D) : gardés un jour par le navigateur et
+      // un an par le CDN de Vercel (vidé à chaque déploiement). Sans ces en-têtes, chaque page vue
+      // les redemandait (« max-age=0 ») : transfert et requêtes facturés (coût, 20/12/2026).
+      ...['/landing/:f*', '/visuels/:f*', '/dessin/:f*'].map((source) => ({
+        source,
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800',
+          },
+        ],
+      })),
       // Plans partagés (DES-42) : jamais indexés ni suivis, même si un lien est publié.
       { source: '/plan/:jeton', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];

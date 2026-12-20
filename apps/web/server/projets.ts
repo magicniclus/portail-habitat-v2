@@ -34,9 +34,27 @@ export async function clotureEchus(docs: ProjetDoc[]): Promise<void> {
   await cloturerSiEchus(servicesProjets(), docs).catch(() => undefined);
 }
 
+// Lecture des projets publiés gardée 60 s par instance (jusqu'à 300 documents par visite sinon :
+// lectures Firestore et temps de fonction facturés, 20/12/2026). Désactivée sur les émulateurs :
+// les tests voient toujours l'état écrit juste avant.
+const GARDE_MS = 60_000;
+let enMemoire: { le: number; docs: Promise<ProjetDoc[]> } | null = null;
+function projetsEnMemoire(): Promise<ProjetDoc[]> {
+  if (process.env.FIRESTORE_EMULATOR_HOST) return lireProjetsPublies(dbProjets());
+  if (!enMemoire || Date.now() - enMemoire.le > GARDE_MS) {
+    const docs = lireProjetsPublies(dbProjets());
+    enMemoire = { le: Date.now(), docs };
+    // Une lecture en échec n'est pas gardée.
+    docs.catch(() => {
+      enMemoire = null;
+    });
+  }
+  return enMemoire.docs;
+}
+
 /** Projets publiés, vue publique : ouverts d'abord (les plus récents), puis clôturés. */
 export async function projetsPublies(): Promise<{ docs: ProjetDoc[]; vues: VuePubliqueProjet[] }> {
-  const docs = await lireProjetsPublies(dbProjets());
+  const docs = await projetsEnMemoire();
   await clotureEchus(docs);
   const tries = [...docs].sort(
     (a, b) => Number(b.statut === 'ouvert') - Number(a.statut === 'ouvert') || b.numero - a.numero,
