@@ -25,7 +25,9 @@ import { styleSerifTitres } from '@/features/vitrine/serifTitres';
 
 // Chiffres et avis régénérés toutes les heures (ISR) : stats/public n'est recalculé que la nuit.
 // 5 min : les flags (admin) et les chiffres suivent vite, même juste après un déploiement.
-export const revalidate = 300;
+// Coût (20/12/2026) : chaque mise à jour de la copie en cache est facturée ; une fois par mois.
+// Fiche publiée, avis validé et interrupteurs de l'admin la rafraîchissent tout de suite.
+export const revalidate = 2_592_000;
 
 export const metadata: Metadata = {
   title: { absolute: 'Portail Travaux · Trouvez le bon artisan pour vos travaux' },

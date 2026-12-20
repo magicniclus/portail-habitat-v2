@@ -116,5 +116,9 @@ export async function proxy(requete: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  // Fichiers médias (vidéos, images, polices) exclus : ni CSP ni maintenance à leur appliquer, et
+  // chaque passage par le proxy est facturé par Vercel (coût, 20/12/2026).
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:mp4|webm|webp|avif|png|jpe?g|gif|svg|ico|woff2?|ttf|vtt|glb|gltf|hdr|ktx2)$).*)',
+  ],
 };

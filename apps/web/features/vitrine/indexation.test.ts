@@ -33,6 +33,7 @@ describe('SEO : sitemap et robots', () => {
       expect.objectContaining({
         allow: expect.arrayContaining(['/pro/trouver-des-chantiers', '/pro/site-internet-artisan']),
       }),
+      expect.anything(),
     ]);
   });
   it('pages locales métier ou travaux : dans le sitemap', () => {
@@ -47,8 +48,25 @@ describe('SEO : sitemap et robots', () => {
     ]);
     expect(r.rules).toEqual([
       expect.objectContaining({ disallow: expect.arrayContaining(['/admin', '/pro/']) }),
+      expect.objectContaining({ disallow: '/' }),
     ]);
     expect(reglesRobots(false).rules).toEqual([{ userAgent: '*', disallow: '/' }]);
+  });
+
+  it('robots d’IA et d’outils de référencement bloqués (coût, 20/12/2026), jamais Google ni Bing', () => {
+    const bloques = reglesRobots(true).rules as {
+      userAgent: string | string[];
+      disallow: string;
+    }[];
+    const agents = [bloques[1]!.userAgent].flat();
+    expect(bloques[1]!.disallow).toBe('/');
+    expect(agents).toEqual(
+      expect.arrayContaining(['GPTBot', 'Bytespider', 'AhrefsBot', 'SemrushBot']),
+    );
+    // Google-Extended (entraînement de l'IA de Google) est bloqué ; le robot de recherche jamais.
+    expect(agents).not.toEqual(expect.arrayContaining(['Googlebot']));
+    expect(agents).not.toEqual(expect.arrayContaining(['Bingbot']));
+    expect(agents).not.toContain('*');
   });
 
   it('fiches d’entreprises : index vide tant que rien n’est indexable, puis un plan par tranche', () => {

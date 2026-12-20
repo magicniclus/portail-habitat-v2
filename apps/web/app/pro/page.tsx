@@ -30,7 +30,9 @@ import { preuvesMarketingActives } from '@/server/flags';
 import { lirePreuveSociale, lireStatsPublic } from '@/server/vitrine';
 
 // 5 min : les flags (admin) et les chiffres suivent vite, même juste après un déploiement.
-export const revalidate = 300;
+// Coût (20/12/2026) : chaque mise à jour de la copie en cache est facturée ; une fois par mois.
+// Fiche publiée, avis validé et interrupteurs de l'admin la rafraîchissent tout de suite.
+export const revalidate = 2_592_000;
 
 export const metadata: Metadata = {
   title: {

@@ -20,7 +20,9 @@ import { PiedPublic } from '@/features/vitrine/PiedPublic';
 import { faqPage, filAriane } from '@/features/vitrine/seo';
 import { lireStatsPublic } from '@/server/vitrine';
 
-export const revalidate = 3600;
+// Coût (20/12/2026) : chaque mise à jour de la copie en cache est facturée ; une fois par mois.
+// Fiche publiée, avis validé et interrupteurs de l'admin la rafraîchissent tout de suite.
+export const revalidate = 2_592_000;
 
 export const metadata: Metadata = {
   title: { absolute: 'Diagnostic immobilier Bordeaux et Gironde · Portail Travaux Diag' },

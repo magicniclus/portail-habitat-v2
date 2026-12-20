@@ -15,7 +15,9 @@ import {
 type Params = Promise<{ prestation: string; ville: string }>;
 
 // Page permanente « travaux à une ville » (prestations du simulateur) : ISR, une heure.
-export const revalidate = 3600;
+// Coût (20/12/2026) : chaque mise à jour de la copie en cache est facturée ; une fois par mois.
+// Fiche publiée, avis validé et interrupteurs de l'admin la rafraîchissent tout de suite.
+export const revalidate = 2_592_000;
 export const generateStaticParams = async () => [];
 
 async function charger(p: Params) {

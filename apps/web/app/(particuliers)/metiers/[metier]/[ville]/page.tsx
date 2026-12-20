@@ -17,7 +17,9 @@ type Params = Promise<{ metier: string; ville: string }>;
 // Page de secteur « métier à une commune » : rendue à la première visite puis mise en cache
 // (ISR, une heure). Indexée seulement si elle est au registre (créée par l'arrivée d'un artisan)
 // et qu'au moins un artisan du secteur est affiché ; sinon « noindex, follow ».
-export const revalidate = 3600;
+// Coût (20/12/2026) : chaque mise à jour de la copie en cache est facturée ; une fois par mois.
+// Fiche publiée, avis validé et interrupteurs de l'admin la rafraîchissent tout de suite.
+export const revalidate = 2_592_000;
 export const generateStaticParams = async () => [];
 
 async function charger(p: Params) {
