@@ -42,6 +42,36 @@ export function pagesDuSitemap(
   ];
 }
 
+const ROBOTS_BLOQUES = [
+  'GPTBot',
+  'ChatGPT-User',
+  'OAI-SearchBot',
+  'CCBot',
+  'anthropic-ai',
+  'ClaudeBot',
+  'Claude-Web',
+  'Bytespider',
+  'Amazonbot',
+  'meta-externalagent',
+  'FacebookBot',
+  'PerplexityBot',
+  'Google-Extended',
+  'Applebot-Extended',
+  'cohere-ai',
+  'Diffbot',
+  'ImagesiftBot',
+  'Omgilibot',
+  'PetalBot',
+  'AhrefsBot',
+  'SemrushBot',
+  'MJ12bot',
+  'DotBot',
+  'BLEXBot',
+  'DataForSeoBot',
+  'serpstatbot',
+  'SeekportBot',
+] as const;
+
 /** Hors production (préproduction, aperçus), rien n'est indexé. */
 export function reglesRobots(production: boolean): MetadataRoute.Robots {
   if (!production) return { rules: [{ userAgent: '*', disallow: '/' }] };
@@ -61,6 +91,9 @@ export function reglesRobots(production: boolean): MetadataRoute.Robots {
           '/mes-plans',
         ],
       },
+      // Robots d'IA et d'outils de référencement : aucun client, mais chaque page qu'ils visitent
+      // est calculée et réécrite en cache, donc facturée (pic du 13/12/2026). Google et Bing restent.
+      { userAgent: [...ROBOTS_BLOQUES], disallow: '/' },
     ],
     // Le second est l'index des fiches d'entreprises non inscrites, ouvertes par vagues.
     sitemap: [absolue('/sitemap.xml'), absolue(PLAN_ENTREPRISES)],
