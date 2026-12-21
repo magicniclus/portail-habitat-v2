@@ -64,11 +64,18 @@ jobs:
           retention-days: 7
 
   e2e-pro:
-    name: Playwright espace pro (émulateurs + seed)
+    # Suite découpée en 3 morceaux parallèles (une machine, des émulateurs et un seed chacun) :
+    # environ 3 fois plus rapide ; aucun test sauté (Playwright --shard).
+    name: Playwright espace pro ${{ matrix.morceau }}/3 (émulateurs + seed)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        morceau: [1, 2, 3]
     env:
       SEED_MOT_DE_PASSE: MotDePasse-e2e-2026
+      PW_SHARD: ${{ matrix.morceau }}/3
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -92,7 +99,7 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: rapport-playwright-pro
+          name: rapport-playwright-pro-${{ matrix.morceau }}
           path: apps/web/playwright-report
           retention-days: 7
 
