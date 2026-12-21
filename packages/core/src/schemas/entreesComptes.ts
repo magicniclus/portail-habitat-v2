@@ -46,6 +46,10 @@ export const entreeFinaliserOnboarding = z
       .optional(),
     /** Email de l'étape 1 quand le compte Google en a un autre : email de contact de la fiche. */
     emailContact: z.string().email().optional(),
+    /** Présentation pré-remplie, composée côté serveur (`presentationAutomatique`, D105). */
+    presentation: z
+      .object({ pitch: z.string().max(280), description: z.string().max(3000) })
+      .optional(),
     /** Landing d'origine relue dans le brouillon (LANDINGS §1) ; `pro` par défaut. */
     acquisition: entreeAcquisition.extend({ landingAt: z.number().int().nonnegative() }).optional(),
   })

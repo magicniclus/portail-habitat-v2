@@ -118,6 +118,8 @@ export const artisan = z
     intentions: z.array(id).default([]),
     tags: z.array(z.string().max(40)).max(30).default([]),
     pitch: z.string().max(280).default(''),
+    /** Accroche et présentation écrites à l'inscription, pas encore retouchées (D105). */
+    presentationAuto: z.boolean().optional(),
     description: z.string().max(3000).default(''),
     logoUrl: z.string().optional(),
     /** Bannières de la fiche (1600 × 500), URL Storage publiques : 5 avec la visibilité payante, 1 sinon. */
@@ -169,7 +171,13 @@ export const artisan = z
       verifieLe: horodatage.optional(),
       verifiePar: id.optional(),
       motifRefus: z.string().optional(),
+      /** Inscription : vérification attendue avant cette date, sinon fiche masquée (D105). */
+      limiteLe: horodatage.optional(),
+      /** Rappel « plus que 2 jours » envoyé (D105). */
+      rappelLe: horodatage.optional(),
     }),
+    /** Fiche masquée faute de vérification dans les 7 jours (D105) ; effacé à la vérification. */
+    masqueeVerification: horodatage.optional(),
     assuranceDecennale: assurance.optional(),
     assuranceRcPro: assurance.optional(),
     noteMoyenne: z.number().min(0).max(5).default(0),

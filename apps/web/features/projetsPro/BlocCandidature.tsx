@@ -10,7 +10,7 @@ import { Badge, Banner, Button, Checkbox, Field, Textarea } from '@ph/ui';
 import { CheckCircleIcon, SealCheckIcon, StarIcon } from '@phosphor-icons/react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { CarteProjet } from '@/features/projetsPublics/CarteProjet';
 import { mesurerProjets } from '@/features/projetsPublics/mesure';
 import { routes } from '@/lib/routes';
@@ -110,7 +110,6 @@ export function BlocCandidature({
   dernierMessage,
   autres,
   maintenant,
-  avecPasser = false,
 }: {
   projet: VuePubliqueProjet;
   lots: VuePubliqueProjet['lots'];
@@ -118,8 +117,6 @@ export function BlocCandidature({
   dernierMessage: string;
   autres: VuePubliqueProjet[];
   maintenant: number;
-  /** Fin de l'inscription : un lien « Passer » présente la fiche sans message. */
-  avecPasser?: boolean;
 }) {
   const libres = lots.filter((l) => !l.complet);
   const [choisis, setChoisis] = useState<string[]>(libres.map((l) => l.id));
@@ -129,16 +126,11 @@ export function BlocCandidature({
   const [fait, setFait] = useState(false);
   const [enCours, setEnCours] = useState(false);
   const erreurMessage = verifierMessageCandidature(message);
-  // Arrivée juste après l'inscription depuis ce projet : la fiche vient d'être créée.
-  useEffect(() => {
-    if (avecPasser) mesurerProjets('projet_fiche_creee', { projet: projet.numero });
-  }, [avecPasser, projet.numero]);
-
-  const envoyer = async (sansMessage = false) => {
-    if (!sansMessage && erreurMessage) return;
+  const envoyer = async () => {
+    if (erreurMessage) return;
     setEnCours(true);
     setErreur(null);
-    const texte = sansMessage ? '' : message.trim();
+    const texte = message.trim();
     const r = await presenterMaFiche({ numero: projet.numero, lots: choisis, message: texte });
     setEnCours(false);
     if (r.ok) {
@@ -244,16 +236,6 @@ export function BlocCandidature({
       >
         {enCours ? 'Envoi…' : 'Me proposer pour ce chantier'}
       </Button>
-      {avecPasser ? (
-        <button
-          type="button"
-          disabled={enCours || !choisis.length}
-          onClick={() => void envoyer(true)}
-          className="min-h-11 cursor-pointer border-0 bg-transparent text-[15px] font-semibold text-neutre-800 underline"
-        >
-          Passer
-        </button>
-      ) : null}
     </section>
   );
 }

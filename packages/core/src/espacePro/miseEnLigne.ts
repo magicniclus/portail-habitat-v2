@@ -20,6 +20,8 @@ interface EtatMiseEnLigne {
   verification: StatutVerification;
   statut: string;
   horsLigneVolontaire: boolean;
+  /** Masquée faute de vérification dans les 7 jours (D105) ; levée par la vérification. */
+  masqueeVerification?: boolean;
 }
 
 /** Ce que l'artisan ne peut pas lever lui-même : SIREN reconnu, ni refusé ni expiré, entreprise active. */
@@ -28,8 +30,37 @@ function sirenEnRegle(a: EtatMiseEnLigne): boolean {
     a.sirenReconnu &&
     a.verification !== 'refuse' &&
     a.verification !== 'expire' &&
-    a.statut === 'actif'
+    a.statut === 'actif' &&
+    (!a.masqueeVerification || a.verification === 'verifie')
   );
+}
+
+/** Délai laissé après l'inscription pour faire vérifier l'entreprise (D105, 21/12/2026). */
+export const DELAI_VERIFICATION_JOURS = 7;
+/** Rappel envoyé ce nombre de jours avant la limite. */
+const RAPPEL_AVANT_JOURS = 2;
+const JOUR = 86_400_000;
+
+/**
+ * Geste de la tâche de nuit sur une fiche en délai de vérification (D105) : rappel 2 jours avant la
+ * limite, puis fiche masquée si l'entreprise n'est toujours pas vérifiée. Un document envoyé et
+ * pas encore contrôlé suspend le masquage : l'attente vient de l'équipe, pas de l'artisan.
+ */
+export function gesteDelaiVerification(
+  a: {
+    limiteLe: number;
+    verification: StatutVerification;
+    statut: string;
+    rappelEnvoye: boolean;
+    documentsEnAttente: boolean;
+  },
+  maintenant: number,
+): 'rappel' | 'masquer' | null {
+  if (a.statut !== 'actif' || a.verification === 'verifie') return null;
+  if (a.verification === 'refuse' || a.verification === 'expire') return null;
+  if (maintenant >= a.limiteLe) return a.documentsEnAttente ? null : 'masquer';
+  if (!a.rappelEnvoye && maintenant >= a.limiteLe - RAPPEL_AVANT_JOURS * JOUR) return 'rappel';
+  return null;
 }
 
 /**

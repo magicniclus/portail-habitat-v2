@@ -1,3 +1,4 @@
+import { BandeauVerification } from '@/features/fichePro/BandeauVerification';
 import { accueilPro } from '@ph/core/espace-pro';
 import { peut } from '@ph/core/equipe';
 import { appAdmin } from '@ph/firebase/admin';
@@ -62,7 +63,12 @@ export default async function PageTableauDeBord({
   const { bienvenue } = await searchParams;
   // Pas d'adresse email en guise de prénom (compte sans nom renseigné).
   const prenom = s.nomAffiche.includes('@') ? '' : (s.nomAffiche.split(' ')[0] ?? '');
-  const etat = <EtatFiche enLigne={t.enLigne} assurance={t.assurance} />;
+  const etat = (
+    <>
+      <BandeauVerification {...t.verification} />
+      <EtatFiche enLigne={t.enLigne} assurance={t.assurance} />
+    </>
+  );
   if (t.neuf)
     return (
       <main className="grid max-w-[880px] gap-5 px-[clamp(16px,3vw,32px)] pt-[clamp(20px,3vw,32px)] pb-12">
@@ -84,6 +90,7 @@ export default async function PageTableauDeBord({
           Bienvenue sur Portail Travaux Pro. Un email récapitulatif vous a été envoyé.
         </Banner>
       ) : null}
+      <BandeauVerification {...t.verification} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="m-0 mb-1.5 text-[clamp(26px,3vw,34px)] leading-[1.1]">

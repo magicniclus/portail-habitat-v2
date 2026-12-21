@@ -24,6 +24,7 @@ export const etatMiseEnLigne = (a: DocumentData) => ({
   verification: (a.verification?.statut ?? 'a_faire') as StatutVerification,
   statut: String(a.statut ?? ''),
   horsLigneVolontaire: a.horsLigneVolontaire === true,
+  masqueeVerification: Boolean(a.masqueeVerification),
 });
 
 /**
@@ -70,6 +71,8 @@ export interface FichePro {
   devis?: { minCentimes: number; maxCentimes: number };
   zone: { centre: { latitude: number; longitude: number }; rayonKm: number };
   completude: ReturnType<typeof completudeDepuisBase>;
+  /** D105 : vérification attendue avant cette date (ms), ou fiche masquée faute de vérification. */
+  verification: { limiteLe?: number; masquee: boolean };
 }
 
 export async function lireFichePro(db: Firestore, artisanId: string): Promise<FichePro | null> {
@@ -119,6 +122,12 @@ export async function lireFichePro(db: Firestore, artisanId: string): Promise<Fi
       rayonKm: a.zoneIntervention.rayonKm,
     },
     completude: completudeDepuisBase(a),
+    verification: {
+      ...(a.verification?.limiteLe
+        ? { limiteLe: a.verification.limiteLe.toMillis() as number }
+        : {}),
+      masquee: a.masqueeVerification !== undefined && a.verification?.statut !== 'verifie',
+    },
   };
 }
 
@@ -144,6 +153,8 @@ export async function modifierFiche(
     const maj: Record<string, unknown> = { updatedAt: maintenant };
     if (e.pitch !== undefined) maj.pitch = e.pitch;
     if (e.description !== undefined) maj.description = e.description;
+    if (e.pitch !== undefined || e.description !== undefined)
+      maj.presentationAuto = FieldValue.delete();
     // Chaîne vide : champ retiré de la fiche.
     for (const cle of ['telephonePublic', 'emailContact', 'siteWeb'] as const) {
       const v = e[cle];
@@ -229,7 +240,9 @@ export async function changerMiseEnLigne(
           ? 'Votre entreprise est suspendue : la fiche ne peut pas être mise en ligne.'
           : etat.verification === 'refuse' || etat.verification === 'expire'
             ? 'La vérification du SIREN de votre entreprise n’est plus valable : contactez le support.'
-            : 'Votre fiche sera en ligne dès que le SIREN de votre entreprise aura été vérifié.',
+            : etat.masqueeVerification
+              ? 'Votre fiche est masquée : envoyez votre Kbis et votre attestation décennale pour faire vérifier votre entreprise.'
+              : 'Votre fiche sera en ligne dès que le SIREN de votre entreprise aura été vérifié.',
       );
     t.update(ref, {
       enLigne: true,

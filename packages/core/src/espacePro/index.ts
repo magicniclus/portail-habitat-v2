@@ -207,8 +207,15 @@ export function etatAssurance(
  * Espace tout neuf (décision du propriétaire, 15/11/2026) : ni présentation, ni demande, ni avis.
  * Le premier écran remplace alors les indicateurs à zéro par l'accueil « votre espace est prêt ».
  */
-export function espaceNeuf(e: { description: string; nbDemandes: number; nbAvis: number }) {
-  return e.description.trim() === '' && e.nbDemandes === 0 && e.nbAvis === 0;
+export function espaceNeuf(e: {
+  description: string;
+  nbDemandes: number;
+  nbAvis: number;
+  /** Présentation pré-remplie à l'inscription et jamais retouchée (D105) : compte comme vide. */
+  presentationAuto?: boolean;
+}) {
+  const vide = e.presentationAuto === true || e.description.trim() === '';
+  return vide && e.nbDemandes === 0 && e.nbAvis === 0;
 }
 
 const PRIORITE_ONGLETS: readonly PagePro[] = [
@@ -244,3 +251,4 @@ export * from './rapportHebdo';
 export * from './compte';
 export * from './depotFichier';
 export * from './suivi';
+export * from './presentationAuto';

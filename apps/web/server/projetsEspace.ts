@@ -25,6 +25,15 @@ export interface ApercuFiche {
   verifiee: boolean;
   metiers: string[];
   zone?: Zone;
+  /** Fiche complète telle que le client la verra (écran « Voici votre fiche », D105). */
+  pitch: string;
+  description: string;
+  nomsMetiers: string[];
+  rge: boolean;
+  enLigne: boolean;
+  /** Vérification attendue avant cette date (ms), sinon fiche masquée (D105). */
+  limiteVerification?: number;
+  masquee: boolean;
 }
 
 async function lireFiche(artisanId: string): Promise<ApercuFiche> {
@@ -37,7 +46,16 @@ async function lireFiche(artisanId: string): Promise<ApercuFiche> {
   const principal = (a.get('metierPrincipal') as string | undefined) ?? metiers[0] ?? '';
   const zone = a.get('zoneIntervention') as Zone | undefined;
   const logoUrl = a.get('logoUrl') as string | undefined;
+  const limite = a.get('verification.limiteLe') as { toMillis(): number } | undefined;
+  const ordre = [principal, ...metiers.filter((m) => m !== principal)].filter(Boolean);
   return {
+    pitch: (a.get('pitch') as string | undefined) ?? '',
+    description: (a.get('description') as string | undefined) ?? '',
+    nomsMetiers: ordre.map((m) => nomMetier(m) ?? m),
+    rge: a.get('rge.verifie') === true,
+    enLigne: a.get('enLigne') === true,
+    ...(limite ? { limiteVerification: limite.toMillis() } : {}),
+    masquee: a.get('masqueeVerification') !== undefined,
     nom: (a.get('nomCommercial') as string | undefined) ?? 'Votre entreprise',
     metier: nomMetier(principal) ?? principal,
     ville: (a.get('adresseSiege.ville') as string | undefined) ?? '',

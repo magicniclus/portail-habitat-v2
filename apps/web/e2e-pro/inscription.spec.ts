@@ -174,6 +174,10 @@ test.describe('Inscription pro', () => {
     await expect(page.getByRole('button', { name: 'Rédiger ma fiche avec l’IA' })).toBeVisible();
     await expect(page.getByText(/Votre fiche est en ligne/)).toBeVisible();
     await expect(page.getByText(/Assurance non vérifiée/)).toBeVisible();
+    // D105 : 7 jours pour faire vérifier l'entreprise, rappelés dès l'arrivée.
+    await expect(page.locator('[data-bandeau-verification]')).toContainText(
+      'Faites vérifier votre entreprise',
+    );
     await expect(page.getByText('Demandes ce mois')).toHaveCount(0);
     await expect(page.getByText('3 étapes pour être en ligne')).toHaveCount(0);
     // Propriétaire : Mon compte (abonnement, équipe, aide) figure dans « Plus » (onglets mobiles).

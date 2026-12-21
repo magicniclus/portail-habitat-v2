@@ -1,3 +1,4 @@
+import { DELAI_VERIFICATION_JOURS } from '@ph/core/espace-pro';
 import { droitsInitiaux } from '@ph/core/paiements';
 import { ErreurMetier } from '@ph/core/erreurs';
 import { slugifier } from '@ph/core/format';
@@ -46,6 +47,10 @@ export async function finaliserOnboarding(
   const profil = e.profil ?? {};
   const nomAffiche = [profil.prenom, profil.nom].filter(Boolean).join(' ');
 
+  // D105 : fiche pré-remplie avec ce que les listes publiques disent de l'entreprise (téléphone,
+  // site, RGE de l'ADEME), en plus de la présentation composée par le serveur.
+  const publique = await lireDonneesPubliques(s, e.entreprise.siret, maintenant);
+
   const slug = await s.db.runTransaction(async (tx) => {
     if ((await tx.get(refIndex)).exists)
       throw new ErreurMetier('CONFLIT', 'Cette entreprise a déjà un compte.');
@@ -67,8 +72,11 @@ export async function finaliserOnboarding(
       intentions: e.intentions,
       tags: [],
       bannieres: [],
-      pitch: '',
-      description: '',
+      pitch: e.presentation?.pitch ?? '',
+      description: e.presentation?.description ?? '',
+      ...(e.presentation ? { presentationAuto: true } : {}),
+      ...publique,
+      ...(e.entreprise.telephonePublic ? { telephonePublic: e.entreprise.telephonePublic } : {}),
       labels: [],
       labelsVerifies: {},
       zoneIntervention: {
@@ -87,7 +95,13 @@ export async function finaliserOnboarding(
       ...(e.emailContact ? { emailContact: e.emailContact } : {}),
       ...(reconnu ? { sirenReconnu: { par: 'repertoire' as const, le: maintenant } } : {}),
       droits: droitsInitiaux('gratuit', maintenant),
-      verification: { statut: reconnu ? 'en_cours' : 'a_faire' },
+      // D105 : en ligne tout de suite, mais 7 jours pour faire vérifier l'entreprise.
+      verification: reconnu
+        ? {
+            statut: 'en_cours' as const,
+            limiteLe: new Date(maintenant.getTime() + DELAI_VERIFICATION_JOURS * 86_400_000),
+          }
+        : { statut: 'a_faire' as const },
       noteMoyenne: 0,
       nbAvis: 0,
       notesCriteres: {},
@@ -195,4 +209,29 @@ export async function finaliserOnboarding(
     },
   });
   return { artisanId, slug };
+}
+
+/**
+ * Données publiques déjà connues de l'entreprise (`entreprisesProspect`, listes RGE et Sirene) :
+ * téléphone, site et RGE encore valide. Rien si l'entreprise n'y figure pas.
+ */
+async function lireDonneesPubliques(
+  s: ServicesComptes,
+  siret: string,
+  maintenant: Date,
+): Promise<{
+  telephonePublic?: string;
+  siteWeb?: string;
+  rge?: { verifie: boolean; domaines: string[]; expireLe: Date };
+}> {
+  const d = (await s.db.doc(chemins.entrepriseProspect(siret)).get()).data();
+  if (!d) return {};
+  const rgeFin = typeof d.rge?.valideJusquau === 'string' ? new Date(d.rge.valideJusquau) : null;
+  return {
+    ...(typeof d.telephone === 'string' ? { telephonePublic: d.telephone } : {}),
+    ...(typeof d.siteWeb === 'string' ? { siteWeb: d.siteWeb } : {}),
+    ...(rgeFin && rgeFin > maintenant && Array.isArray(d.rge.domaines)
+      ? { rge: { verifie: true, domaines: d.rge.domaines as string[], expireLe: rgeFin } }
+      : {}),
+  };
 }

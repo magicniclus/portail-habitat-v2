@@ -1,9 +1,11 @@
 import { ErreurMetier } from '@ph/core/erreurs';
-import { normaliserTel, sirenDeSiret } from '@ph/core/format';
+import { presentationAutomatique } from '@ph/core/espace-pro';
+import { casseVille, normaliserTel, sirenDeSiret } from '@ph/core/format';
 import { decouperNom } from '@ph/core/onboarding';
 import { entreeFinaliserInscription, entreeFinaliserOnboarding } from '@ph/core/schemas';
 import { finaliserOnboarding, rechercherEntreprise } from '@ph/firebase/comptes';
 import { VERSION_LEGALE } from '@/features/legal/documents';
+import { nomMetier } from '@/features/pro/metiers';
 import { action } from '@/server/action';
 import { servicesComptes } from '@/server/espace';
 import { brouillonCourant, oublierBrouillon } from '@/server/inscription';
@@ -43,19 +45,32 @@ const finaliser = action(
     const compte = await s.auth.getUser(ctx.uid!);
     const emailCompte = compte.email?.toLowerCase();
     const emailEtape1 = b.identite.email.toLowerCase();
+    const fiche = entreprise ?? {
+      siren: sirenDeSiret(m!.siret),
+      siret: m!.siret,
+      raisonSociale: m!.raisonSociale,
+      nomCommercial: m!.raisonSociale,
+      adresseSiege: m!.adresse,
+    };
+    // D105 : la fiche naît remplie (faits connus seulement), l'artisan la valide ou la réécrit.
+    const creee = 'dateCreationEntreprise' in fiche ? fiche.dateCreationEntreprise : undefined;
+    const presentation = presentationAutomatique(
+      {
+        nom: fiche.nomCommercial,
+        metiers: [b.metierPrincipal, ...b.metiers.filter((x) => x !== b.metierPrincipal)]
+          .map((id) => nomMetier(id))
+          .filter((x): x is string => Boolean(x)),
+        ville: casseVille(fiche.adresseSiege.ville),
+        rayonKm: b.zone.rayonKm,
+        ...(creee ? { anneeCreation: new Date(creee).getFullYear() } : {}),
+      },
+      new Date().getFullYear(),
+    );
     const entree = entreeFinaliserOnboarding.parse({
       cleIdempotence: e.cleIdempotence,
       brouillonId: b.brouillonId,
-      entreprise: {
-        ...(entreprise ?? {
-          siren: sirenDeSiret(m!.siret),
-          siret: m!.siret,
-          raisonSociale: m!.raisonSociale,
-          nomCommercial: m!.raisonSociale,
-          adresseSiege: m!.adresse,
-        }),
-        ...(tel ? { telephonePublic: tel } : {}),
-      },
+      entreprise: { ...fiche, ...(tel ? { telephonePublic: tel } : {}) },
+      presentation,
       metierPrincipal: b.metierPrincipal,
       metiers: b.metiers,
       intentions: b.intentions,

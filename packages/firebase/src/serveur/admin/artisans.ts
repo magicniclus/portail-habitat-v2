@@ -3,7 +3,13 @@ import { masquerEmail } from '@ph/core/equipe';
 import { ficheDoitEtreEnLigne } from '@ph/core/espace-pro';
 import { ErreurMetier } from '@ph/core/erreurs';
 import { masquerTel } from '@ph/core/format';
-import { Timestamp, type DocumentData, type Firestore, type Query } from 'firebase-admin/firestore';
+import {
+  FieldValue,
+  Timestamp,
+  type DocumentData,
+  type Firestore,
+  type Query,
+} from 'firebase-admin/firestore';
 import { chemins, collections } from '../../chemins';
 import { lireDocumentsPro, type DocumentPro } from '../pro/documents';
 import { etatMiseEnLigne } from '../pro/fiche';
@@ -170,6 +176,9 @@ export async function verifierArtisanAdmin(
     t.update(ref, {
       'verification.statut': 'verifie',
       'verification.verifieLe': t0,
+      // D105 : la vérification lève le masquage et le délai.
+      'verification.limiteLe': FieldValue.delete(),
+      masqueeVerification: FieldValue.delete(),
       // Décision du 15/11/2026 : SIREN vérifié par un modérateur → reconnu, fiche en ligne.
       ...(a.get('sirenReconnu') ? {} : { sirenReconnu: { par: 'moderateur', le: t0 } }),
       ...(ficheDoitEtreEnLigne(etatMiseEnLigne(apres)) ? { enLigne: true } : {}),

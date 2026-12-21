@@ -122,9 +122,17 @@ export async function tableauDeBordPro(db: Firestore, artisanId: string) {
     assurance: etatAssurance(
       derniere ? (ETATS[derniere.statut as string] ?? 'absente') : 'absente',
     ),
+    // D105 : délai de vérification en cours, ou fiche masquée faute de vérification.
+    verification: {
+      ...(a.verification?.limiteLe
+        ? { limiteLe: (a.verification.limiteLe as { toMillis(): number }).toMillis() }
+        : {}),
+      masquee: a.masqueeVerification !== undefined && a.verification?.statut !== 'verifie',
+    },
     neuf: espaceNeuf({
       description: (a.description as string | undefined) ?? '',
       nbDemandes: demandes.size,
+      presentationAuto: a.presentationAuto === true,
       nbAvis,
     }),
   };
