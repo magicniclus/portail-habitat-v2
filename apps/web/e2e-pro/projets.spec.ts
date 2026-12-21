@@ -225,6 +225,50 @@ async function proprioPlombier() {
   return { db, artisanId };
 }
 
+test('D105 : fin d’inscription, la fiche pré-remplie à valider ; modifier garde le projet en vue', async ({
+  page,
+}) => {
+  const p = await projetPublie();
+  const { db, artisanId, Timestamp } = { ...(await proprioPlombier()), ...(await admin()) };
+  const limite = Date.now() + 5 * 86_400_000;
+  await db.doc(chemins.artisan(artisanId)).update({
+    'verification.limiteLe': Timestamp.fromMillis(limite),
+  });
+  try {
+    await connecter(page, COMPTES.proprio, `/pro/projets-a-chiffrer/${p.numero}?bienvenue=1`);
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Voici votre fiche, telle que le client la verra',
+      }),
+    ).toBeVisible();
+    await expect(page.locator('[data-fiche-apercu]')).toBeVisible();
+    await expect(page.locator('[data-limite-verification]')).toContainText('attestation décennale');
+    // « Modifier » : Ma fiche, le projet en bandeau, qui ramène à la validation.
+    await page.getByRole('link', { name: 'Modifier ma fiche d’abord' }).click();
+    await expect(page).toHaveURL(new RegExp(`/pro/fiche\\?projet=${p.numero}`));
+    await expect(page.locator('[data-bandeau-projet]')).toContainText(
+      `Salle de bains à rénover ${p.numero}`,
+    );
+    await expect(page.locator('[data-bandeau-verification]')).toContainText(
+      'Faites vérifier votre entreprise',
+    );
+    await page.getByRole('link', { name: 'Me proposer avec cette fiche' }).click();
+    await page.getByRole('button', { name: 'Oui, présenter ma fiche' }).click();
+    await expect(page.getByText('C’est fait : vous êtes proposé au client.')).toBeVisible({
+      timeout: 15_000,
+    });
+    expect((await db.doc(chemins.candidature(p.id, artisanId)).get()).data()).toMatchObject({
+      statut: 'presentee',
+      lots: ['plombier'],
+    });
+  } finally {
+    await db.doc(chemins.artisan(artisanId)).update({
+      'verification.limiteLe': (await import('firebase-admin/firestore')).FieldValue.delete(),
+    });
+  }
+});
+
 test('candidature : message contrôlé, fiche présentée, message modifié, retrait qui libère la place', async ({
   page,
 }) => {

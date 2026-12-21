@@ -9,6 +9,7 @@ export {
 } from './demandes';
 export { lireStatsJours } from './statistiques';
 export { verifierAssurances } from './assurances';
+export { verifierDelaisVerification } from './delaiVerification';
 export { envoyerRapportsHebdo } from './rapportHebdo';
 export { compterAvisEnAttente, lireAvisPro, repondreAvis, type AvisPro } from './avis';
 export { changerMiseEnLigne, lireFichePro, modifierFiche, type FichePro } from './fiche';

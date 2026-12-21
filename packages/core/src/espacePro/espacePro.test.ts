@@ -146,6 +146,9 @@ describe('espaceNeuf (premier écran, décision du 15/11/2026)', () => {
     expect(espaceNeuf({ ...neuf, nbDemandes: 1 })).toBe(false);
     expect(espaceNeuf({ ...neuf, nbAvis: 1 })).toBe(false);
   });
+  it('présentation écrite automatiquement à l’inscription et pas retouchée : encore neuf (D105)', () => {
+    expect(espaceNeuf({ ...neuf, description: 'Texte auto.', presentationAuto: true })).toBe(true);
+  });
 });
 
 describe('etatAssurance (« Assurance non vérifiée » sur le tableau de bord)', () => {

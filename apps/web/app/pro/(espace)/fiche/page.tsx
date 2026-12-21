@@ -26,6 +26,8 @@ import { ActionsEntete } from '@/features/espacePro/ActionsEntete';
 import { groupesMetiers, nomMetier } from '@/features/pro/metiers';
 import { ApercuParticulier } from '@/features/fichePro/ApercuParticulier';
 import { Banniere } from '@/features/fichePro/Banniere';
+import { BandeauProjetFiche } from '@/features/fichePro/BandeauProjetFiche';
+import { BandeauVerification } from '@/features/fichePro/BandeauVerification';
 import { TexteAPropos } from '@/features/fichePro/APropos';
 import { CarteFiche } from '@/features/fichePro/CarteFiche';
 import { Certifications } from '@/features/fichePro/Certifications';
@@ -43,13 +45,19 @@ import { EditionPresentation, EditionZone } from '@/features/fichePro/EditionsFi
 import { routes } from '@/lib/routes';
 import { centreCommune, communeDuPoint } from '@/server/communesProches';
 import { servicesDemandesPro } from '@/server/demandesPro';
+import { flagActif } from '@/server/flags';
+import { projetPublie } from '@/server/projets';
 import { sessionPro } from '@/server/sessionPro';
 import { maintenant } from '@/server/temps';
 
 export const metadata: Metadata = { title: 'Ma fiche', robots: { index: false } };
 
 /** Maquette Ma Fiche : la fiche publique, modifiable bloc par bloc, et l'aperçu côté particulier. */
-export default async function PageMaFiche() {
+export default async function PageMaFiche({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const s = await sessionPro(routes.proFiche);
   const active = s.espace.active;
   if (!active || active.membre.role === 'comptable') redirect(routes.proTableauDeBord);
@@ -63,6 +71,12 @@ export default async function PageMaFiche() {
     compterAvisEnAttente(db, active.artisanId).catch(() => 0),
   ]);
   if (!f) redirect(routes.proTableauDeBord);
+  // D105 : ouverte depuis un projet → le projet reste en vue tant qu'il est ouvert.
+  const numero = Number((await searchParams).projet);
+  const projet =
+    Number.isSafeInteger(numero) && (await flagActif('projetsGratuits'))
+      ? await projetPublie(numero)
+      : null;
   // Zone d'intervention : commune réelle de son centre, et siège hors de la zone signalé
   // (une zone centrée ailleurs rend la fiche introuvable dans l'annuaire autour du siège).
   const [communeZone, siege] = await Promise.all([
@@ -100,6 +114,8 @@ export default async function PageMaFiche() {
   return (
     <main className="grid gap-5 px-[clamp(16px,3vw,32px)] pt-[clamp(20px,3vw,32px)] pb-12">
       <ConfigFirebase />
+      {projet?.vue.ouvert ? <BandeauProjetFiche projet={projet.vue} /> : null}
+      <BandeauVerification {...f.verification} />
       {f.completude.pourcent < 100 ? (
         <ProgressionFiche
           pourcent={f.completude.pourcent}

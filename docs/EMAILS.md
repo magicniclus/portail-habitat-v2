@@ -117,6 +117,8 @@ Légende : **G** = groupé · **D** = différé · **S** = aussi par SMS · **A*
 | `fiche-incomplete` **D** | J+2 et J+7 si `completude < 60` | ce qui manque, avec des liens directs |
 | `document-recu` | téléversement d'un document | « Vérification sous 48 h ouvrées » |
 | `document-valide` / `document-refuse` | décision du modérateur | motif du refus et marche à suivre |
+| `verification-rappel` **A** | J+5 après l'inscription, entreprise pas encore vérifiée (D105, tâche `verificationNuit`) | Kbis + décennale à envoyer avant la date limite |
+| `fiche-masquee` **A** | J+7, toujours pas vérifiée et aucun document en attente (D105) | fiche masquée, documents à envoyer pour la remettre en ligne |
 | `fiche-en-ligne` **A** | `enLigne` passe à `true` (**pas encore branché** : le modèle existe, aucun code ne l'envoie) | lien vers la fiche publique, conseils |
 | `revendication-code` | revendication par email ou courrier | code ou lien |
 | `revendication-resultat` | décision | |

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DELAI_VERIFICATION_JOURS,
   derniersStatutsDocuments,
   ficheDoitEtreEnLigne,
+  gesteDelaiVerification,
   peutRallumer,
   rattrapageMiseEnLigne,
 } from './miseEnLigne';
@@ -11,6 +13,7 @@ const base = {
   verification: 'en_cours',
   statut: 'actif',
   horsLigneVolontaire: false,
+  masqueeVerification: false,
 } as const;
 
 describe('ficheDoitEtreEnLigne (décision du 15/11/2026 : SIREN reconnu)', () => {
@@ -83,5 +86,49 @@ describe('derniersStatutsDocuments', () => {
         { type: 'kbis', statut: 'valide', le: 1 },
       ]),
     ).toEqual({ decennale: 'en_attente', kbis: 'valide' });
+  });
+});
+
+describe('fiche masquée faute de vérification (D105, 21/12/2026)', () => {
+  it('masquée : hors ligne, et l’interrupteur ne la rallume pas', () => {
+    expect(ficheDoitEtreEnLigne({ ...base, masqueeVerification: true })).toBe(false);
+    expect(peutRallumer({ ...base, masqueeVerification: true })).toBe(false);
+  });
+  it('entreprise vérifiée : de nouveau en ligne, même si la marque est restée', () => {
+    const v = { ...base, masqueeVerification: true, verification: 'verifie' } as const;
+    expect(ficheDoitEtreEnLigne(v)).toBe(true);
+    expect(peutRallumer(v)).toBe(true);
+  });
+});
+
+describe('gesteDelaiVerification (7 jours pour vérifier, D105)', () => {
+  const J = 86_400_000;
+  const limite = 100 * J;
+  const a = {
+    limiteLe: limite,
+    verification: 'en_cours',
+    statut: 'actif',
+    rappelEnvoye: false,
+    documentsEnAttente: false,
+  } as const;
+  it('délai de 7 jours', () => expect(DELAI_VERIFICATION_JOURS).toBe(7));
+  it('plus de 2 jours avant la limite : rien', () => {
+    expect(gesteDelaiVerification(a, limite - 3 * J)).toBeNull();
+  });
+  it('2 jours avant : rappel, une seule fois', () => {
+    expect(gesteDelaiVerification(a, limite - 2 * J)).toBe('rappel');
+    expect(gesteDelaiVerification({ ...a, rappelEnvoye: true }, limite - J)).toBeNull();
+  });
+  it('limite passée sans vérification : masquer, même sans rappel envoyé', () => {
+    expect(gesteDelaiVerification(a, limite)).toBe('masquer');
+    expect(gesteDelaiVerification({ ...a, rappelEnvoye: true }, limite + J)).toBe('masquer');
+  });
+  it('document envoyé en attente de contrôle : on attend l’équipe, la fiche reste visible', () => {
+    expect(gesteDelaiVerification({ ...a, documentsEnAttente: true }, limite + J)).toBeNull();
+  });
+  it('vérifiée, refusée, expirée ou entreprise suspendue : rien', () => {
+    for (const verification of ['verifie', 'refuse', 'expire'] as const)
+      expect(gesteDelaiVerification({ ...a, verification }, limite + J)).toBeNull();
+    expect(gesteDelaiVerification({ ...a, statut: 'suspendu' }, limite + J)).toBeNull();
   });
 });

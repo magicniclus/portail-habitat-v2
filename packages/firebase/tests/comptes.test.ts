@@ -186,6 +186,32 @@ describe('finaliserOnboarding (COMPTES §3.3)', () => {
     expect(tache).toMatchObject({ type: 'artisan_nouveau', priorite: 1 });
   });
 
+  it('D105 : fiche pré-remplie (présentation, données publiques) et 7 jours pour la vérification', async () => {
+    const uid = await compte('proprio@test.local');
+    await db.doc(chemins.entrepriseProspect('55210055400013')).set({
+      telephone: '+33556000000',
+      siteWeb: 'https://bertrand.example',
+      rge: { domaines: ['Chauffage'], organismes: ['Qualibat'], valideJusquau: '2099-01-01' },
+    });
+    const avant = Date.now();
+    const { artisanId } = await finaliserOnboarding(s, uid, {
+      ...onboarding(),
+      presentation: { pitch: 'Plombier à Bordeaux', description: 'Bertrand Rénovation est…' },
+    });
+    const a = (await db.doc(chemins.artisan(artisanId)).get()).data()!;
+    expect(a).toMatchObject({
+      enLigne: true,
+      pitch: 'Plombier à Bordeaux',
+      description: 'Bertrand Rénovation est…',
+      telephonePublic: '+33556000000',
+      siteWeb: 'https://bertrand.example',
+      rge: { verifie: true, domaines: ['Chauffage'] },
+    });
+    const limite = a.verification.limiteLe.toMillis() - avant;
+    expect(limite).toBeGreaterThanOrEqual(7 * 86_400_000 - 1000);
+    expect(limite).toBeLessThan(7 * 86_400_000 + 60_000);
+  });
+
   it('LAND-01 : la source de la landing est écrite sur le compte créé', async () => {
     const uid = await compte('proprio@test.local');
     const { artisanId } = await finaliserOnboarding(s, uid, {

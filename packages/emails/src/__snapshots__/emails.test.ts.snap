@@ -718,6 +718,40 @@ Mes préférences https://portailtravaux.fr/preferences?t=exemple · Se désabon
 Portail Travaux · Raison sociale · Adresse postale"
 `;
 
+exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > fiche-masquee : version texte 1`] = `
+"Votre fiche n’est plus visible
+Envoyez vos documents pour la remettre en ligne.
+
+PORTAIL TRAVAUX PRO
+
+
+VOTRE FICHE N’EST PLUS VISIBLE
+
+Votre entreprise n’a pas été vérifiée dans les 7 jours suivant votre inscription : la fiche de Bertrand Rénovation est masquée depuis le 28 décembre 2026.
+
+Pour qu’elle redevienne visible, envoyez-nous :
+
+1
+
+Votre extrait Kbis (ou avis de situation au répertoire Sirene)
+
+2
+
+Votre attestation d’assurance décennale
+
+Envoyer mes documents https://portailtravaux.fr/pro/inscription?reprise=exemple
+
+Dès la vérification (48 h ouvrées), votre fiche est de nouveau en ligne.
+
+L’équipe Portail Travaux Pro
+
+Vous recevez cet email suite à une action sur Portail Travaux.
+
+Mes préférences https://portailtravaux.fr/preferences?t=exemple · Aide https://portailtravaux.fr/aide
+
+Portail Travaux · Raison sociale · Adresse postale"
+`;
+
 exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > garantie-tenue : version texte 1`] = `
 "4 demandes reçues ce mois-ci
 Le point sur vos demandes du mois.
@@ -2359,6 +2393,38 @@ Voir mon équipe https://portailtravaux.fr/pro/equipe
 L’équipe Portail Travaux Pro
 
 Email de sécurité envoyé suite à une action sur votre compte. Il ne peut pas être désactivé.
+
+Mes préférences https://portailtravaux.fr/preferences?t=exemple · Aide https://portailtravaux.fr/aide
+
+Portail Travaux · Raison sociale · Adresse postale"
+`;
+
+exports[`modèles rédigés (§4.1 à 4.3, 4.6, 4.7 et reprise du simulateur) > verification-rappel : version texte 1`] = `
+"Plus que 2 jours pour faire vérifier votre entreprise
+Sans vérification, votre fiche ne sera plus visible à partir du 28 décembre 2026.
+
+PORTAIL TRAVAUX PRO
+
+
+FAITES VÉRIFIER VOTRE ENTREPRISE
+
+La fiche de Bertrand Rénovation est en ligne depuis votre inscription. Pour qu’elle le reste, envoyez-nous vos documents avant le 28 décembre 2026.
+
+1
+
+Votre extrait Kbis (ou avis de situation au répertoire Sirene)
+
+2
+
+Votre attestation d’assurance décennale
+
+Envoyer mes documents https://portailtravaux.fr/pro/inscription?reprise=exemple
+
+Vérification sous 48 h ouvrées. Votre fiche reste visible pendant la vérification.
+
+L’équipe Portail Travaux Pro
+
+Vous recevez cet email suite à une action sur Portail Travaux.
 
 Mes préférences https://portailtravaux.fr/preferences?t=exemple · Aide https://portailtravaux.fr/aide
 

@@ -72,6 +72,9 @@ export const MODELES = {
   'document-valide': { categorie: 'transactionnel', charte: 'pro', complet: true },
   'document-refuse': { categorie: 'transactionnel', charte: 'pro', complet: true },
   'fiche-en-ligne': { categorie: 'transactionnel', charte: 'pro', inapp: true, complet: true },
+  // D105 : 7 jours pour faire vérifier l'entreprise après l'inscription.
+  'verification-rappel': { categorie: 'transactionnel', charte: 'pro', complet: true },
+  'fiche-masquee': { categorie: 'transactionnel', charte: 'pro', inapp: true, complet: true },
   'revendication-code': s('pro'),
   'revendication-resultat': { categorie: 'transactionnel', charte: 'pro', complet: true },
   'entreprise-existe-deja': s('pro'),

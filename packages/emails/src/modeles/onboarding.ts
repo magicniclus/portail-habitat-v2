@@ -169,6 +169,43 @@ export const modelesOnboarding = {
       ],
     },
   }),
+  'verification-rappel': modele<Base & { limite: string }>({
+    sujet: () => 'Plus que 2 jours pour faire vérifier votre entreprise',
+    preheader: (d) =>
+      `Sans vérification, votre fiche ne sera plus visible à partir du ${d.limite}.`,
+    blocs: (d) => [
+      titre('Faites vérifier votre entreprise'),
+      para(
+        `La fiche de ${d.nomCommercial} est en ligne depuis votre inscription. Pour qu’elle le reste, envoyez-nous vos documents avant le ${d.limite}.`,
+      ),
+      etapes([
+        ['Votre extrait Kbis (ou avis de situation au répertoire Sirene)', false],
+        ['Votre attestation d’assurance décennale', false],
+      ]),
+      bouton('Envoyer mes documents', d.lien),
+      note('Vérification sous 48 h ouvrées. Votre fiche reste visible pendant la vérification.'),
+    ],
+    exemple: { ...EX, limite: '28 décembre 2026' },
+  }),
+  'fiche-masquee': modele<Base & { limite: string }>({
+    sujet: () => 'Votre fiche n’est plus visible',
+    preheader: () => 'Envoyez vos documents pour la remettre en ligne.',
+    blocs: (d) => [
+      titre('Votre fiche n’est plus visible'),
+      alerte(
+        `Votre entreprise n’a pas été vérifiée dans les 7 jours suivant votre inscription : la fiche de ${d.nomCommercial} est masquée depuis le ${d.limite}.`,
+        'warn',
+      ),
+      para('Pour qu’elle redevienne visible, envoyez-nous :'),
+      etapes([
+        ['Votre extrait Kbis (ou avis de situation au répertoire Sirene)', false],
+        ['Votre attestation d’assurance décennale', false],
+      ]),
+      bouton('Envoyer mes documents', d.lien),
+      note('Dès la vérification (48 h ouvrées), votre fiche est de nouveau en ligne.'),
+    ],
+    exemple: { ...EX, limite: '28 décembre 2026' },
+  }),
   'document-recu': modele<Document>({
     sujet: (d) => `${d.document} bien reçue`,
     preheader: () => 'Vérification sous 48 h ouvrées.',

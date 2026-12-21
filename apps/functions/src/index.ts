@@ -38,6 +38,7 @@ export { purgeDessinNuit } from './dessin/planifiees';
 export { iaContexteNuit, iaSyntheseHebdo } from './ia/planifiees';
 export {
   assurancesNuit,
+  verificationNuit,
   comptesInactifs,
   compteursMois,
   intentionsPopularite,
