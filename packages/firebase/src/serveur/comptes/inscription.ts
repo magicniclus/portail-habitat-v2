@@ -68,12 +68,9 @@ export async function enregistrerEtape1(
   };
   const jeton = (s.jeton ?? nouveauJeton)();
   const nouveau = !existant?.exists || existant.get('emailHash') !== empreinteEmail(e.email);
-  // Autre code postal ou autre personne sur ce navigateur : l'ancienne zone ne vaut plus, la ville
-  // sera reproposée d'après le nouveau code postal (sinon un essai précédent, ex. Orléans, restait).
-  const zonePerimee =
-    existant?.exists &&
-    existant.get('donnees.zone') !== undefined &&
-    (nouveau || existant.get('donnees.identite.codePostal') !== e.codePostal);
+  // Étape 1 refaite : l'étape 2 repart toujours du code postal saisi ; une zone d'un essai précédent
+  // (ex. Orléans, alors que 33000 est saisi) n'est jamais reproposée (demande du propriétaire, 21/12).
+  const zonePerimee = existant?.exists && existant.get('donnees.zone') !== undefined;
   await doc.set(
     {
       schemaVersion: 1,

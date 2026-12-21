@@ -86,22 +86,23 @@ describe('inscription en plusieurs étapes (COMPTES §3.2)', () => {
     expect((await ref.get()).get('etape')).toBe('inscription_commencee');
   });
 
-  it('étape 2 : zone enregistrée, étape 3 ensuite ; même email → pas de second envoi', async () => {
+  it('étape 2 : zone enregistrée, étape 3 ensuite ; étape 1 refaite (même email) → pas de second envoi, zone reproposée', async () => {
     const { brouillonId } = await enregistrerEtape1(s(), etape1, undefined, '2026-11');
     await enregistrerZone(s(), brouillonId, {
       ville: 'Mérignac',
       centre: { latitude: 44.84, longitude: -0.64 },
       rayonKm: 30,
     });
+    expect((await lireBrouillonInscription(s(), brouillonId))?.etape).toBe(3);
     await enregistrerEtape1(s(), etape1, brouillonId, '2026-11');
     expect(envois).toHaveLength(1);
-    expect(await lireBrouillonInscription(s(), brouillonId)).toMatchObject({
-      etape: 2,
-      zone: { rayonKm: 30 },
-    });
+    const b = await lireBrouillonInscription(s(), brouillonId);
+    expect(b?.etape).toBe(2);
+    // Même code postal : la ville est reproposée d'après lui, jamais celle de l'essai précédent.
+    expect(b?.zone).toBeUndefined();
   });
 
-  it('étape 1 refaite avec un autre code postal ou un autre email : l’ancienne zone est oubliée', async () => {
+  it('étape 1 refaite avec un autre code postal ou un autre email : l’ancienne zone est oubliée aussi', async () => {
     const { brouillonId } = await enregistrerEtape1(s(), etape1, undefined, '2026-11');
     await enregistrerZone(s(), brouillonId, {
       ville: 'Orléans',
