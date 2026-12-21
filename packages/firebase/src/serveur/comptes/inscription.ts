@@ -1,6 +1,6 @@
 import type { entreeInscriptionEtape1, entreeInscriptionEtape2 } from '@ph/core/schemas';
 import type { z } from '@ph/core/zod';
-import { Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { collections } from '../../chemins';
 import { empreinteEmail } from '../notifications/notifier';
 import { empreinteJeton, JOUR_MS, nouveauJeton, type ServicesComptes } from './services';
@@ -68,6 +68,12 @@ export async function enregistrerEtape1(
   };
   const jeton = (s.jeton ?? nouveauJeton)();
   const nouveau = !existant?.exists || existant.get('emailHash') !== empreinteEmail(e.email);
+  // Autre code postal ou autre personne sur ce navigateur : l'ancienne zone ne vaut plus, la ville
+  // sera reproposée d'après le nouveau code postal (sinon un essai précédent, ex. Orléans, restait).
+  const zonePerimee =
+    existant?.exists &&
+    existant.get('donnees.zone') !== undefined &&
+    (nouveau || existant.get('donnees.identite.codePostal') !== e.codePostal);
   await doc.set(
     {
       schemaVersion: 1,
@@ -81,6 +87,7 @@ export async function enregistrerEtape1(
     },
     { merge: true },
   );
+  if (zonePerimee) await doc.update({ 'donnees.zone': FieldValue.delete() });
   // Prospect devenu inscrit : la séquence S1 s'arrête (CONVERSION §3 S1).
   const prospect = s.db.collection(collections.prospects).doc(empreinteEmail(e.email));
   if ((await prospect.get()).exists)
