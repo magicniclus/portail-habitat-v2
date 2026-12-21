@@ -101,6 +101,33 @@ describe('inscription en plusieurs étapes (COMPTES §3.2)', () => {
     });
   });
 
+  it('étape 1 refaite avec un autre code postal ou un autre email : l’ancienne zone est oubliée', async () => {
+    const { brouillonId } = await enregistrerEtape1(s(), etape1, undefined, '2026-11');
+    await enregistrerZone(s(), brouillonId, {
+      ville: 'Orléans',
+      centre: { latitude: 47.9, longitude: 1.9 },
+      rayonKm: 30,
+    });
+    // Même navigateur, nouveau code postal : la ville est reproposée d'après celui-ci (pas Orléans).
+    await enregistrerEtape1(s(), { ...etape1, codePostal: '69003' }, brouillonId, '2026-11');
+    const b = await lireBrouillonInscription(s(), brouillonId);
+    expect(b?.zone).toBeUndefined();
+    expect(b?.identite.codePostal).toBe('69003');
+    // Zone choisie de nouveau, puis un autre email (autre personne) : oubliée aussi.
+    await enregistrerZone(s(), brouillonId, {
+      ville: 'Lyon',
+      centre: { latitude: 45.76, longitude: 4.84 },
+      rayonKm: 30,
+    });
+    await enregistrerEtape1(
+      s(),
+      { ...etape1, codePostal: '69003', email: 'autre.personne@test.local' },
+      brouillonId,
+      '2026-11',
+    );
+    expect((await lireBrouillonInscription(s(), brouillonId))?.zone).toBeUndefined();
+  });
+
   it('LAND-01 : la source de la landing est gardée dans le brouillon, la première l’emporte', async () => {
     const avecSource = entreeInscriptionEtape1.parse({
       ...etape1,
