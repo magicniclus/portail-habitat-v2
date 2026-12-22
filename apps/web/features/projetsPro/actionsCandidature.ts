@@ -24,11 +24,12 @@ const presenter = action(
     nom: 'proPresenterFiche',
     rateLimit: { cle: 'projets-presenter', max: 60, fenetre: '1h' },
   },
-  async (e, ctx) =>
-    presenterFiche(servicesProjets(), {
-      artisanId: await entrepriseAutorisee(ctx.uid!, 'demandes.repondre'),
-      ...e,
-    }),
+  async (e, ctx) => {
+    const artisanId = await entrepriseAutorisee(ctx.uid!, 'demandes.repondre');
+    // Ajouter un métier change la fiche : droit de la modifier exigé en plus.
+    if (e.ajouterMetiers) await entrepriseAutorisee(ctx.uid!, 'fiche.modifier');
+    return presenterFiche(servicesProjets(), { artisanId, ...e });
+  },
 );
 
 const changer = action(

@@ -67,18 +67,22 @@ function Fiche({ f }: { f: FicheAValider }) {
 }
 
 /**
- * Fin de l'inscription depuis un projet (D105, 21/12/2026) : la fiche pré-remplie est montrée telle
- * que le client la verra. « Oui » la présente tout de suite ; « Modifier » ouvre Ma fiche, avec le
- * projet gardé en vue. Le délai de vérification (7 jours) est rappelé, sans bloquer.
+ * Soumettre sa candidature (D105, 22/12/2026) : la fiche telle que le client la verra et un seul
+ * bouton ; « Compléter encore ma fiche » ramène à Ma fiche, projet en bandeau. Métier différent
+ * de ceux du projet : le bouton ajoute le métier du lot à la fiche en même temps. Le délai de
+ * vérification (7 jours) est rappelé, sans bloquer.
  */
 export function ValiderFiche({
   projet,
   lots,
   fiche,
+  ajoutMetier,
 }: {
   projet: VuePubliqueProjet;
   lots: VuePubliqueProjet['lots'];
   fiche: FicheAValider;
+  /** Nom du métier du lot, absent de la fiche, ajouté à la soumission. */
+  ajoutMetier?: string;
 }) {
   const libres = lots.filter((l) => !l.complet).map((l) => l.id);
   const [etat, setEtat] = useState<'choix' | 'envoi' | 'fait' | 'complet'>(
@@ -92,7 +96,12 @@ export function ValiderFiche({
   const presenter = async () => {
     setEtat('envoi');
     setErreur(null);
-    const r = await presenterMaFiche({ numero: projet.numero, lots: libres, message: '' });
+    const r = await presenterMaFiche({
+      numero: projet.numero,
+      lots: libres,
+      message: '',
+      ...(ajoutMetier ? { ajouterMetiers: true } : {}),
+    });
     if (r.ok) {
       mesurerProjets('projet_candidature', { projet: projet.numero, avecMessage: 0 });
       setEtat('fait');
@@ -154,11 +163,9 @@ export function ValiderFiche({
       className="grid gap-4 rounded-[16px] border border-trait bg-blanc p-5 text-texte"
     >
       <div className="grid gap-1">
-        <h1 className="m-0 text-[clamp(20px,3vw,24px)] leading-[1.25]">
-          Voici votre fiche, telle que le client la verra
-        </h1>
+        <h1 className="m-0 text-[clamp(22px,3vw,28px)] leading-[1.2]">Soumettre ma candidature</h1>
         <p className="m-0 text-[15px] text-neutre-800">
-          Nous l’avons préparée avec les informations publiques de votre entreprise.
+          Voici votre fiche, telle que le client la verra.
         </p>
       </div>
       <Fiche f={fiche} />
@@ -169,9 +176,12 @@ export function ValiderFiche({
         </Banner>
       ) : (
         <>
-          <p className="m-0 text-[16px] font-semibold">
-            Voulez-vous présenter cette fiche au client ?
-          </p>
+          {ajoutMetier ? (
+            <p className="m-0 text-[15px]">
+              Ce chantier demande un autre métier que les vôtres : « {ajoutMetier} » sera ajouté à
+              votre fiche.
+            </p>
+          ) : null}
           {erreur ? <Banner tone="danger">{erreur}</Banner> : null}
           <div className="grid gap-2 sm:grid-cols-2">
             <Button
@@ -180,10 +190,14 @@ export function ValiderFiche({
               onClick={() => void presenter()}
               className="min-h-12"
             >
-              {etat === 'envoi' ? 'Envoi…' : 'Oui, présenter ma fiche'}
+              {etat === 'envoi'
+                ? 'Envoi…'
+                : ajoutMetier
+                  ? `Ajouter « ${ajoutMetier} » et soumettre`
+                  : 'Soumettre ma candidature'}
             </Button>
             <Link href={modifier} className={bouton({ variant: 'secondaire' })}>
-              Modifier ma fiche d’abord
+              Compléter encore ma fiche
             </Link>
           </div>
         </>

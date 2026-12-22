@@ -27,7 +27,7 @@ export function EtapeCompte({
   nom,
   projet,
 }: {
-  /** Projet à chiffrer choisi (D95) : après l'inscription, l'écran de proposition de ce projet. */
+  /** Projet choisi : après l'inscription, Ma fiche avec le projet en bandeau (D105, 22/12/2026). */
   projet?: number;
   email: string;
   /** Nom d'un ancien brouillon ; absent depuis le formulaire court (17/11/2026). */
@@ -72,9 +72,9 @@ export function EtapeCompte({
         choisie,
       );
       router.replace(
-        (projet
-          ? `/pro/projets-a-chiffrer/${projet}?bienvenue=1`
-          : '/pro/tableau-de-bord?bienvenue=1') as Parameters<typeof router.replace>[0],
+        (projet ? `/pro/fiche?projet=${projet}` : '/pro/tableau-de-bord?bienvenue=1') as Parameters<
+          typeof router.replace
+        >[0],
       );
     } catch (e) {
       const code = (e as { code?: string }).code ?? '';

@@ -52,10 +52,20 @@ export interface ResultatCandidature {
   projetComplet: boolean;
 }
 
+/** Métiers d'une fiche au plus (`entreeModifierFiche`, Ma fiche). */
+const MAX_METIERS = 10;
+
 /** Présenter sa fiche (artisan) : un seul clic, message facultatif contrôlé ici aussi. */
 export async function presenterFiche(
   s: Services,
-  e: { artisanId: string; numero: number; lots: string[]; message: string },
+  e: {
+    artisanId: string;
+    numero: number;
+    lots: string[];
+    message: string;
+    /** Ajoute à la fiche les métiers des lots choisis qui lui manquent (10 métiers au plus). */
+    ajouterMetiers?: boolean;
+  },
 ): Promise<ResultatCandidature> {
   const erreurMessage = verifierMessageCandidature(e.message);
   if (erreurMessage) throw new ErreurMetier('ENTREE_INVALIDE', erreurMessage);
@@ -74,7 +84,20 @@ export async function presenterFiche(
       throw new ErreurMetier('PRECONDITION', 'Les candidatures sont fermées pour ce projet.');
     if (avant.exists && avant.get('statut') !== 'retiree')
       throw new ErreurMetier('CONFLIT', 'Votre fiche est déjà présentée sur ce projet.');
-    const metiers = (a.get('metiers') as string[] | undefined) ?? [];
+    const actuels = (a.get('metiers') as string[] | undefined) ?? [];
+    // Métiers du projet seulement (lot = métier) : jamais un métier pris ailleurs que dans le projet.
+    const ajouts = e.ajouterMetiers
+      ? e.lots.filter(
+          (m) =>
+            (m === projet.metier || projet.metiersSecondaires.includes(m)) && !actuels.includes(m),
+        )
+      : [];
+    if (ajouts.length && actuels.length + ajouts.length > MAX_METIERS)
+      throw new ErreurMetier(
+        'PRECONDITION',
+        `Votre fiche a déjà ${actuels.length} métiers (${MAX_METIERS} au plus) : retirez-en un dans Ma fiche.`,
+      );
+    const metiers = [...actuels, ...ajouts];
     const { acceptes, complets } = repartirLots(projet, e.lots, metiers, projet.fichesParLot);
     if (!acceptes.length)
       throw new ErreurMetier(
@@ -96,6 +119,7 @@ export async function presenterFiche(
       presenteeLe: t0,
       updatedAt: t0,
     });
+    if (ajouts.length) t.update(a.ref, { metiers, updatedAt: t0 });
     const maj = majLots(projet, acceptes, 1);
     t.update(refProjet, { ...maj, updatedAt: t0 });
     return { acceptes, complets, projetComplet: maj.complet };

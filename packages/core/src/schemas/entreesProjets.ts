@@ -177,6 +177,8 @@ export const entreePresenterFiche = z.strictObject({
     .min(1)
     .max(10),
   message: messageCandidature,
+  /** Inscription depuis un projet, métier différent : le métier du lot est ajouté à la fiche. */
+  ajouterMetiers: z.boolean().optional(),
 });
 
 /** Espace pro : changer son mot pour le client (avant l'envoi au client). */

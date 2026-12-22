@@ -54,14 +54,23 @@ export default async function PagePresenter({ params, searchParams }: Props) {
       </Link>
     </section>
   );
-  // D105 : fin d'inscription depuis ce projet → la fiche pré-remplie à valider, le projet à côté.
-  if (bienvenue && !d.candidature && v.ouvert && d.lots.length)
+  // D105 : soumission (depuis Ma fiche) ou métier différent de ceux du projet → la fiche telle que
+  // le client la verra et un seul bouton ; métier différent : le lot principal libre est proposé et
+  // son métier ajouté à la fiche à la soumission.
+  const lotAjout = d.lots.length ? undefined : v.lots.find((l) => !l.complet);
+  const peutAjouter = peut(active.membre, 'fiche.modifier');
+  if (!d.candidature && v.ouvert && (bienvenue || (lotAjout && peutAjouter)))
     return (
       <main className="grid max-w-[1080px] gap-5 px-[clamp(16px,3vw,32px)] pt-[clamp(20px,3vw,32px)] pb-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="lg:hidden">
           <RappelProjet projet={v} reste={`Budget estimé ${v.budget} · ${v.delai}`} />
         </div>
-        <ValiderFiche projet={v} lots={d.lots} fiche={d.fiche} />
+        <ValiderFiche
+          projet={v}
+          lots={lotAjout ? [lotAjout] : d.lots}
+          fiche={d.fiche}
+          {...(lotAjout ? { ajoutMetier: lotAjout.nom } : {})}
+        />
         <aside className="hidden lg:sticky lg:top-6 lg:grid">{carteProjet('h2')}</aside>
       </main>
     );
