@@ -239,11 +239,30 @@ test('D105 : après l’inscription, Ma fiche avec le projet en bandeau, puis so
     await connecter(page, COMPTES.proprio, `/pro/fiche?projet=${p.numero}`);
     const bandeau = page.locator('[data-bandeau-projet]');
     await expect(bandeau).toContainText(`Salle de bains à rénover ${p.numero}`);
-    await expect(bandeau).toContainText('complétez au maximum votre fiche');
+    await expect(bandeau).toContainText('Les clients choisissent d’abord les fiches complètes');
     await expect(bandeau).toContainText(/Fiche remplie à \d+ %/);
+    // En faisant défiler : carte flottante réductible, toujours avec « Soumettre ».
+    const carte = page.locator('[data-carte-candidature]');
+    await expect(carte).toHaveCount(0);
+    await page.locator('#documents').scrollIntoViewIfNeeded();
+    await expect(carte).toBeVisible();
+    await expect(carte.getByRole('link', { name: 'Soumettre ma candidature' })).toBeVisible();
+    await carte.getByRole('button', { name: /Ma candidature/ }).click();
+    await expect(carte.getByRole('link', { name: 'Soumettre ma candidature' })).toHaveCount(0);
+    await carte.getByRole('button', { name: /Ma candidature/ }).click();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(carte).toHaveCount(0);
     await expect(page.locator('[data-bandeau-verification]')).toContainText(
       'Faites vérifier votre entreprise',
     );
+    // « Envoyer mes documents » descend jusqu'au bloc des documents, sur la même page.
+    await page
+      .locator('[data-bandeau-verification]')
+      .getByRole('link', { name: 'Envoyer mes documents' })
+      .click();
+    await expect(page.locator('#documents')).toBeInViewport();
+    await expect(page.locator('[data-piece="kbis"]')).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
     await bandeau.getByRole('link', { name: 'Soumettre ma candidature' }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: 'Soumettre ma candidature' }),

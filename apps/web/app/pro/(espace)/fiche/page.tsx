@@ -119,14 +119,6 @@ export default async function PageMaFiche({
   return (
     <main className="grid gap-5 px-[clamp(16px,3vw,32px)] pt-[clamp(20px,3vw,32px)] pb-12">
       <ConfigFirebase />
-      {projet?.vue.ouvert ? (
-        <BandeauProjetFiche
-          projet={projet.vue}
-          pourcent={f.completude.pourcent}
-          dejaPropose={dejaPropose}
-        />
-      ) : null}
-      <BandeauVerification {...f.verification} />
       {f.completude.pourcent < 100 ? (
         <ProgressionFiche
           pourcent={f.completude.pourcent}
@@ -134,6 +126,15 @@ export default async function PageMaFiche({
           {...(edite ? { action: <RemplirFicheIa vide={!f.description && !f.pitch} /> } : {})}
         />
       ) : null}
+      {projet?.vue.ouvert ? (
+        <BandeauProjetFiche
+          projet={projet.vue}
+          pourcent={f.completude.pourcent}
+          manquants={f.completude.criteres.filter((c) => !c.fait).map((c) => c.libelle)}
+          dejaPropose={dejaPropose}
+        />
+      ) : null}
+      <BandeauVerification {...f.verification} />
       {f.enLigne ? (
         <ActionsEntete>
           <Link
@@ -257,7 +258,7 @@ export default async function PageMaFiche({
             ) : null}
           </CarteFiche>
           <DerniersAvis avis={avis} note={note} />
-          <CarteFiche titre="Documents et assurances" id="documents">
+          <CarteFiche titre="Documents et assurances" id="documents" className="scroll-mt-48">
             <Documents
               artisanId={active.artisanId}
               documents={documents}

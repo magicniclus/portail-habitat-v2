@@ -1,7 +1,5 @@
 import { formatDate } from '@ph/core/format';
 import { Banner } from '@ph/ui';
-import type { Route } from 'next';
-import Link from 'next/link';
 import { routes } from '@/lib/routes';
 
 /**
@@ -17,9 +15,12 @@ export function BandeauVerification({
 }) {
   if (!masquee && !limiteLe) return null;
   const lien = (
-    <Link href={`${routes.proFiche}#documents` as Route} className="font-semibold">
+    // Lien simple (pas <Link>) : sur Ma fiche, défilement jusqu'aux documents (`AncresDouces`) ;
+    // ailleurs, chargement de Ma fiche directement à l'ancre. La navigation interne de Next
+    // rechargeait la page sans descendre jusqu'à l'ancre (22/12/2026).
+    <a href={`${routes.proFiche}#documents`} className="font-semibold">
       Envoyer mes documents
-    </Link>
+    </a>
   );
   return (
     <div data-bandeau-verification>

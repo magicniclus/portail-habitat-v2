@@ -196,14 +196,14 @@ test.describe('Inscription pro', () => {
       'true',
     );
     await expect(page.getByText(/Pour compléter votre fiche : /)).toBeVisible();
-    await expect(page.getByText(/Assurance non vérifiée/).first()).toBeVisible();
-    await page.getByLabel('Type de document').selectOption('decennale');
-    await page.getByLabel(/^Fichier/).setInputFiles(PDF);
-    await page.getByRole('button', { name: 'Envoyer le document' }).click();
-    await expect(page.getByRole('list', { name: 'Documents envoyés' })).toContainText(
+    await expect(page.locator('[data-piece="decennale"]')).toContainText('À envoyer');
+    // Carte « Attestation décennale » : l'envoi part dès le fichier choisi, état mis à jour.
+    await page.getByLabel('Envoyer : Attestation décennale').setInputFiles(PDF);
+    await expect(page.locator('[data-piece="decennale"]')).toContainText(
       'En cours de vérification',
       { timeout: 15_000 },
     );
+    await expect(page.locator('[data-piece="kbis"]')).toContainText('À envoyer');
     // Prénom et nom saisis à l'étape compte dans le profil ; aucun téléphone demandé.
     const { db } = await admin();
     const artisanId = (

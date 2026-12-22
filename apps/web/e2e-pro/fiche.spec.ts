@@ -242,9 +242,9 @@ test.describe('Ma fiche', () => {
 
   test('le collaborateur dépose une attestation RC Pro', async ({ page }) => {
     await connecter(page, COMPTES.collab, '/pro/fiche');
+    // Autre pièce : type choisi, l'envoi part dès la sélection du fichier.
     await page.getByLabel('Type de document').selectOption('rc_pro');
-    await page.getByLabel(/^Fichier/).setInputFiles(PDF);
-    await page.getByRole('button', { name: 'Envoyer le document' }).click();
+    await page.getByLabel('Envoyer un autre document').setInputFiles(PDF);
     await expect(page.getByText(/Document reçu/)).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('list', { name: 'Documents envoyés' })).toContainText(
       'Responsabilité civile professionnelle',
