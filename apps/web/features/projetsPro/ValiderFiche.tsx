@@ -118,12 +118,9 @@ export function ValiderFiche({
       Votre fiche est {fiche.enLigne ? 'en ligne' : 'prête'}. Pour qu’elle reste visible, envoyez
       votre Kbis et votre attestation décennale avant le{' '}
       <strong>{formatDate(fiche.limiteVerification, 'long')}</strong>.{' '}
-      <Link
-        href={`${routes.proFiche}#documents` as Route}
-        className="font-semibold text-accent-700"
-      >
+      <a href={`${routes.proFiche}#documents`} className="font-semibold text-accent-700">
         Envoyer mes documents
-      </Link>
+      </a>
     </p>
   ) : null;
 

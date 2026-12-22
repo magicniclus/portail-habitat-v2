@@ -255,6 +255,14 @@ test('D105 : après l’inscription, Ma fiche avec le projet en bandeau, puis so
     await expect(page.locator('[data-bandeau-verification]')).toContainText(
       'Faites vérifier votre entreprise',
     );
+    // « Envoyer mes documents » descend jusqu'au bloc des documents, sur la même page.
+    await page
+      .locator('[data-bandeau-verification]')
+      .getByRole('link', { name: 'Envoyer mes documents' })
+      .click();
+    await expect(page.locator('#documents')).toBeInViewport();
+    await expect(page.locator('[data-piece="kbis"]')).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
     await bandeau.getByRole('link', { name: 'Soumettre ma candidature' }).click();
     await expect(
       page.getByRole('heading', { level: 1, name: 'Soumettre ma candidature' }),

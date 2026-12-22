@@ -258,7 +258,7 @@ export default async function PageMaFiche({
             ) : null}
           </CarteFiche>
           <DerniersAvis avis={avis} note={note} />
-          <CarteFiche titre="Documents et assurances" id="documents">
+          <CarteFiche titre="Documents et assurances" id="documents" className="scroll-mt-48">
             <Documents
               artisanId={active.artisanId}
               documents={documents}
