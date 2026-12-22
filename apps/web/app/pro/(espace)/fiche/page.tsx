@@ -2,6 +2,7 @@ import { peut } from '@ph/core/equipe';
 import { casseVille, formatNombre } from '@ph/core/format';
 import { distanceKm } from '@ph/core/matching';
 import { appAdmin } from '@ph/firebase/admin';
+import { chemins } from '@ph/firebase/chemins';
 import { assurerFichePublique } from '@ph/firebase/annuaire';
 import { peutAjouterRealisation, REALISATIONS_MAX_GRATUIT } from '@ph/core/annuaire';
 import { droitsDe, encartAffiche, type CleEncart } from '@ph/core/paiements';
@@ -77,6 +78,10 @@ export default async function PageMaFiche({
     Number.isSafeInteger(numero) && (await flagActif('projetsGratuits'))
       ? await projetPublie(numero)
       : null;
+  const candidature = projet
+    ? await db.doc(chemins.candidature(projet.doc.id, active.artisanId)).get()
+    : null;
+  const dejaPropose = Boolean(candidature?.exists && candidature.get('statut') !== 'retiree');
   // Zone d'intervention : commune réelle de son centre, et siège hors de la zone signalé
   // (une zone centrée ailleurs rend la fiche introuvable dans l'annuaire autour du siège).
   const [communeZone, siege] = await Promise.all([
@@ -114,7 +119,13 @@ export default async function PageMaFiche({
   return (
     <main className="grid gap-5 px-[clamp(16px,3vw,32px)] pt-[clamp(20px,3vw,32px)] pb-12">
       <ConfigFirebase />
-      {projet?.vue.ouvert ? <BandeauProjetFiche projet={projet.vue} /> : null}
+      {projet?.vue.ouvert ? (
+        <BandeauProjetFiche
+          projet={projet.vue}
+          pourcent={f.completude.pourcent}
+          dejaPropose={dejaPropose}
+        />
+      ) : null}
       <BandeauVerification {...f.verification} />
       {f.completude.pourcent < 100 ? (
         <ProgressionFiche

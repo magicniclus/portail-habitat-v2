@@ -225,7 +225,7 @@ async function proprioPlombier() {
   return { db, artisanId };
 }
 
-test('D105 : fin d’inscription, la fiche pré-remplie à valider ; modifier garde le projet en vue', async ({
+test('D105 : après l’inscription, Ma fiche avec le projet en bandeau, puis soumettre ma candidature', async ({
   page,
 }) => {
   const p = await projetPublie();
@@ -235,26 +235,26 @@ test('D105 : fin d’inscription, la fiche pré-remplie à valider ; modifier ga
     'verification.limiteLe': Timestamp.fromMillis(limite),
   });
   try {
-    await connecter(page, COMPTES.proprio, `/pro/projets-a-chiffrer/${p.numero}?bienvenue=1`);
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: 'Voici votre fiche, telle que le client la verra',
-      }),
-    ).toBeVisible();
-    await expect(page.locator('[data-fiche-apercu]')).toBeVisible();
-    await expect(page.locator('[data-limite-verification]')).toContainText('attestation décennale');
-    // « Modifier » : Ma fiche, le projet en bandeau, qui ramène à la validation.
-    await page.getByRole('link', { name: 'Modifier ma fiche d’abord' }).click();
-    await expect(page).toHaveURL(new RegExp(`/pro/fiche\\?projet=${p.numero}`));
-    await expect(page.locator('[data-bandeau-projet]')).toContainText(
-      `Salle de bains à rénover ${p.numero}`,
-    );
+    // Arrivée de l'inscription : Ma fiche, consigne et progression dans le bandeau du projet.
+    await connecter(page, COMPTES.proprio, `/pro/fiche?projet=${p.numero}`);
+    const bandeau = page.locator('[data-bandeau-projet]');
+    await expect(bandeau).toContainText(`Salle de bains à rénover ${p.numero}`);
+    await expect(bandeau).toContainText('complétez au maximum votre fiche');
+    await expect(bandeau).toContainText(/Fiche remplie à \d+ %/);
     await expect(page.locator('[data-bandeau-verification]')).toContainText(
       'Faites vérifier votre entreprise',
     );
-    await page.getByRole('link', { name: 'Me proposer avec cette fiche' }).click();
-    await page.getByRole('button', { name: 'Oui, présenter ma fiche' }).click();
+    await bandeau.getByRole('link', { name: 'Soumettre ma candidature' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Soumettre ma candidature' }),
+    ).toBeVisible();
+    await expect(page.locator('[data-fiche-apercu]')).toBeVisible();
+    await expect(page.locator('[data-limite-verification]')).toContainText('attestation décennale');
+    await expect(page.getByRole('link', { name: 'Compléter encore ma fiche' })).toHaveAttribute(
+      'href',
+      `/pro/fiche?projet=${p.numero}`,
+    );
+    await page.getByRole('button', { name: 'Soumettre ma candidature' }).click();
     await expect(page.getByText('C’est fait : vous êtes proposé au client.')).toBeVisible({
       timeout: 15_000,
     });
@@ -262,11 +262,32 @@ test('D105 : fin d’inscription, la fiche pré-remplie à valider ; modifier ga
       statut: 'presentee',
       lots: ['plombier'],
     });
+    // De retour sur Ma fiche : la candidature est notée dans le bandeau.
+    await page.goto(`/pro/fiche?projet=${p.numero}`);
+    await expect(bandeau).toContainText('Candidature envoyée');
   } finally {
     await db.doc(chemins.artisan(artisanId)).update({
       'verification.limiteLe': (await import('firebase-admin/firestore')).FieldValue.delete(),
     });
   }
+});
+
+test('D105 : métier différent de ceux du projet, ajouté à la fiche en soumettant', async ({
+  page,
+}) => {
+  const p = await projetPublie();
+  const { db, artisanId } = await proprioPlombier();
+  await db.doc(chemins.artisan(artisanId)).update({ metiers: ['ebeniste'] });
+  await connecter(page, COMPTES.proprio, `/pro/projets-a-chiffrer/${p.numero}`);
+  await expect(page.getByText('Votre métier ne correspond à aucun lot')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Ajouter « .+ » et soumettre$/ }).click();
+  await expect(page.getByText('C’est fait : vous êtes proposé au client.')).toBeVisible({
+    timeout: 15_000,
+  });
+  expect((await db.doc(chemins.artisan(artisanId)).get()).get('metiers')).toEqual([
+    'ebeniste',
+    'plombier',
+  ]);
 });
 
 test('candidature : message contrôlé, fiche présentée, message modifié, retrait qui libère la place', async ({

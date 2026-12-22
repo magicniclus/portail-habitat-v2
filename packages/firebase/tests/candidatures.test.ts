@@ -105,6 +105,35 @@ describe('présenter sa fiche', () => {
     ).rejects.toMatchObject({ code: 'PRECONDITION' });
   });
 
+  it('métier du lot ajouté à la fiche à la candidature (inscription depuis un projet) ; 10 métiers au plus', async () => {
+    await artisan('a1', ['ebeniste']);
+    const r = await presenterFiche(s(), {
+      artisanId: 'a1',
+      numero: 1750,
+      lots: ['menuisier', 'plombier'],
+      message: '',
+      ajouterMetiers: true,
+    });
+    expect(r.acceptes).toEqual(['menuisier']);
+    expect((await db.doc(chemins.artisan('a1')).get()).get('metiers')).toEqual([
+      'ebeniste',
+      'menuisier',
+    ]);
+    await artisan(
+      'a2',
+      Array.from({ length: 10 }, (_, i) => `metier-${i}`),
+    );
+    await expect(
+      presenterFiche(s(), {
+        artisanId: 'a2',
+        numero: 1750,
+        lots: ['menuisier'],
+        message: '',
+        ajouterMetiers: true,
+      }),
+    ).rejects.toMatchObject({ code: 'PRECONDITION' });
+  });
+
   it('6e fiche sur un lot refusée ; projet complet quand tous les lots sont pleins ; retrait libère la place', async () => {
     for (let i = 1; i <= 6; i++) await artisan(`c${i}`, ['chauffagiste']);
     for (let i = 1; i <= 5; i++)
