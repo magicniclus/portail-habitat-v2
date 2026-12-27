@@ -29,6 +29,7 @@ import { ApercuParticulier } from '@/features/fichePro/ApercuParticulier';
 import { Banniere } from '@/features/fichePro/Banniere';
 import { BandeauProjetFiche } from '@/features/fichePro/BandeauProjetFiche';
 import { BandeauVerification } from '@/features/fichePro/BandeauVerification';
+import { PileActionsFiche } from '@/features/fichePro/PileActionsFiche';
 import { TexteAPropos } from '@/features/fichePro/APropos';
 import { CarteFiche } from '@/features/fichePro/CarteFiche';
 import { Certifications } from '@/features/fichePro/Certifications';
@@ -130,8 +131,17 @@ export default async function PageMaFiche({
         <BandeauProjetFiche
           projet={projet.vue}
           pourcent={f.completude.pourcent}
-          manquants={f.completude.criteres.filter((c) => !c.fait).map((c) => c.libelle)}
           dejaPropose={dejaPropose}
+        />
+      ) : null}
+      {edite ? (
+        <PileActionsFiche
+          {...(projet?.vue.ouvert && !dejaPropose
+            ? { projet: { numero: projet.vue.numero, titre: projet.vue.titre } }
+            : {})}
+          pourcent={f.completude.pourcent}
+          manquants={f.completude.criteres.filter((c) => !c.fait).map((c) => c.libelle)}
+          verification={f.verification}
         />
       ) : null}
       <BandeauVerification {...f.verification} />
