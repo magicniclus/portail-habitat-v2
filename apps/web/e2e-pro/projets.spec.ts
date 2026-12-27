@@ -241,17 +241,25 @@ test('D105 : après l’inscription, Ma fiche avec le projet en bandeau, puis so
     await expect(bandeau).toContainText(`Salle de bains à rénover ${p.numero}`);
     await expect(bandeau).toContainText('Les clients choisissent d’abord les fiches complètes');
     await expect(bandeau).toContainText(/Fiche remplie à \d+ %/);
-    // En faisant défiler : carte flottante réductible, toujours avec « Soumettre ».
-    const carte = page.locator('[data-carte-candidature]');
-    await expect(carte).toHaveCount(0);
+    // En faisant défiler : pile « À faire » en bas à droite (réduite d'office sur téléphone).
+    const pile = page.locator('[data-pile-actions]');
+    const bascule = pile.getByRole('button', { name: /À faire/ });
+    await expect(pile).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await expect(pile).toBeVisible();
+    if ((await bascule.getAttribute('aria-expanded')) === 'false') await bascule.click();
+    await expect(pile.locator('[data-carte-action="candidature"]')).toBeVisible();
+    await expect(pile.getByRole('link', { name: 'Soumettre ma candidature' })).toBeVisible();
+    await expect(pile.locator('[data-carte-action="verification"]')).toContainText('Kbis');
+    // Bloc Documents à l'écran : la carte de vérification s'efface, la candidature reste.
     await page.locator('#documents').scrollIntoViewIfNeeded();
-    await expect(carte).toBeVisible();
-    await expect(carte.getByRole('link', { name: 'Soumettre ma candidature' })).toBeVisible();
-    await carte.getByRole('button', { name: /Ma candidature/ }).click();
-    await expect(carte.getByRole('link', { name: 'Soumettre ma candidature' })).toHaveCount(0);
-    await carte.getByRole('button', { name: /Ma candidature/ }).click();
+    await expect(pile.locator('[data-carte-action="verification"]')).toHaveCount(0);
+    await expect(pile.locator('[data-carte-action="candidature"]')).toBeVisible();
+    await bascule.click();
+    await expect(pile.getByRole('link', { name: 'Soumettre ma candidature' })).toHaveCount(0);
+    await bascule.click();
     await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(carte).toHaveCount(0);
+    await expect(pile).toHaveCount(0);
     await expect(page.locator('[data-bandeau-verification]')).toContainText(
       'Faites vérifier votre entreprise',
     );
