@@ -8,6 +8,7 @@ import {
 import { annuaireACombler, entreprisesPourAnnuaire } from '@ph/core/prospection';
 import { trierResultats } from '@ph/firebase/annuaire';
 import { bouton } from '@ph/ui';
+import { ArrowRightIcon, HammerIcon } from '@phosphor-icons/react/ssr';
 import type { Metadata, Route } from 'next';
 import { headers } from 'next/headers';
 import Link from 'next/link';
@@ -122,18 +123,47 @@ export default async function PageAnnuaire({ searchParams }: { searchParams: Par
       <EnTeteParticuliers />
       <div className="border-b border-accent-200 bg-accent-100 px-[clamp(18px,4vw,44px)] py-[clamp(20px,2.6vw,32px)]">
         <div className="mx-auto max-w-[1320px]">
-          <h1 className="m-0 mb-2 text-[clamp(24px,3vw,34px)] leading-[1.1]">
-            {metierSeul && f.ville
-              ? `${nomMetier(metierSeul)} à ${lieu.nom} : artisans vérifiés près de chez vous`
-              : 'Trouver un artisan vérifié près de chez vous'}
-          </h1>
-          <p className="m-0 mb-4.5 max-w-[58ch] text-[16.5px] leading-[25px] text-neutre-800">
-            SIRET et avis contrôlés ; l’assurance vérifiée (décennale ou RC Pro) est signalée sur
-            chaque fiche.
-            {lieu.inconnu
-              ? ` Lieu « ${f.ville} » introuvable : résultats autour de ${lieu.nom}.`
-              : ''}
-          </p>
+          <div className="mb-4.5 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+            <div className="min-w-0 flex-1 basis-[460px]">
+              <h1 className="m-0 mb-2 text-[clamp(24px,3vw,34px)] leading-[1.1]">
+                {metierSeul && f.ville
+                  ? `${nomMetier(metierSeul)} à ${lieu.nom} : artisans vérifiés près de chez vous`
+                  : 'Trouver un artisan vérifié près de chez vous'}
+              </h1>
+              <p className="m-0 max-w-[58ch] text-[16.5px] leading-[25px] text-neutre-800">
+                SIRET et avis contrôlés ; l’assurance vérifiée (décennale ou RC Pro) est signalée
+                sur chaque fiche.
+                {lieu.inconnu
+                  ? ` Lieu « ${f.ville} » introuvable : résultats autour de ${lieu.nom}.`
+                  : ''}
+              </p>
+            </div>
+            {/* Vignette orange vers l'espace pro (demande du propriétaire, 28/12/2026). */}
+            <Link
+              href={routes.pro}
+              data-vignette-pro
+              className="group flex items-center gap-3 rounded-[16px] border border-pro/30 bg-pro-100 py-3 pr-4 pl-3 text-texte no-underline shadow-sm transition-colors hover:border-pro hover:bg-blanc"
+            >
+              <span
+                aria-hidden="true"
+                className="grid size-10 flex-none place-items-center rounded-full bg-pro text-blanc"
+              >
+                <HammerIcon size={20} weight="bold" />
+              </span>
+              <span className="grid leading-tight">
+                <span className="text-[13px] text-neutre-800">Vous êtes artisan ?</span>
+                <span className="text-[16px] font-bold text-pro-700">
+                  Devenir artisan partenaire
+                </span>
+              </span>
+              <ArrowRightIcon
+                size={18}
+                weight="bold"
+                aria-hidden="true"
+                className="text-pro-700 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+              />
+            </Link>
+          </div>
           <BarreRecherche f={f} />
         </div>
       </div>
