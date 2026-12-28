@@ -112,6 +112,8 @@ export const mur = z
     alignement: z.enum(['axe', 'gauche', 'droite']).default('axe'),
     faceA: revetement.default(REVETEMENT_VIDE),
     faceB: revetement.default(REVETEMENT_VIDE),
+    /** Pignon au-dessus du mur peint à part (absent : il prend la face extérieure, 28/12/2026). */
+    pignon: revetement.optional(),
     verrouille: z.boolean().default(false),
   })
   .refine((m) => m.a.x !== m.b.x || m.a.y !== m.b.y, 'Un mur doit avoir une longueur');

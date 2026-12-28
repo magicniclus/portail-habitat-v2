@@ -3,7 +3,7 @@
 import type { MorceauMur } from '@ph/core/dessin';
 import { COULEURS_3D, COULEURS_PLAN } from '@ph/ui/tokens';
 import { Edges } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import type { Material, Mesh, Vector3 } from 'three';
 import type { Selection3D } from './selection3d';
@@ -38,13 +38,16 @@ export function MorceauMur3D({
   poupee,
   transparent,
   selection,
+  onChoisir,
 }: {
   m: MorceauMur;
   centre: Vector3;
   poupee: boolean;
   transparent: boolean;
-  /** Sélection faite en 2D (la 3D ne sert qu'à voir). */
+  /** Sélection courante (faite en 2D ou par un clic en 3D). */
   selection?: Selection3D;
+  /** Clic sur une face (éditeur) : côté a ou b et point du plan touché, en mm. */
+  onChoisir?: (murId: string, face: 'a' | 'b', p: { x: number; y: number }) => void;
 }) {
   const choisi = selection?.genre === 'mur' && selection.id === m.murId;
   // Pan cliqué en 3D : surligné à part (SurlignagePan) ; sinon contour du mur entier.
@@ -101,6 +104,21 @@ export function MorceauMur3D({
       receiveShadow
       material={materiaux}
       renderOrder={transparent ? 1 : 0}
+      onClick={
+        onChoisir
+          ? (e: ThreeEvent<MouseEvent>) => {
+              // Un glisser (rotation de la vue) n'est pas un clic ; les tranches ne se peignent pas.
+              if (e.delta > 6) return;
+              const groupe = e.face?.materialIndex;
+              if (groupe !== 4 && groupe !== 5) return;
+              e.stopPropagation();
+              onChoisir(m.murId, groupe === 4 ? 'a' : 'b', {
+                x: e.point.x * 1000,
+                y: e.point.z * 1000,
+              });
+            }
+          : undefined
+      }
     >
       {choisi && !faceChoisie ? (
         <Edges color={COULEURS_PLAN.murSelection} lineWidth={3} />

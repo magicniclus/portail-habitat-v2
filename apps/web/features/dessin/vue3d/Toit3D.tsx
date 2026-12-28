@@ -1,7 +1,15 @@
 'use client';
 
-import { toit3D, type Niveau, type Point3 } from '@ph/core/dessin';
-import { COULEURS_3D, COULEURS_COUVERTURE } from '@ph/ui/tokens';
+import {
+  revetementDuPignon,
+  toit3D,
+  type Niveau,
+  type OriginePignon,
+  type Point3,
+} from '@ph/core/dessin';
+import { COULEURS_3D, COULEURS_COUVERTURE, COULEURS_PLAN } from '@ph/ui/tokens';
+import { Edges } from '@react-three/drei';
+import type { ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, ShapeUtils, Vector2 } from 'three';
 import { aretesHautes, geometrieCouverture } from './couverture3d';
@@ -96,7 +104,19 @@ function versLExterieur(poly: Point3[], pans: readonly Point3[][]): Point3[] {
  * Toiture en 3D (DES-16, DES-17) : couverture texturée en volume (rives, sous-face),
  * faîtières, pignons en façade, gouttières demi-rondes, fenêtres de toit, cheminées, lucarnes.
  */
-export function Toit3D({ n, dessus }: { n: Niveau; dessus: Niveau | null }) {
+export function Toit3D({
+  n,
+  dessus,
+  pignonChoisi = null,
+  onChoisirPignon,
+}: {
+  n: Niveau;
+  dessus: Niveau | null;
+  /** Mur dont le pignon est sélectionné (surligné). */
+  pignonChoisi?: string | null;
+  /** Éditeur : clic sur un pignon pour le peindre (28/12/2026). */
+  onChoisirPignon?: (murId: string) => void;
+}) {
   const t = useMemo(() => toit3D(n, dessus), [n, dessus]);
   const couverture = useMemo(() => (t ? geometrieCouverture(t.pans, EPAISSEUR, RIVE) : null), [t]);
   const faitieres = useMemo(() => (t ? aretesHautes(t.pans) : []), [t]);
@@ -107,28 +127,72 @@ export function Toit3D({ n, dessus }: { n: Niveau; dessus: Niveau | null }) {
     },
     [couverture],
   );
-  const murs = useMemo(
-    () => (t ? geometrie(t.murs.map((m) => versLExterieur(m, t.pans))) : null),
-    [t],
-  );
+  // Fermetures sous le toit regroupées par mur d'origine (pignons) ; joues et acrotères ensemble.
+  const groupes = useMemo(() => {
+    if (!t) return [];
+    const parMur = new Map<string, { origine: OriginePignon | null; polys: Point3[][] }>();
+    t.murs.forEach((poly, i) => {
+      const o = t.originesMurs[i] ?? null;
+      const cle = o ? `${o.murId}:${o.face}` : '';
+      const g = parMur.get(cle) ?? { origine: o, polys: [] };
+      g.polys.push(versLExterieur(poly, t.pans));
+      parMur.set(cle, g);
+    });
+    return [...parMur.values()].map((g) => ({ ...g, geometrie: geometrie(g.polys) }));
+  }, [t]);
+  useEffect(() => () => groupes.forEach((g) => g.geometrie.dispose()), [groupes]);
   const famille = n.toiture?.couverture.famille ?? 'tuile';
   const teinte =
     COULEURS_COUVERTURE[famille as keyof typeof COULEURS_COUVERTURE] ?? COULEURS_COUVERTURE.tuile;
   const materiau = useMemo(() => materiauCouverture(famille, teinte), [famille, teinte]);
   // Pignons du même matériau que la face extérieure des murs : aucune différence de teinte.
   // Plein des deux côtés : vu du dehors comme de l'intérieur (combles, maison de poupée).
-  const facade = useMemo(() => {
-    const m = materiauRevetement({ famille: 'aucun' }).clone();
-    m.side = DoubleSide;
-    return m;
-  }, []);
-  if (!t || !couverture || !murs) return null;
+  // Un pignon prend la face extérieure du mur en dessous, ou son revêtement propre s'il a été
+  // peint à part (`revetementDuPignon`).
+  const materiaux = useMemo(
+    () =>
+      groupes.map((g) => {
+        const m = materiauRevetement(
+          g.origine ? revetementDuPignon(n, g.origine) : { famille: 'aucun' },
+        ).clone();
+        m.side = DoubleSide;
+        return m;
+      }),
+    [groupes, n],
+  );
+  useEffect(() => () => materiaux.forEach((m) => m.dispose()), [materiaux]);
+  if (!t || !couverture) return null;
   return (
     <group>
       <mesh geometry={couverture.dessus} material={materiau} castShadow receiveShadow />
       {/* Rives et sous-face : planches de rive claires, épaisseur réelle de la couverture. */}
       <mesh geometry={couverture.rives} material={materiauUni(COULEURS_3D.clair)} castShadow />
-      <mesh geometry={murs} material={facade} castShadow receiveShadow />
+      {groupes.map((g, i) => {
+        const murId = g.origine?.murId;
+        return (
+          <mesh
+            key={murId ? `${murId}-${g.origine!.face}` : 'joues'}
+            geometry={g.geometrie}
+            material={materiaux[i]}
+            castShadow
+            receiveShadow
+            userData={murId ? { pignon: murId } : {}}
+            onClick={
+              murId && onChoisirPignon
+                ? (e: ThreeEvent<MouseEvent>) => {
+                    if (e.delta > 6) return;
+                    e.stopPropagation();
+                    onChoisirPignon(murId);
+                  }
+                : undefined
+            }
+          >
+            {murId && murId === pignonChoisi ? (
+              <Edges color={COULEURS_PLAN.murSelection} lineWidth={3} />
+            ) : null}
+          </mesh>
+        );
+      })}
       {faitieres.map(([a, b], i) => {
         const l = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
         const auSol = Math.hypot(b.x - a.x, b.y - a.y);

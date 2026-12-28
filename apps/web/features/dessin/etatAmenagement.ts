@@ -174,7 +174,7 @@ export function reduireAmenagement(e: EtatEditeur, a: Action): EtatEditeur | nul
           };
     }
     case 'revetirMurs':
-      return surNiveau(e, (n) => revetirMursDeLaPiece(n, a.pieceId, a.revetement));
+      return surNiveau(e, (n) => revetirMursDeLaPiece(n, a.pieceId, a.revetement, ctx));
     case 'revetirMursExterieurs':
       return surNiveau(e, (n) => revetirMursExterieurs(n, a.revetement));
     case 'revetirZone':

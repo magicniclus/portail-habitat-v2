@@ -55,6 +55,38 @@ export function panDeMur(
 }
 
 /**
+ * Côté d'un mur et position le long du mur (mm depuis a, bornée au mur) sous un point du plan :
+ * a à gauche en allant de a vers b. Sert au clic sur une face, en 2D comme en 3D (28/12/2026).
+ */
+export function faceSousLePoint(m: Pick<Mur, 'a' | 'b'>, p: Point): { face: 'a' | 'b'; s: number } {
+  const l = longueurMur(m as Mur) || 1;
+  const u = { x: (m.b.x - m.a.x) / l, y: (m.b.y - m.a.y) / l };
+  const d = { x: p.x - m.a.x, y: p.y - m.a.y };
+  const s = Math.round(Math.min(l, Math.max(0, d.x * u.x + d.y * u.y)));
+  return { face: d.x * -u.y + d.y * u.x >= 0 ? 'a' : 'b', s };
+}
+
+/** Tous les pans d'une face, de a vers b (un seul si aucune cloison ne la rejoint). */
+export function pansDeFace(
+  n: Pick<Niveau, 'murs'>,
+  murId: string,
+  face: 'a' | 'b',
+): { coupe: [number, number]; visible: [number, number] }[] {
+  const m = n.murs.find((x) => x.id === murId);
+  if (!m) return [];
+  const l = Math.round(longueurMur(m));
+  const j = jonctions(n, m, face);
+  const bornes = [{ s: 0, demi: 0 }, ...j, { s: l, demi: 0 }];
+  return bornes.slice(1).map((fin, i) => {
+    const debut = bornes[i]!;
+    return {
+      coupe: [debut.s, fin.s] as [number, number],
+      visible: [debut.s + debut.demi, fin.s - fin.demi] as [number, number],
+    };
+  });
+}
+
+/**
  * Ligne d'une face de mur, sur le plan (DES-25) : toute la face entre ses angles raccordés, ou
  * seulement le pan sous `s` s'il est donné. Sert à montrer la face choisie en 2D et en 3D.
  */

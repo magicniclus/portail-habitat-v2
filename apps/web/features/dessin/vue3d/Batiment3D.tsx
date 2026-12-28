@@ -87,6 +87,8 @@ export function Niveau3D({
   parcelle = null,
   tremies = SANS_TREMIE,
   selection,
+  onChoisirFace,
+  onChoisirPignon,
 }: {
   n: Niveau;
   centre: Vector3;
@@ -103,8 +105,12 @@ export function Niveau3D({
   parcelle?: Point[] | null;
   /** Trémies du sol de ce niveau (escaliers du niveau du dessous). */
   tremies?: Point[][];
-  /** Sélection faite en 2D, montrée sur le niveau courant (la 3D ne sert qu'à voir). */
+  /** Sélection courante, montrée sur le niveau courant. */
   selection?: Selection3D;
+  /** Éditeur : clic sur une face de mur (peinture d'un côté, d'un pan ; 28/12/2026). */
+  onChoisirFace?: (murId: string, face: 'a' | 'b', p: Point) => void;
+  /** Éditeur : clic sur un pignon (son mur). */
+  onChoisirPignon?: (murId: string) => void;
 }) {
   const morceaux = useMemo(() => {
     const contours = contoursRaccordes(n.murs);
@@ -139,6 +145,7 @@ export function Niveau3D({
           poupee={poupee}
           transparent={transparent}
           selection={selection}
+          {...(onChoisirFace ? { onChoisir: onChoisirFace } : {})}
         />
       ))}
       <DalleSousLesMurs n={n} />
@@ -156,7 +163,14 @@ export function Niveau3D({
         centre={centre}
         selection={selection}
       />
-      {toit ? <Toit3D n={n} dessus={dessus} /> : null}
+      {toit ? (
+        <Toit3D
+          n={n}
+          dessus={dessus}
+          pignonChoisi={selection?.genre === 'pignon' ? selection.id : null}
+          {...(onChoisirPignon ? { onChoisirPignon } : {})}
+        />
+      ) : null}
       {dessus ? <HabillageTremies n={n} dessus={dessus} /> : null}
       {/* La limite de parcelle est au sol : seulement au rez-de-chaussée (pas une copie par étage). */}
       <Exterieur3D n={n} parcelle={n.altitude === 0 ? parcelle : null} />

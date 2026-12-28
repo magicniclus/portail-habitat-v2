@@ -136,6 +136,8 @@ function supprimerSelection(e: EtatEditeur, confirme: boolean): EtatEditeur {
       selection: null,
     };
   if (s.genre === 'parcelle') return { ...surScene(e, supprimerParcelle), selection: null };
+  // Un pignon fait partie du toit : il ne se supprime pas seul.
+  if (s.genre === 'pignon') return e;
   if (
     s.genre === 'allee' ||
     s.genre === 'terrasse' ||

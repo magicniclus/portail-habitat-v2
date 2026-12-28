@@ -1,4 +1,5 @@
 import type { Niveau, Point } from '../schemas/dessinScene';
+import type { OriginePignon } from './pignons';
 import { couvertureEtage, murPlein, sousToit } from './ailesToit';
 import { intersectionSegments, pointDansPolygone } from './geometrie';
 import { altitudeToit, versLocal, type Emprise, type Point3, type Toiture } from './toitures';
@@ -22,6 +23,8 @@ export function mursSousLeToit(
   t: Toiture,
   ailes: readonly Emprise[],
   visibles: readonly { pan: Point3[]; aile: number }[],
+  /** Rempli en parallèle du résultat : mur et face sous chaque fermeture (null : joue). */
+  origines: (OriginePignon | null)[] = [],
 ): Point3[][] {
   const pans = visibles.map((v) => v.pan);
   if (!ailes.length || t.type === 'plate') return [];
@@ -104,6 +107,7 @@ export function mursSousLeToit(
         y: mur.a.y + u.y * (s - d) + nrm.y * cote * dd,
       });
       const [a, b] = [ici(0, d), ici(l + 2 * d, d)];
+      const avant = out.length;
       out.push(
         ...morceaux(
           abscisses(a, b, [{ x: nrm.x * cote * 30, y: nrm.y * cote * 30 }]).map((s) => {
@@ -126,6 +130,9 @@ export function mursSousLeToit(
           }),
         ),
       );
+      // Côté 1 : à gauche en allant de a vers b, donc la face a.
+      for (let k = avant; k < out.length; k++)
+        origines.push({ murId: mur.id, face: cote === 1 ? 'a' : 'b' });
     }
   }
   // 2. Intérieur : bord d'un pan où son aile s'arrête, au-dessus du toit des autres ailes (ou
@@ -170,5 +177,6 @@ export function mursSousLeToit(
       );
     });
   }
+  while (origines.length < out.length) origines.push(null);
   return out;
 }

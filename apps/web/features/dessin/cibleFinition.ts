@@ -67,6 +67,21 @@ export function ciblesDe(etat: EtatEditeur): Cible[] {
         appliquer: (r) => [{ type: 'revetirTerrain', revetement: r }],
       },
     ];
+  // Pignon cliqué en 3D : il se peint à part de la façade en dessous (28/12/2026).
+  if (s?.genre === 'pignon' && n.murs.some((m) => m.id === s.id)) {
+    const murId = s.id;
+    return [
+      {
+        cle: 'pignon',
+        libelle: 'Pignon',
+        surface: 'mur',
+        actuel: revetementDe(n, { genre: 'pignon', murId }),
+        appliquer: (r) => [
+          { type: 'revetement', cible: { genre: 'pignon', murId }, revetement: r },
+        ],
+      },
+    ];
+  }
   if (s?.genre === 'piece' && n.pieces.some((p) => p.id === s.id)) {
     const pieceId = s.id;
     const sur = (surface: 'sol' | 'plafond') => ({

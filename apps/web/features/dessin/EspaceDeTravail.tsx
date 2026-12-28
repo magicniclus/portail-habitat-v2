@@ -147,7 +147,7 @@ export function EspaceDeTravail(p: {
                 <Photo etat={etat} dispatch={dispatch} espace={p.espace} planId={p.planId} />
               ) : (
                 <>
-                  <Vue3D etat={etat} ortho={ortho?.url ?? null} />
+                  <Vue3D etat={etat} ortho={ortho?.url ?? null} dispatch={dispatch} />
                   <ReglagesVue3D etat={etat} dispatch={dispatch} />
                 </>
               )}
