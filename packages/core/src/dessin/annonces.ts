@@ -22,7 +22,8 @@ export type GenreAnnonce =
   | 'cote'
   | 'texte'
   | 'parcelle'
-  | 'allee';
+  | 'allee'
+  | 'pignon';
 
 const cm = (mm: number) => `${Math.round(mm / 10)}`;
 const VEGETAUX = { arbre: 'Arbre', arbuste: 'Arbuste', haie: 'Haie' } as const;
@@ -44,6 +45,10 @@ export function descriptionSelection(
     }
     case 'parcelle':
       return 'Parcelle choisie : faites glisser sa limite ou tirez un coin.';
+    case 'pignon':
+      return n.murs.some((x) => x.id === s.id)
+        ? 'Pignon choisi : choisissez sa couleur dans Finitions.'
+        : '';
     case 'mur': {
       const m = n.murs.find((x) => x.id === s.id);
       return m

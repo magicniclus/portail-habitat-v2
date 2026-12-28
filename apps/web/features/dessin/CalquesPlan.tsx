@@ -3,10 +3,12 @@
 import { memoCalque } from './memoCalque';
 import {
   contoursRaccordes,
+  faceSousLePoint,
   formatLongueur,
   LIBELLES_MUR,
   longueurMur,
   type Niveau,
+  type Point,
 } from '@ph/core/dessin';
 import { COULEURS_PLAN } from '@ph/ui/tokens';
 import type { Dispatch, PointerEvent } from 'react';
@@ -52,6 +54,16 @@ function PiecesSvgBrut({ niveau, etat, dispatch }: Calque<'pieces'>) {
   });
 }
 
+/** Point du plan (mm) sous le pointeur, dans le repère de l'élément SVG cliqué. */
+function pointDansLePlan(ev: PointerEvent<SVGElement>): Point | null {
+  const el = ev.currentTarget as SVGGraphicsElement;
+  const ctm = el.getScreenCTM?.();
+  const svg = el.ownerSVGElement;
+  if (!ctm || !svg) return null;
+  const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(ctm.inverse());
+  return { x: q.x, y: q.y };
+}
+
 /** Murs : leur emprise réelle (épaisseur), sélection et glisser parallèle (DES-09). */
 function MursSvgBrut({
   niveau,
@@ -59,7 +71,8 @@ function MursSvgBrut({
   dispatch,
   demarrerGlisser,
   demarrerExtremite,
-}: Calque<'murs'> & {
+}: Omit<Calque<'murs'>, 'etat'> & {
+  etat: Pick<EtatEditeur, 'selection' | 'outil' | 'menu'>;
   demarrerGlisser: (murId: string, ev: PointerEvent) => void;
   /** Poignée d'une extrémité du mur choisi : la déplacer (DES-09). */
   demarrerExtremite: (murId: string, bout: 'a' | 'b', ev: PointerEvent) => void;
@@ -71,6 +84,16 @@ function MursSvgBrut({
     // Une face choisie se montre seule : le mur garde sa couleur, la face est soulignée.
     const face = choisi ? etat.selection?.face : undefined;
     const choisir = () => dispatch({ type: 'selectionner', selection: { genre: 'mur', id: m.id } });
+    // Menu Finitions ouvert : le clic choisit le côté du mur et le pan sous le pointeur (on peint
+    // une face, entre deux cloisons, pas le mur entier ; 28/12/2026).
+    const choisirFace = (ev: PointerEvent<SVGElement>) => {
+      const p = pointDansLePlan(ev);
+      if (etat.menu !== 'finitions' || !p) return choisir();
+      dispatch({
+        type: 'selectionner',
+        selection: { genre: 'mur', id: m.id, ...faceSousLePoint(m, p) },
+      });
+    };
     if (m.type === 'separation')
       return (
         <line
@@ -111,7 +134,7 @@ function MursSvgBrut({
           onPointerDown={(ev) => {
             if (etat.outil !== 'selection') return;
             ev.stopPropagation();
-            choisir();
+            choisirFace(ev);
             demarrerGlisser(m.id, ev);
           }}
           onKeyDown={activer(choisir)}
@@ -195,6 +218,6 @@ function EtiquettesPiecesBrut({
 }
 
 export const EtiquettesPieces = memoCalque(EtiquettesPiecesBrut, ['pieces'], ['calques']);
-export const MursSvg = memoCalque(MursSvgBrut, ['murs'], ['selection', 'outil']);
+export const MursSvg = memoCalque(MursSvgBrut, ['murs'], ['selection', 'outil', 'menu']);
 
 export const PiecesSvg = memoCalque(PiecesSvgBrut, ['pieces'], ['selection', 'outil']);

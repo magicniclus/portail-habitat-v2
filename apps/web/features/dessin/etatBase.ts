@@ -66,7 +66,9 @@ type GenreSelection =
   | 'cote'
   | 'texte'
   | 'parcelle'
-  | 'allee';
+  | 'allee'
+  /** Pignon au-dessus d'un mur (choisi en 3D) ; `id` : le mur en dessous. */
+  | 'pignon';
 /** Éléments posés avec l'outil « extérieur » (DES-18 à DES-20). */
 export type ElementExterieur =
   'terrasse' | 'allee' | 'piscine' | 'cloture' | 'arbre' | 'arbuste' | 'haie' | 'parcelle';

@@ -1,6 +1,7 @@
 import type { Niveau, Point } from '../schemas/dessinScene';
 import { acroteres } from './acroteres';
 import { mursSousLeToit } from './fermeturesToit';
+import type { OriginePignon } from './pignons';
 import { pansVisibles } from './decoupeToit';
 import { egoutsLocaux, pansLocaux } from './pansToit';
 import {
@@ -28,6 +29,8 @@ export interface Toit3D {
   aileDesPans: number[];
   /** Murs sous le toit (pignons, bandes, joues), acrotères d'un toit plat. */
   murs: Point3[][];
+  /** Mur et face extérieure sous chaque élément de `murs` (null : joue ou acrotère). */
+  originesMurs: (OriginePignon | null)[];
   gouttieres: [Point3, Point3][];
   fenetres: PaveIncline[];
   cheminees: Pave[];
@@ -107,7 +110,13 @@ export function toit3D(n: Niveau, dessus: Niveau | null = null): Toit3D | null {
   const visibles = pansVisibles(parAile);
   const pans = visibles.map((v) => v.pan);
   // Murs sous le toit déduits de sa surface (pignons, bandes, joues), acrotères du toit plat.
-  murs.push(...acroteres(n, dessus, ailes), ...mursSousLeToit(n, dessus, t, ailes, visibles));
+  const originesMurs: (OriginePignon | null)[] = [];
+  const bords = acroteres(n, dessus, ailes);
+  murs.push(...bords);
+  originesMurs.push(...bords.map(() => null));
+  const origines: (OriginePignon | null)[] = [];
+  murs.push(...mursSousLeToit(n, dessus, t, ailes, visibles, origines));
+  originesMurs.push(...origines);
   const faitage = Math.max(...pans.flat().map((p) => p.z));
   const surLeToit = (p: Point) => altitudeToit(t, ailes, p);
   const mesures = mesurerToit(t, ailes, n.altitude);
@@ -116,6 +125,7 @@ export function toit3D(n: Niveau, dessus: Niveau | null = null): Toit3D | null {
     pans,
     aileDesPans: visibles.map((v) => v.aile),
     murs,
+    originesMurs,
     gouttieres,
     fenetres: t.fenetresToit.flatMap((f) => {
       const ici = surLeToit(f.position);

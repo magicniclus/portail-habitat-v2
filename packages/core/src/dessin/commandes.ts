@@ -264,6 +264,8 @@ export function renommerPiece(n: Niveau, pieceId: string, nom: string): Resultat
 
 export type CibleRevetement =
   | { genre: 'mur'; murId: string; face: 'a' | 'b' }
+  /** Pignon (fermeture sous le toit) au-dessus d'un mur extérieur. */
+  | { genre: 'pignon'; murId: string }
   | { genre: 'piece'; pieceId: string; surface: 'sol' | 'plafond' };
 
 /** Pose un revêtement sur une face de mur, un sol ou un plafond (DES-25, DES-26). */
@@ -272,6 +274,13 @@ export function appliquerRevetement(
   cible: CibleRevetement,
   revetement: Revetement,
 ): Resultat<Niveau> {
+  if (cible.genre === 'pignon') {
+    if (!trouverMur(n, cible.murId)) return echec('INTROUVABLE');
+    return succes({
+      ...n,
+      murs: n.murs.map((m) => (m.id === cible.murId ? { ...m, pignon: revetement } : m)),
+    });
+  }
   if (cible.genre === 'mur') {
     if (!trouverMur(n, cible.murId)) return echec('INTROUVABLE');
     const cle = cible.face === 'a' ? 'faceA' : 'faceB';

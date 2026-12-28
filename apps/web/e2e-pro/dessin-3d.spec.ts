@@ -218,7 +218,7 @@ test.describe('Plans — 3D, menuiseries, toiture (DES-13 à DES-17, DES-33, DES
     ).toBeVisible();
   });
 
-  test('DES-33 la 3D ne sert qu’à voir : un clic n’y modifie rien, rien n’y reste choisi', async ({
+  test('peinture par face : un clic sur un mur en 3D choisit ce côté (Finitions), le sol ne choisit rien', async ({
     page,
   }, info) => {
     test.skip(info.project.name !== 'ordinateur', 'Clic précis dans la scène 3D : ordinateur.');
@@ -236,9 +236,60 @@ test.describe('Plans — 3D, menuiseries, toiture (DES-13 à DES-17, DES-33, DES
     await expect(canvas).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(2500);
     const b = (await canvas.boundingBox())!;
+    const finitions = page.getByRole('region', { name: 'Finitions' });
+    // Centre de la scène : le sol de la pièce, rien n'est choisi.
     await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
     await page.waitForTimeout(300);
-    await expect(page.getByRole('region', { name: 'Finitions' })).toHaveCount(0);
+    await expect(finitions).toHaveCount(0);
+    // Vers le haut de la maison : le premier point qui touche un mur ouvre Finitions sur son côté.
+    for (let k = 0.45; k > 0.1 && !(await finitions.count()); k -= 0.03) {
+      await page.mouse.click(b.x + b.width / 2, b.y + b.height * k);
+      await page.waitForTimeout(250);
+    }
+    await expect(finitions).toBeVisible();
+    await expect(finitions.getByRole('button', { name: /^Côté /, pressed: true })).toBeVisible();
+    await expect(finitions.getByRole('button', { name: 'Les deux côtés' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+  });
+
+  test('peinture par face en 2D : menu Finitions ouvert, le clic sur un mur choisit le côté cliqué', async ({
+    page,
+  }, info) => {
+    // Téléphone : Finitions s'ouvre en feuille du bas, par-dessus le plan.
+    test.skip(info.project.name !== 'ordinateur', 'Clic près d’un bord de mur : ordinateur.');
+    await connecter(page, COMPTES.proprio, '/pro/plans');
+    await page
+      .getByRole('button', { name: /Nouveau plan|Créer mon premier plan/ })
+      .first()
+      .click();
+    await page.getByLabel('Largeur hors tout (cm)').fill('1060');
+    await page.getByLabel('Profondeur hors tout (cm)').fill('860');
+    await page.getByRole('button', { name: 'Créer le plan' }).click();
+    const plan = page.getByTestId('plan-2d');
+    await expect(plan.getByText('83,6 m²')).toBeVisible();
+    await page
+      .getByRole('navigation', { name: 'Menus du plan' })
+      .getByRole('button', { name: 'Finitions' })
+      .click();
+    const finitions = page.getByRole('region', { name: 'Finitions' });
+    await expect(finitions).toBeVisible();
+    const mur = plan
+      .getByRole('button', { name: /^Mur de 10,60 m|^Mur de 10,30 m|^Mur de 10,40 m/ })
+      .first();
+    const r = (await mur.boundingBox())!;
+    // Mur horizontal : un clic près d'un de ses bords choisit ce côté-là.
+    const horizontal = r.width > r.height;
+    await page.mouse.click(
+      horizontal ? r.x + r.width / 2 : r.x + r.width * 0.8,
+      horizontal ? r.y + r.height * 0.8 : r.y + r.height / 2,
+    );
+    await expect(finitions.getByRole('button', { name: /^Côté /, pressed: true })).toBeVisible();
+    await expect(finitions.getByRole('button', { name: 'Les deux côtés' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   });
 
   test('DES-16, DES-17 : toiture deux pans : formes conseillées, pente, couverture au métré, toit en 3D', async ({

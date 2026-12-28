@@ -1,10 +1,16 @@
 'use client';
 
-import { directionSoleil, niveauxTries, niveauSuperieur, tremies } from '@ph/core/dessin';
+import {
+  directionSoleil,
+  faceSousLePoint,
+  niveauxTries,
+  niveauSuperieur,
+  tremies,
+} from '@ph/core/dessin';
 import { COULEURS_3D } from '@ph/ui/tokens';
 import { Canvas } from '@react-three/fiber';
-import { useMemo } from 'react';
-import { niveauDe, sceneDe, type EtatEditeur } from '../etat';
+import { useMemo, type Dispatch } from 'react';
+import { niveauDe, sceneDe, type Action, type EtatEditeur } from '../etat';
 import { M, Niveau3D } from './Batiment3D';
 import { useReserveTelephone } from '../papier';
 import { Cadrage, DecalageBas, useCadreMaison, ZoomCamera } from './Cadrage';
@@ -15,14 +21,18 @@ import { Orthophoto3D } from './Orthophoto3D';
 
 /**
  * Vue 3D (DES-33) : orbite, zoom, panoramique ; maison entière ou niveau isolé, maison de
- * poupée, ombres selon l'heure et le nord. On n'y modifie rien : tout se fait en 2D.
+ * poupée, ombres selon l'heure et le nord. Dans l'éditeur, un clic sur une face de mur ou un
+ * pignon la choisit pour la peindre (28/12/2026) ; tout le reste se fait en 2D.
  * Chargée à la demande (import dynamique) : three.js n'alourdit pas l'éditeur 2D.
  */
 export default function Vue3D({
   etat,
   ortho = null,
+  dispatch,
 }: {
   etat: EtatEditeur;
+  /** Éditeur : un clic sur une face de mur ou un pignon la choisit pour la peindre. */
+  dispatch?: Dispatch<Action>;
   /** Photo aérienne de l'implantation (DES-35), en data URL. */
   ortho?: string | null;
 }) {
@@ -39,6 +49,19 @@ export default function Vue3D({
   const bas = useReserveTelephone(Boolean(etat.menu || etat.proprietes));
 
   const { centre, rayon } = useCadreMaison(courant);
+  // Clic sur une face (28/12/2026, demande du propriétaire) : ce côté, ce pan, prêt à peindre.
+  const choisirFace = (murId: string, face: 'a' | 'b', p: { x: number; y: number }) => {
+    const mur = courant.murs.find((m) => m.id === murId);
+    if (!dispatch || !mur) return;
+    const { s } = faceSousLePoint(mur, p);
+    dispatch({ type: 'selectionner', selection: { genre: 'mur', id: murId, face, s } });
+    if (etat.menu !== 'finitions') dispatch({ type: 'menu', menu: 'finitions', basculer: false });
+  };
+  const choisirPignon = (murId: string) => {
+    if (!dispatch) return;
+    dispatch({ type: 'selectionner', selection: { genre: 'pignon', id: murId } });
+    if (etat.menu !== 'finitions') dispatch({ type: 'menu', menu: 'finitions', basculer: false });
+  };
   const soleil = directionSoleil(etat.rendu.heure, scene.orientationNord);
   const posSoleil: [number, number, number] = [
     centre.x + soleil.x * rayon * 3,
@@ -89,6 +112,9 @@ export default function Vue3D({
           // Le toit ne se montre qu'en « Extérieur · tout fermé » : sur un niveau, on regarde dedans.
           toit={etat.vueExterieure}
           selection={n.id === courant.id ? etat.selection : undefined}
+          {...(dispatch && n.id === courant.id
+            ? { onChoisirFace: choisirFace, onChoisirPignon: choisirPignon }
+            : {})}
         />
       ))}
       {niveaux.map((n) => (

@@ -48,6 +48,7 @@ export * from './menuiseries3d';
 export * from './listeMenuiseries';
 export * from './toitures';
 export * from './toits3d';
+export * from './pignons';
 export * from './commandesToit';
 export * from './ailesToit';
 export * from './conseilsToit';

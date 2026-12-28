@@ -47,7 +47,7 @@ function amenager(n: Niveau, plan: PlanNiveau, ctx: Contexte): Niveau {
     if (r)
       n = etape(appliquerRevetement(n, { genre: 'piece', pieceId: piece.id, surface: 'sol' }, r));
     if (type === 'salle_de_bain' || type === 'salle_d_eau')
-      n = etape(revetirMursDeLaPiece(n, piece.id, sol('faience', 'fa-metro', 'droite')));
+      n = etape(revetirMursDeLaPiece(n, piece.id, sol('faience', 'fa-metro', 'droite'), ctx));
   }
   for (const [point, type] of plan.ouvertures) {
     const cible = murSousLePoint(n.murs, point, 150);
