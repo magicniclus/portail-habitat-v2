@@ -10,7 +10,13 @@ export interface LienNav {
   prefetch?: false;
   /** Lien affiché seulement dans le menu mobile (maquette Acquisition : barre réduite). */
   menuSeul?: true;
+  /** Lien mis en avant en orange (« Artisans » côté particuliers, demande du propriétaire). */
+  enAvant?: true;
 }
+
+/** Pastille orange d'un lien mis en avant (couleur « pro », la même dans les 4 thèmes). */
+const classeEnAvant =
+  'rounded-pill border border-pro/30 bg-pro-100 px-3.5 font-semibold text-pro-700 transition-colors hover:bg-pro-700 hover:text-blanc focus-visible:bg-pro-700 focus-visible:text-blanc';
 
 export interface EnTetePublicProps {
   /** Bandeau du haut (« Devis gratuits et sans engagement… ») ; absent si vide. */
@@ -109,7 +115,10 @@ export function EnTetePublic({
                   key={l.libelle}
                   href={l.href}
                   prefetch={l.prefetch}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center text-texte no-underline hover:text-accent"
+                  className={cn(
+                    'inline-flex min-h-11 min-w-11 items-center justify-center no-underline',
+                    l.enAvant ? classeEnAvant : 'text-texte hover:text-accent',
+                  )}
                 >
                   {l.libelle}
                 </Link>
