@@ -2,6 +2,7 @@
 
 import {
   CATALOGUE_OBJETS,
+  generesDabord,
   CATEGORIES_OBJETS,
   chercherObjets,
   formatLongueur,
@@ -23,25 +24,26 @@ const CONSEILS = {
 } as const;
 
 /** Objet montré pour chaque univers dans la liste des univers. */
+// Vignette de chaque univers : toujours un meuble généré (29/12/2026, demande du propriétaire).
 const VITRINE: Record<CategorieObjet, string> = {
   cuisine: 'evier-120',
   salle_de_bain: 'baignoire',
   chambre: 'lit-160',
   dressing: 'penderie',
   enfant: 'lit-enfant',
-  bureau: 'bureau',
-  sejour: 'canape-3',
-  deco: 'plante-pot',
+  bureau: 'bureau-caisson',
+  sejour: 'canape-droit',
+  deco: 'lampadaire',
   electricite: 'prise',
   chauffage: 'radiateur',
-  exterieur: 'salon-jardin',
+  exterieur: 'barbecue',
 };
 
 /** Menu Équiper (DES-21 à DES-24) : recherche, univers, objets à placer d'un clic. */
 export function EquiperMenu({ etat, dispatch }: { etat: EtatEditeur; dispatch: Dispatch<Action> }) {
   const [recherche, setRecherche] = useState('');
   const [categorie, setCategorie] = useState<CategorieObjet | null>(null);
-  const trouves = chercherObjets(recherche);
+  const trouves = generesDabord(chercherObjets(recherche));
   const triangle = triangleActivite(niveauDe(etat));
   const choisi = etat.outil === 'objet' ? etat.catalogueId : null;
   const choisir = (id: string) => dispatch({ type: 'outil', outil: 'objet', catalogueId: id });
@@ -82,7 +84,7 @@ export function EquiperMenu({ etat, dispatch }: { etat: EtatEditeur; dispatch: D
           </p>
           {categorie === 'cuisine' ? <CouleursCuisineMenu etat={etat} dispatch={dispatch} /> : null}
           <CartesObjets
-            objets={CATALOGUE_OBJETS.filter((o) => o.categorie === categorie)}
+            objets={generesDabord(CATALOGUE_OBJETS.filter((o) => o.categorie === categorie))}
             choisi={choisi}
             choisir={choisir}
           />

@@ -1,6 +1,7 @@
 import type { SymboleObjet } from './catalogue';
 import { formeBain } from './formes3dBain';
 import { formeBureau } from './formes3dBureau';
+import { formeChambre } from './formes3dChambre';
 import { formeCuisine } from './formes3dCuisine';
 import { formeExterieur } from './formes3dExterieur';
 import { formeMobilier } from './formes3dMobilier';
@@ -27,6 +28,7 @@ export function formeObjet3D(
     formeSejour(symbole, d, style) ??
     formeTable(symbole, d, style) ??
     formeBureau(symbole, d, style) ??
+    formeChambre(symbole, d, style) ??
     formeMobilier(symbole, d) ??
     formeExterieur(symbole, d, style);
   if (simple) return simple;

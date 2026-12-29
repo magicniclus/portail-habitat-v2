@@ -1,6 +1,7 @@
 // Miniatures 3D des objets du menu Équiper (Plans) : une image par objet du catalogue, rendue
 // avec three.js comme dans l'éditeur (vrai modèle glb s'il existe, sinon la forme simple).
-// Usage : pnpm dessin:miniatures — écrit apps/web/public/dessin/miniatures/{id}.webp.
+// Usage : pnpm dessin:miniatures [id…] — écrit apps/web/public/dessin/miniatures/{id}.webp
+// (tous les objets, ou seulement ceux dont l'identifiant est donné).
 // À relancer après tout ajout ou changement d'objet, de dimensions ou de modèle 3D.
 import { CATALOGUE_OBJETS, formeObjet3D, miniatureObjet, modele3D } from '@ph/core/dessin';
 import { COULEURS_3D } from '@ph/ui/tokens';
@@ -48,7 +49,11 @@ async function principal() {
   await page.waitForFunction(() => (window as unknown as { pret?: boolean }).pret === true);
   mkdirSync(join(publics, 'dessin/miniatures'), { recursive: true });
   let poids = 0;
-  for (const o of CATALOGUE_OBJETS) {
+  const choisis = process.argv.slice(2);
+  const objets = choisis.length
+    ? CATALOGUE_OBJETS.filter((o) => choisis.includes(o.id))
+    : CATALOGUE_OBJETS;
+  for (const o of objets) {
     const scene = {
       url: modele3D(o.id),
       primitives: formeObjet3D(o.symbole, o.dimensions, o.style),
@@ -66,7 +71,7 @@ async function principal() {
       .toFile(join(publics, miniatureObjet(o.id)));
     poids += image.size;
   }
-  console.log(`${CATALOGUE_OBJETS.length} miniatures, ${Math.round(poids / 1024)} Ko`);
+  console.log(`${objets.length} miniatures, ${Math.round(poids / 1024)} Ko`);
   await navigateur.close();
   serveur.close();
 }

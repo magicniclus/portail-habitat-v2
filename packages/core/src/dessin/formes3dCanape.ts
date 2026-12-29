@@ -132,6 +132,42 @@ const miroir = (f: Primitive): Primitive => ({ ...f, centre: { ...f.centre, x: -
 const enTissu = (f: Primitive): Primitive =>
   f.teinte === 'principal' ? { ...f, teinte: 'tissu' } : f;
 
+/**
+ * Divan (lit de jour) : cadre en bois sur pieds, matelas épais, dossier et deux joues à la même
+ * hauteur, traversin et coussins de dos (29/12/2026).
+ */
+function divan(l: number, p: number, h: number): Primitive[] {
+  const pied = 140;
+  const cadre = 120;
+  const matelas = 180;
+  const joue = 90;
+  const assiseZ = pied + cadre;
+  return [
+    ...[-1, 1].flatMap((i) =>
+      [-1, 1].map((j) => cylindre(i * (l / 2 - 60), j * (p / 2 - 60), 0, 50, pied, 'bois')),
+    ),
+    douce(0, 0, pied, l, p, cadre, 20, 'bois'),
+    douce(0, 15, assiseZ, l - 2 * joue - 20, p - 60, matelas, 70),
+    douce(0, -p / 2 + 40, pied, l, 80, h - pied, 30),
+    douce(-l / 2 + joue / 2, 0, pied, joue, p, h - pied, 30),
+    douce(l / 2 - joue / 2, 0, pied, joue, p, h - pied, 30),
+    ...repartir(l - 2 * joue - 200, Math.max(2, Math.round((l - 2 * joue) / 650)), 250).map((x) =>
+      douce(
+        x,
+        -p / 2 + 170,
+        assiseZ + matelas,
+        520,
+        160,
+        Math.min(420, h - assiseZ - matelas),
+        70,
+        'textile',
+      ),
+    ),
+    // Traversin le long de la joue gauche (rond vu de face : volume très adouci).
+    douce(-l / 2 + joue + 110, 20, assiseZ + matelas, 200, p - 220, 170, 85, 'textile'),
+  ];
+}
+
 export function canape(l: number, p: number, h: number, style = 'droit'): Primitive[] {
   return formes(l, p, h, style).map(enTissu);
 }
@@ -156,6 +192,24 @@ function formes(l: number, p: number, h: number, style: string): Primitive[] {
       ...piedsDe(m, 0, 0, l, p),
       ...assise(m, 0, 0, l, p, h, { gauche: true, droite: false, dos: false }),
       douce(-l / 4, -p / 2 + 90, HAUT_PIEDS.bois, l / 2, 180, h - HAUT_PIEDS.bois, 60),
+    ];
+  }
+  if (style === 'divan') return divan(l, p, h);
+  if (style === 'meridienne-metal') {
+    // Méridienne contemporaine : pieds métal fins, dossier tendu sur une moitié, accoudoir droit.
+    const m: Modele = { pieds: 'metal', bras: 'fin', dos: 'tendu' };
+    return [
+      ...piedsDe(m, 0, 0, l, p),
+      ...assise(m, 0, 0, l, p, h, { gauche: true, droite: false, dos: false }),
+      douce(
+        -l / 4 + 50,
+        -p / 2 + 110,
+        HAUT_PIEDS.metal,
+        l / 2 - 100,
+        220,
+        h - HAUT_PIEDS.metal,
+        70,
+      ),
     ];
   }
   const m = MODELES[style] ?? MODELES.droit!;
