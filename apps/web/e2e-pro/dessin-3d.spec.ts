@@ -254,6 +254,38 @@ test.describe('Plans — 3D, menuiseries, toiture (DES-13 à DES-17, DES-33, DES
     );
   });
 
+  test('bardage : sens vertical et joint debout, appliqués au bardage posé', async ({ page }) => {
+    await connecter(page, COMPTES.proprio, '/pro/plans');
+    await page
+      .getByRole('button', { name: /Nouveau plan|Créer mon premier plan/ })
+      .first()
+      .click();
+    await page.getByLabel('Largeur hors tout (cm)').fill('1060');
+    await page.getByLabel('Profondeur hors tout (cm)').fill('860');
+    await page.getByRole('button', { name: 'Créer le plan' }).click();
+    const plan = page.getByTestId('plan-2d');
+    await expect(plan.getByText('83,6 m²')).toBeVisible();
+    await plan
+      .getByRole('button', { name: /^Mur de / })
+      .first()
+      .click({ force: true });
+    await page
+      .getByRole('navigation', { name: 'Menus du plan' })
+      .getByRole('button', { name: 'Finitions' })
+      .click();
+    const finitions = page.getByRole('region', { name: 'Finitions' });
+    await finitions.getByLabel('Famille').selectOption('bardage');
+    await finitions.getByLabel('Sens').selectOption('vertical');
+    await finitions.getByLabel('Joint debout').selectOption('avec');
+    const zinc = finitions.getByRole('button', { name: 'Zinc' });
+    await zinc.click();
+    await expect(zinc).toHaveAttribute('aria-pressed', 'true');
+    // Réglage changé après la pose : appliqué au bardage déjà posé, le matériau reste choisi.
+    await finitions.getByLabel('Sens').selectOption('horizontal');
+    await expect(zinc).toHaveAttribute('aria-pressed', 'true');
+    await expect(finitions.getByLabel('Joint debout')).toHaveValue('avec');
+  });
+
   test('peinture par face en 2D : menu Finitions ouvert, le clic sur un mur choisit le côté cliqué', async ({
     page,
   }, info) => {

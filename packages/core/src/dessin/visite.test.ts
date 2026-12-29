@@ -125,3 +125,37 @@ describe('visite (DES-34)', () => {
     expect(Math.sin(a)).toBeGreaterThan(0.5);
   });
 });
+
+describe('visite : on passe sous une pergola (29/12/2026)', () => {
+  it('le centre d’une pergola est libre, ses poteaux bloquent ; un lit bloque toujours', () => {
+    const centre = { x: 5300, y: 4300 };
+    const avec = ok(poserObjet(n, { catalogueId: 'pergola', position: centre }, ctx));
+    const pergola = avec.objets.at(-1)!;
+    const obs = obstaclesVisite(avec, true);
+    // On arrive de l'extérieur et on entre sous la pergola, par le milieu d'un côté.
+    const dehors = { x: centre.x, y: centre.y - pergola.dimensions.p / 2 - 400 };
+    expect(deplacerVisiteur(dehors, { x: 0, y: 800 }, obs)).toEqual({
+      x: dehors.x,
+      y: dehors.y + 800,
+    });
+    // Un lit, lui, arrête toujours le visiteur.
+    const lit = ok(poserObjet(n, { catalogueId: 'lit-160', position: centre }, ctx)).objets.at(-1)!;
+    const avant = { x: centre.x, y: centre.y - lit.dimensions.p / 2 - 400 };
+    const obsLit = obstaclesVisite(
+      ok(poserObjet(n, { catalogueId: 'lit-160', position: centre }, ctx)),
+      true,
+    );
+    expect(deplacerVisiteur(avant, { x: 0, y: 800 }, obsLit).y).toBeLessThan(avant.y + 800);
+    // Un poteau (coin de la pergola) bloque : obstacle étroit, bien plus petit que la pergola.
+    const petits = obs.filter((poly) => {
+      const xs = poly.map((q) => q.x);
+      return Math.max(...xs) - Math.min(...xs) < 400;
+    });
+    expect(petits.length).toBeGreaterThanOrEqual(4);
+    const coin = {
+      x: centre.x - pergola.dimensions.l / 2 + 80,
+      y: centre.y - pergola.dimensions.p / 2 + 80,
+    };
+    expect(petits.some((poly) => pointDansPolygone(coin, poly))).toBe(true);
+  });
+});

@@ -7,6 +7,8 @@ import {
   FAMILLES_TERRAIN,
   LIBELLES_FAMILLE,
   LIBELLES_POSE,
+  reglagesBardage,
+  reglerBardage,
   texturePhoto,
   type FamilleRevetement,
   type Pose,
@@ -17,6 +19,7 @@ import { Button } from '@ph/ui';
 import { useState, type Dispatch } from 'react';
 import { niveauDe, type Action, type EtatEditeur } from './etat';
 import { useCibleFinition, type Cible } from './cibleFinition';
+import { ReglagesBardage, type ValeurBardage } from './ReglagesBardage';
 import { ReglagesPeinture } from './ReglagesPeinture';
 
 const choix =
@@ -43,11 +46,22 @@ export function FinitionsMenu({
   const [famille, setFamille] = useState<FamilleRevetement>(familles[0]!);
   const [pose, setPose] = useState<Pose>('droite');
   const [joint, setJoint] = useState(3);
+  const [bardage, setBardage] = useState<ValeurBardage>(() =>
+    actuel?.famille === 'bardage'
+      ? reglagesBardage(actuel)
+      : { sens: 'horizontal', jointDebout: false },
+  );
+  // Réglage changé : appliqué tout de suite au bardage déjà posé sur la surface.
+  const reglerLeBardage = (v: ValeurBardage) => {
+    setBardage(v);
+    if (actuel?.famille === 'bardage') appliquer(reglerBardage(actuel, v));
+  };
   const f = familles.includes(famille) ? famille : familles[0]!;
   const aPose = FAMILLES_A_POSE.includes(f);
   const poser = (m: MateriauDessin) => {
     const r: Revetement = { famille: f, materiauId: m.id, couleur: m.couleur };
     if (f === 'peinture' && actuel?.finition) r.finition = actuel.finition;
+    if (f === 'bardage') return appliquer(reglerBardage(r, bardage));
     if (aPose)
       Object.assign(r, {
         pose,
@@ -136,6 +150,7 @@ export function FinitionsMenu({
         </div>
       ) : null}
       {f === 'peinture' ? <ReglagesPeinture actuel={actuel} appliquer={appliquer} /> : null}
+      {f === 'bardage' ? <ReglagesBardage valeur={bardage} onChange={reglerLeBardage} /> : null}
       <fieldset className="m-0 border-0 p-0">
         <legend className="mb-2 px-1 text-[13px] font-semibold">Matériaux</legend>
         <div className="grid grid-cols-2 gap-2">

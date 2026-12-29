@@ -85,6 +85,8 @@ export const revetement = z.object({
   pose: z.enum(POSES).optional(),
   /** Peinture (DES-25) : mat, satin ou brillant ; mat si absent. */
   finition: z.enum(FINITIONS_PEINTURE).optional(),
+  /** Bardage à joint debout : longs panneaux à nervures relevées (29/12/2026). */
+  jointDebout: z.boolean().optional(),
 });
 const REVETEMENT_VIDE = { famille: 'aucun' } as const;
 

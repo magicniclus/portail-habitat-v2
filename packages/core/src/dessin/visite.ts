@@ -2,7 +2,8 @@ import type { Niveau, Point, Scene } from '../schemas/dessinScene';
 import { murPlein } from './ailesToit';
 import { objetDuCatalogue } from './catalogue';
 import { contourObjet } from './emprise';
-import { aire, centroide, distance, pointDansPolygone, projeter } from './geometrie';
+import { formeObjet3D } from './formes3d';
+import { aire, centroide, distance, pointDansPolygone, projeter, versRepere } from './geometrie';
 import { niveauxTries } from './niveaux';
 import { marchesEscalier } from './escaliers3d';
 import { morceauxDeMur, type Pave } from './volumes';
@@ -47,8 +48,42 @@ export function obstaclesVisite(n: Niveau, traverserMurs = false): Point[][] {
   const meubles = n.objets
     .filter((o) => objetDuCatalogue(o.catalogueId)?.symbole !== 'tapis')
     .filter((o) => corps(n.altitude + o.altitude, n.altitude + o.altitude + o.dimensions.h))
-    .map((o) => contourObjet(o));
+    .flatMap((o) => {
+      const c = objetDuCatalogue(o.catalogueId);
+      return c && SOUS_LESQUELS_ON_PASSE.has(c.symbole) ? poteauxDe(o, c) : [contourObjet(o)];
+    });
   return [...murs, ...meubles];
+}
+
+/** Structures sous lesquelles on marche (29/12/2026) : seuls leurs poteaux bloquent. */
+const SOUS_LESQUELS_ON_PASSE = new Set(['pergola', 'carport', 'parasol']);
+
+/**
+ * Poteaux d'une structure, au sol : les volumes de sa forme 3D posés au sol, étroits et assez
+ * hauts pour arrêter le corps (poteaux, pied de parasol), dans le repère du plan.
+ */
+function poteauxDe(
+  o: Niveau['objets'][number],
+  c: NonNullable<ReturnType<typeof objetDuCatalogue>>,
+): Point[][] {
+  const versPlan = versRepere(o.position, o.rotation);
+  return formeObjet3D(c.symbole, o.dimensions, c.style)
+    .filter(
+      (f) =>
+        f.centre.z - f.taille.h / 2 < 50 &&
+        f.taille.h > BAS_DU_CORPS &&
+        Math.max(f.taille.l, f.taille.p) <= 400,
+    )
+    .map((f) =>
+      [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+      ].map(([i, j]) =>
+        versPlan({ x: f.centre.x + (i! * f.taille.l) / 2, y: f.centre.y + (j! * f.taille.p) / 2 }),
+      ),
+    );
 }
 
 function touche(p: Point, poly: readonly Point[], rayon: number): boolean {
