@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOGUE_OBJETS, objetDuCatalogue } from './catalogue';
 import { formeObjet3D } from './formes3d';
+import { formeChambre } from './formes3dChambre';
+import { formeSport } from './formes3dSport';
 import { estImporte, generesDabord } from './modeles3d';
 
 /** Meubles générés (29/12/2026, demande du propriétaire) : chevets, tables basses, divans. */
@@ -84,5 +86,17 @@ describe('sport et bien-être : golf, sport, sauna (29/12/2026)', () => {
     expect(f.length).toBeGreaterThan(
       formeObjet3D(leger!.symbole, leger!.dimensions, leger!.style).length,
     );
+  });
+});
+
+describe('formes générées : cas hors de leur domaine', () => {
+  const d = { l: 500, p: 400, h: 550 };
+  it('chevet ou sport inconnu, autre symbole : rien (la forme par défaut prend le relais)', () => {
+    expect(formeChambre('buffet', d, 'chevet-inconnu')).toBeNull();
+    expect(formeChambre('buffet', d)).toBeNull();
+    expect(formeChambre('table', d, 'chevet-tiroir')).toBeNull();
+    expect(formeSport('rectangle', d, 'sport-inconnu')).toBeNull();
+    expect(formeSport('rectangle', d)).toBeNull();
+    expect(formeSport('table', d, 'sport-sauna')).toBeNull();
   });
 });
