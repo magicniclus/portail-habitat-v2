@@ -19,6 +19,8 @@ import { faqPage } from '@/features/vitrine/seo';
 import { routes } from '@/lib/routes';
 import { ETAPES_PLANS, FAQ_PLANS, FONCTIONS_PLANS } from './contenu';
 import { Curseur2D3D } from './Curseur2D3D';
+import { CatalogueApercu } from './CatalogueApercu';
+import { EncartArtisan } from './EncartArtisan';
 import { FilmPlans } from './FilmPlans';
 
 const ICONES = {
@@ -108,12 +110,22 @@ export function PageDessinPublic() {
           </ul>
         </Section>
 
-        <Section etiquette="Comment ça marche">
+        <CatalogueApercu />
+
+        <Section etiquette="Comment ça marche" fond="bg-neutre-100">
           <h2 className="m-0 mb-7 text-[clamp(25px,3vw,34px)] leading-[1.14]">Comment ça marche</h2>
-          <ol className="m-0 grid list-none gap-4 p-0 min-[800px]:grid-cols-3">
+          <ol className="relative m-0 grid list-none gap-4 p-0 min-[800px]:grid-cols-3">
+            {/* Trait qui relie les trois étapes (ordinateur). */}
+            <span
+              aria-hidden="true"
+              className="absolute top-[42px] right-[16%] left-[16%] hidden h-0.5 bg-accent-200 min-[800px]:block"
+            />
             {ETAPES_PLANS.map((e, i) => (
-              <li key={e.titre} className="grid gap-2 rounded-2xl border border-trait p-5">
-                <span className="grid size-9 place-items-center rounded-full bg-accent-100 font-bold text-accent-800">
+              <li
+                key={e.titre}
+                className="relative grid content-start gap-2 rounded-2xl bg-blanc p-5 shadow-sm"
+              >
+                <span className="grid size-11 place-items-center rounded-full bg-accent text-[18px] font-bold text-blanc shadow-sm">
                   {i + 1}
                 </span>
                 <h3 className="m-0 text-[18px]">{e.titre}</h3>
@@ -125,6 +137,8 @@ export function PageDessinPublic() {
 
         <Section
           etiquette="Questions fréquentes"
+          // Fond transparent : marge sous la FAQ, avant la bande de couleur (29/12/2026).
+          fond="bg-transparent"
           className="grid items-start gap-x-[clamp(28px,4vw,60px)] gap-y-8 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
         >
           <h2 className="m-0 text-[clamp(25px,3vw,34px)] leading-[1.14]">
@@ -133,18 +147,35 @@ export function PageDessinPublic() {
           <ListeFaq faq={FAQ_PLANS} />
         </Section>
 
+        <EncartArtisan />
+
         <Section fond="bg-accent-100" etiquette="Commencer">
-          <h2 className="m-0 mb-3.5 max-w-[22ch] text-[clamp(28px,3.8vw,44px)] leading-[1.1]">
-            Votre maison, dessinée en quelques minutes.
-          </h2>
-          <p className="m-0 mb-[26px] max-w-[50ch] text-[17px] leading-[27px] text-neutre-800">
-            Gratuit, sans inscription pour essayer.{' '}
-            <CameraIcon className="inline" aria-hidden="true" /> Partagez ensuite votre plan ou
-            demandez des devis.
-          </p>
-          <Link href={routes.dessinEssai} className={essayer}>
-            Essayer gratuitement
-          </Link>
+          <div className="grid items-center gap-x-[clamp(28px,4vw,60px)] gap-y-8 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div>
+              <h2 className="m-0 mb-3.5 max-w-[22ch] text-[clamp(28px,3.8vw,44px)] leading-[1.1]">
+                Votre maison, dessinée en quelques minutes.
+              </h2>
+              <p className="m-0 mb-[26px] max-w-[50ch] text-[17px] leading-[27px] text-neutre-800">
+                Gratuit, sans inscription pour essayer.{' '}
+                <CameraIcon className="inline" aria-hidden="true" /> Partagez ensuite votre plan ou
+                demandez des devis.
+              </p>
+              <Link href={routes.dessinEssai} className={essayer}>
+                Essayer gratuitement
+              </Link>
+            </div>
+            {/* Image de l'éditeur (affiche du film de l'outil) : la promesse se voit. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/landing/videos/outils/plans-boucle.webp"
+              alt="L’éditeur de plans : un plan de maison en 2D, avec ses pièces et ses meubles"
+              width={560}
+              height={340}
+              loading="lazy"
+              decoding="async"
+              className="hidden w-full rounded-[18px] border border-accent-200 bg-blanc shadow-lg min-[900px]:block"
+            />
+          </div>
         </Section>
       </main>
       <PiedPublic {...piedParticuliersPour(true)} />

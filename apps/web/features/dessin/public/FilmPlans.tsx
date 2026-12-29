@@ -8,7 +8,9 @@ import { Section } from '@/features/vitrine/Section';
  */
 export function FilmPlans() {
   return (
-    <Section id="video" etiquette="Plans en vidéo" className="max-w-[980px]">
+    // Fond transparent : marge en haut ET en bas, la carte vidéo ne colle pas à la bande grise
+    // de la section suivante (retour du propriétaire, 29/12/2026).
+    <Section id="video" etiquette="Plans en vidéo" className="max-w-[980px]" fond="bg-transparent">
       <h2 className="m-0 mb-6 text-[clamp(25px,3vw,34px)] leading-[1.14]">
         Votre plan en 2D et en 3D, en vidéo
       </h2>
