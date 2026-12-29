@@ -8,7 +8,8 @@ const enTeteParticuliers: EnTetePublicProps = {
   accueil: routes.accueil,
   liens: [
     { libelle: 'Métiers', href: routes.metiers },
-    { libelle: 'Artisans', href: routes.artisans },
+    // Mis en avant en orange (demande du propriétaire, 29/12/2026).
+    { libelle: 'Artisans', href: routes.artisans, enAvant: true },
     { libelle: 'Avis', href: routes.avis },
   ],
   secondaire: { libelle: 'Mon espace', href: routes.connexion },

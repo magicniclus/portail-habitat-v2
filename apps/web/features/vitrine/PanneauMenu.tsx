@@ -63,7 +63,11 @@ export default function PanneauMenu({
           href={l.href}
           prefetch={l.prefetch}
           onClick={fermer}
-          className="flex min-h-[52px] items-center text-[19px] font-semibold text-texte no-underline"
+          className={
+            l.enAvant
+              ? 'my-1 flex min-h-[52px] items-center rounded-[14px] border border-pro/30 bg-pro-100 px-4 text-[19px] font-semibold text-pro-700 no-underline'
+              : 'flex min-h-[52px] items-center text-[19px] font-semibold text-texte no-underline'
+          }
         >
           {l.libelle}
         </Link>
