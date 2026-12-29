@@ -53,6 +53,18 @@ export const modele3D = (catalogueId: string): string | null =>
 /** Objets du catalogue qui ont un vrai modèle 3D. */
 export const OBJETS_AVEC_MODELE: readonly string[] = Object.keys(MODELES);
 
+/** Objet au modèle importé d'une bibliothèque 3D (et non généré par nos formes). */
+export const estImporte = (catalogueId: string): boolean => catalogueId in MODELES;
+
+/**
+ * Objets générés d'abord (29/12/2026, demande du propriétaire) : nos meubles dessinés passent
+ * devant les modèles importés, dans les menus et les vitrines ; l'ordre de chaque groupe est gardé.
+ */
+export const generesDabord = <T extends { id: string }>(objets: readonly T[]): T[] => [
+  ...objets.filter((o) => !estImporte(o.id)),
+  ...objets.filter((o) => estImporte(o.id)),
+];
+
 /**
  * Textures photo des revêtements (D88, CC0 Poly Haven) : couleur, relief et rugosité, en WebP.
  * `taille` : côté réel couvert par une image, en mm (la texture se répète à cette échelle).

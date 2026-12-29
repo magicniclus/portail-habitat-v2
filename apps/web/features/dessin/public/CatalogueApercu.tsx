@@ -1,25 +1,29 @@
 import {
   CATALOGUE_OBJETS,
   CATEGORIES_OBJETS,
+  estImporte,
   LIBELLES_CATEGORIE,
   miniatureObjet,
 } from '@ph/core/dessin';
 import { Section } from '@/features/vitrine/Section';
 
-/** Objets montrés (miniature 3D présente), un peu de chaque univers. */
+/**
+ * Objets montrés : seulement nos meubles générés (jamais un modèle importé, demande du
+ * propriétaire du 29/12/2026), un peu de chaque univers.
+ */
 const VITRINE = [
-  'canape-3',
+  'canape-droit',
+  'divan',
   'lit-160',
+  'chevet-tiroir',
+  'table-basse-ovale',
   'baignoire-ilot',
-  'bureau-caisson',
-  'lit-bebe',
-  'penderie',
-  'lampadaire',
-  'poele',
   'meuble-bas-60',
-  'salon-jardin',
+  'bureau-caisson',
+  'chevet-rond',
+  'poele',
+  'lampadaire',
   'barbecue',
-  'plante',
 ] as const;
 
 /**
@@ -28,7 +32,7 @@ const VITRINE = [
  */
 export function CatalogueApercu() {
   const objets = VITRINE.map((id) => CATALOGUE_OBJETS.find((o) => o.id === id)).filter(
-    (o): o is (typeof CATALOGUE_OBJETS)[number] => Boolean(o),
+    (o): o is (typeof CATALOGUE_OBJETS)[number] => Boolean(o) && !estImporte(o!.id),
   );
   return (
     <Section etiquette="Meubles et équipements" fond="bg-transparent">

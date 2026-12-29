@@ -86,6 +86,15 @@ export const LIGNES_CANAPES: Ligne[] = [
     canape('convertible', [1400, 2400]),
   ],
   ['canape-meridienne', 'Méridienne', 'canape', 1900, 800, 800, { style: 'meridienne' }],
+  [
+    'meridienne-metal',
+    'Méridienne contemporaine',
+    'canape',
+    1800,
+    780,
+    760,
+    { style: 'meridienne-metal' },
+  ],
   ['canape-chesterfield', 'Canapé Chesterfield', 'canape', 2300, 780, 940, MUR],
   ['canape-classique', 'Canapé classique', 'canape', 1600, 670, 810, MUR],
 ];
