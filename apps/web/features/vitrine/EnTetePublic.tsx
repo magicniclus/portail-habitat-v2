@@ -14,9 +14,8 @@ export interface LienNav {
   enAvant?: true;
 }
 
-/** Pastille orange d'un lien mis en avant (couleur « pro », la même dans les 4 thèmes). */
-const classeEnAvant =
-  'rounded-pill border border-pro/30 bg-pro-100 px-3.5 font-semibold text-pro-700 transition-colors hover:bg-pro-700 hover:text-blanc focus-visible:bg-pro-700 focus-visible:text-blanc';
+/** Lien mis en avant : seulement le texte, à l'orange des textes de l'espace artisan. */
+const classeEnAvant = 'font-semibold text-pro-700 hover:underline';
 
 export interface EnTetePublicProps {
   /** Bandeau du haut (« Devis gratuits et sans engagement… ») ; absent si vide. */
