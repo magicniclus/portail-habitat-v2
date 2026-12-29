@@ -24,16 +24,40 @@ const EPAISSEUR = 30;
 /** Épaisseur visible de la couverture (rive), en mm : chevrons, liteaux et tuiles. */
 const RIVE = 160;
 
-/** Polygone plan convexe → triangles en éventail (mètres, y vers le haut), relevé de `dz`. */
-function geometrie(polys: readonly Point3[][], dz = 0): BufferGeometry {
+/**
+ * Polygone plan → triangles (mètres, y vers le haut), relevé de `dz`. `direction` (plan, unitaire) :
+ * coordonnées de texture des murs verticaux, dans le même repère que les murs (u : position le
+ * long du mur depuis l'origine du plan, v : hauteur) ; ainsi un pignon prend le bardage du mur
+ * en dessous sans décalage (29/12/2026).
+ */
+function geometrie(
+  polys: readonly Point3[][],
+  dz = 0,
+  direction?: { x: number; y: number },
+): BufferGeometry {
   const pos: number[] = [];
+  const uv: number[] = [];
   for (const p of polys)
     for (const [i, j, k] of trianguler(p))
-      for (const q of [p[i]!, p[j]!, p[k]!]) pos.push(M(q.x), M(q.z + dz), M(q.y));
+      for (const q of [p[i]!, p[j]!, p[k]!]) {
+        pos.push(M(q.x), M(q.z + dz), M(q.y));
+        if (direction) uv.push(M(q.x * direction.x + q.y * direction.y), M(q.z + dz));
+      }
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  if (direction) g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   g.computeVertexNormals();
   return g;
+}
+
+/** Direction horizontale (plan) d'un mur, ou celle d'un polygone vertical sans mur connu. */
+function directionHorizontale(n: Niveau, o: OriginePignon | null, poly: readonly Point3[]) {
+  const m = o ? n.murs.find((x) => x.id === o.murId) : undefined;
+  const [a, b] = m
+    ? [m.a, m.b]
+    : [poly[0]!, poly.find((q) => Math.hypot(q.x - poly[0]!.x, q.y - poly[0]!.y) > 1) ?? poly[0]!];
+  const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  return { x: (b.x - a.x) / l, y: (b.y - a.y) / l };
 }
 
 /**
@@ -138,8 +162,11 @@ export function Toit3D({
       g.polys.push(versLExterieur(poly, t.pans));
       parMur.set(cle, g);
     });
-    return [...parMur.values()].map((g) => ({ ...g, geometrie: geometrie(g.polys) }));
-  }, [t]);
+    return [...parMur.values()].map((g) => ({
+      ...g,
+      geometrie: geometrie(g.polys, 0, directionHorizontale(n, g.origine, g.polys[0]!)),
+    }));
+  }, [t, n]);
   useEffect(() => () => groupes.forEach((g) => g.geometrie.dispose()), [groupes]);
   const famille = n.toiture?.couverture.famille ?? 'tuile';
   const teinte =

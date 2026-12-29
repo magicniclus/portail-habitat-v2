@@ -90,6 +90,38 @@ export function peinture(
   return { famille: 'peinture', couleur, finition, ...(materiauId ? { materiauId } : {}) };
 }
 
+/** Largeur d'un panneau de bardage à joint debout, entre deux nervures (mm). */
+export const LARGEUR_JOINT_DEBOUT = 430;
+
+export type SensBardage = 'horizontal' | 'vertical';
+
+/** Sens de pose et joint debout d'un bardage (horizontal, sans joint debout par défaut). */
+export function reglagesBardage(r: Revetement): { sens: SensBardage; jointDebout: boolean } {
+  return {
+    sens: r.orientation === 900 ? 'vertical' : 'horizontal',
+    jointDebout: r.jointDebout === true,
+  };
+}
+
+/**
+ * Règle un bardage (29/12/2026) : vertical = lames tournées d'un quart de tour (`orientation`
+ * 900, en dixièmes de degré) ; joint debout marqué. Les réglages par défaut ne sont pas écrits.
+ */
+export function reglerBardage(
+  r: Revetement,
+  o: { sens?: SensBardage; jointDebout?: boolean },
+): Revetement {
+  const actuel = reglagesBardage(r);
+  const sens = o.sens ?? actuel.sens;
+  const jointDebout = o.jointDebout ?? actuel.jointDebout;
+  const { orientation: _o, jointDebout: _j, ...reste } = r;
+  return {
+    ...reste,
+    ...(sens === 'vertical' ? { orientation: 900 } : {}),
+    ...(jointDebout ? { jointDebout: true } : {}),
+  };
+}
+
 export const FAMILLES_A_POSE: readonly FamilleRevetement[] = [
   'parquet',
   'stratifie',

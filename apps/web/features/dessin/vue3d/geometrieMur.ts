@@ -17,6 +17,12 @@ export function geometrieMur(
   h: number,
   /** Côtés de début et de fin à dessiner (un côté collé au morceau voisin ne l'est pas). */
   visibles: { debut: boolean; fin: boolean } = { debut: true, fin: true },
+  /**
+   * Altitude du bas du morceau (mm) : coordonnées de texture absolues (position le long du mur
+   * depuis l'origine du plan, hauteur réelle), pour que bardage et joints continuent d'un
+   * morceau à l'autre et jusqu'au pignon (29/12/2026).
+   */
+  zBas = 0,
 ): BufferGeometry {
   type P2 = [number, number];
   const local = (p: Point): P2 => [M(p.x - centre.x), M(p.y - centre.y)];
@@ -53,6 +59,9 @@ export function geometrieMur(
   };
   const cote = (p: [number, number], q: [number, number], groupe: number) => {
     const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    // Origine de u : projection absolue sur la direction du mur (mêmes u que le pignon dessus).
+    const u0 = l ? (p[0] * (q[0] - p[0]) + p[1] * (q[1] - p[1])) / l : 0;
+    const vb = M(zBas);
     quad(
       [
         [p[0], -y, p[1]],
@@ -61,10 +70,10 @@ export function geometrieMur(
         [p[0], y, p[1]],
       ],
       [
-        [0, 0],
-        [l, 0],
-        [l, 2 * y],
-        [0, 2 * y],
+        [u0, vb],
+        [u0 + l, vb],
+        [u0 + l, vb + 2 * y],
+        [u0, vb + 2 * y],
       ],
       groupe,
     );

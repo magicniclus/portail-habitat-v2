@@ -1,6 +1,11 @@
 'use client';
 
-import { TEXTURE_COUVERTURE, texturePhoto, type Revetement } from '@ph/core/dessin';
+import {
+  LARGEUR_JOINT_DEBOUT,
+  TEXTURE_COUVERTURE,
+  texturePhoto,
+  type Revetement,
+} from '@ph/core/dessin';
 import { COULEURS_3D, MATERIAUX_DESSIN } from '@ph/ui/tokens';
 import {
   DoubleSide,
@@ -65,7 +70,36 @@ function texturePlancher(r: Revetement, couleur: string): CanvasTexture | null {
   return t;
 }
 
+/**
+ * Bardage à joint debout (29/12/2026) : longs panneaux sans raccord, une nervure relevée entre
+ * deux panneaux (ombre puis reflet), léger bombé de chaque panneau.
+ */
+function textureJointDebout(couleur: string): CanvasTexture | null {
+  const canvas = document.createElement('canvas');
+  canvas.width = 16;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const degrade = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  degrade.addColorStop(0, nuance(couleur, 1.04));
+  degrade.addColorStop(0.5, couleur);
+  degrade.addColorStop(1, nuance(couleur, 0.94));
+  ctx.fillStyle = degrade;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = nuance(couleur, 0.55);
+  ctx.fillRect(0, canvas.height - 6, canvas.width, 4);
+  ctx.fillStyle = nuance(couleur, 1.3);
+  ctx.fillRect(0, canvas.height - 2, canvas.width, 2);
+  const t = new CanvasTexture(canvas);
+  t.wrapS = RepeatWrapping;
+  t.wrapT = RepeatWrapping;
+  t.colorSpace = SRGBColorSpace;
+  t.repeat.set(1, 1000 / LARGEUR_JOINT_DEBOUT);
+  return t;
+}
+
 function texture(r: Revetement, couleur: string): CanvasTexture | null {
+  if (r.famille === 'bardage' && r.jointDebout) return textureJointDebout(couleur);
   if (PLANCHER.has(r.famille) && !r.format) return texturePlancher(r, couleur);
   const lames = LAMES.has(r.famille);
   if (!lames && !CARREAUX.has(r.famille)) return null;
@@ -154,6 +188,7 @@ export function materiauRevetement(r: Revetement, defaut?: string): MeshStandard
     r.materiauId,
     r.finition,
     r.orientation,
+    r.jointDebout,
   ]);
   let m = cache.get(cle);
   // Sens de pose choisi (lames en travers…) : mêmes images, tournées.

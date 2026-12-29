@@ -1,4 +1,4 @@
-import type { Niveau, Revetement } from '@ph/core/dessin';
+import { LARGEUR_JOINT_DEBOUT, type Niveau, type Revetement } from '@ph/core/dessin';
 import { COULEURS_PLAN, MATERIAUX_DESSIN } from '@ph/ui/tokens';
 import { ABOUTEMENTS, LAME_TERRASSE, nuance, PLANCHER } from './nuance';
 
@@ -27,6 +27,7 @@ function idMotif(r: Revetement): string {
     f?.p,
     r.pose ?? 'droite',
     r.orientation ?? 0,
+    r.jointDebout ? 'jd' : '',
   ].join('-');
   return `motif-${cle.replace(/[^a-z0-9-]/gi, '')}`;
 }
@@ -66,7 +67,42 @@ function MotifPlancher({ r, mmParPx }: { r: Revetement; mmParPx: number }) {
   );
 }
 
+/** Bardage à joint debout : longs panneaux, nervure doublée (ombre et reflet). */
+function MotifJointDebout({ r, mmParPx }: { r: Revetement; mmParPx: number }) {
+  const [l, p] = [1000, LARGEUR_JOINT_DEBOUT];
+  const rotation = (r.orientation ?? 0) / 10;
+  const trait = Math.max(12, mmParPx);
+  return (
+    <pattern
+      id={idMotif(r)}
+      patternUnits="userSpaceOnUse"
+      width={l}
+      height={p}
+      patternTransform={rotation ? `rotate(${rotation})` : undefined}
+    >
+      <rect width={l} height={p} fill={couleurDe(r)} />
+      <line
+        x1={0}
+        y1={trait / 2}
+        x2={l}
+        y2={trait / 2}
+        stroke={nuance(couleurDe(r), 0.55)}
+        strokeWidth={trait}
+      />
+      <line
+        x1={0}
+        y1={trait * 1.3}
+        x2={l}
+        y2={trait * 1.3}
+        stroke={nuance(couleurDe(r), 1.3)}
+        strokeWidth={trait / 2}
+      />
+    </pattern>
+  );
+}
+
 function Motif({ r, mmParPx }: { r: Revetement; mmParPx: number }) {
+  if (r.famille === 'bardage' && r.jointDebout) return <MotifJointDebout r={r} mmParPx={mmParPx} />;
   if (PLANCHER.has(r.famille) && !r.format) return <MotifPlancher r={r} mmParPx={mmParPx} />;
   const lames = LAMES.has(r.famille);
   const f = r.format ?? materiau(r)?.format ?? (lames ? { l: 1200, p: 180 } : { l: 600, p: 600 });

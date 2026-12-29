@@ -57,8 +57,8 @@ export function MorceauMur3D({
   // Sommets dans les coordonnées du plan (et non autour du centre du morceau) : deux morceaux
   // voisins calculent exactement les mêmes arêtes, sans fissure au rendu.
   const geometrie = useMemo(
-    () => geometrieMur(m.empreinte, ORIGINE, m.taille.h, m.visibles),
-    [m.empreinte, m.taille.h, m.visibles],
+    () => geometrieMur(m.empreinte, ORIGINE, m.taille.h, m.visibles, m.centre.z - m.taille.h / 2),
+    [m.empreinte, m.taille.h, m.visibles, m.centre.z],
   );
   useEffect(() => () => geometrie.dispose(), [geometrie]);
   const materiaux = useMemo(() => {
