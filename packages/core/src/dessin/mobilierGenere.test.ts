@@ -100,3 +100,19 @@ describe('formes générées : cas hors de leur domaine', () => {
     expect(formeSport('table', d, 'sport-sauna')).toBeNull();
   });
 });
+
+describe('pergolas en bois avec toile (29/12/2026)', () => {
+  it('ossature en bois, toile en textile, deux modèles différents', () => {
+    const empreintes = ['pergola-bois-toile', 'pergola-bois-ondulee'].map((id) => {
+      const o = objetDuCatalogue(id);
+      expect(o, id).toBeDefined();
+      expect(estImporte(id), id).toBe(false);
+      const f = formeObjet3D(o!.symbole, o!.dimensions, o!.style);
+      const teintes = new Set(f.map((x) => x.teinte));
+      expect(teintes.has('bois'), id).toBe(true);
+      expect(teintes.has('textile'), id).toBe(true);
+      return JSON.stringify(f);
+    });
+    expect(empreintes[0]).not.toBe(empreintes[1]);
+  });
+});

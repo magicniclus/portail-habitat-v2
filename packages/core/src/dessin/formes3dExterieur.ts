@@ -51,6 +51,45 @@ function pergola(l: number, p: number, h: number, style?: string): Primitive[] {
       boite(0, (p - 100) / 2, h - 300, l, 100, 150),
       pan(0, 0, h - 160, l - 40, Math.hypot(p, 150), 20, Math.atan2(-150, p), 'textile'),
     ];
+  if (style === 'bois-toile' || style === 'bois-ondulee') {
+    // Ossature en bois (poteaux, poutres, chevrons) et toile : tendue en pente au-dessus des
+    // chevrons, ou coulissante en vagues sous les chevrons (29/12/2026).
+    const chevrons = Math.max(4, Math.round(l / 600));
+    const bois = [
+      ...poteaux(l, p, h - 300, 140, 'bois'),
+      boite(0, -(p - 140) / 2, h - 300, l, 120, 220, 'bois'),
+      boite(0, (p - 140) / 2, h - 300, l, 120, 220, 'bois'),
+      // Toile tendue : chevrons plus bas, la toile en pente passe au-dessus sans les toucher.
+      ...repartir(l, chevrons, 60).map((x) =>
+        boite(x, 0, style === 'bois-toile' ? h - 300 : h - 160, 70, p, 140, 'bois'),
+      ),
+    ];
+    if (style === 'bois-toile')
+      return [
+        ...bois,
+        pan(0, 0, h - 80, l - 40, Math.hypot(p - 40, 120), 12, Math.atan2(-120, p - 40), 'textile'),
+      ];
+    // Vagues : une suite de pans inclinés, montant et descendant entre les chevrons.
+    const vagues = Math.max(4, Math.round(p / 450));
+    const pas = (p - 120) / vagues;
+    return [
+      ...bois,
+      ...Array.from({ length: vagues }, (_, i) => {
+        const y = -(p - 120) / 2 + pas * (i + 0.5);
+        const sens = i % 2 ? 1 : -1;
+        return pan(
+          0,
+          y,
+          h - 205,
+          l - 160,
+          Math.hypot(pas, 70),
+          10,
+          sens * Math.atan2(70, pas),
+          'textile',
+        );
+      }),
+    ];
+  }
   if (style === 'bois') {
     const chevrons = Math.max(4, Math.round(l / 500));
     return [

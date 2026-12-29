@@ -65,6 +65,32 @@ export const LIGNES_EXTERIEUR: Partial<Record<CategorieObjet, Ligne[]>> = {
       },
     ],
     [
+      'pergola-bois-toile',
+      'Pergola bois à toile tendue',
+      'pergola',
+      4000,
+      3000,
+      2600,
+      {
+        style: 'bois-toile',
+        plages: { l: [2000, 8000], p: [2000, 6000], h: [2300, 3200] },
+        prestationId: 'terrasse',
+      },
+    ],
+    [
+      'pergola-bois-ondulee',
+      'Pergola bois à toile ondulée',
+      'pergola',
+      4000,
+      3000,
+      2600,
+      {
+        style: 'bois-ondulee',
+        plages: { l: [2000, 8000], p: [2000, 6000], h: [2300, 3200] },
+        prestationId: 'terrasse',
+      },
+    ],
+    [
       'pergola-adossee',
       'Pergola adossée',
       'pergola',
