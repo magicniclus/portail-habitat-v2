@@ -51,3 +51,38 @@ describe('meubles générés : chevets, tables basses, divans', () => {
     );
   });
 });
+
+describe('sport et bien-être : golf, sport, sauna (29/12/2026)', () => {
+  const SPORT = [
+    'golf-leger',
+    'golf-complet',
+    'tapis-course',
+    'velo-appartement',
+    'rameur',
+    'banc-musculation',
+    'cage-musculation',
+    'rack-halteres',
+    'sauna',
+  ];
+  it('une catégorie à part, des objets générés et tous différents', () => {
+    const empreintes = SPORT.map((id) => {
+      const o = objetDuCatalogue(id);
+      expect(o, id).toBeDefined();
+      expect(o!.categorie, id).toBe('sport');
+      expect(estImporte(id), id).toBe(false);
+      const f = formeObjet3D(o!.symbole, o!.dimensions, o!.style);
+      expect(f.length, id).toBeGreaterThanOrEqual(4);
+      return JSON.stringify(f);
+    });
+    expect(new Set(empreintes).size).toBe(SPORT.length);
+  });
+  it('le simulateur complet est une vraie cabine, plus grande que le léger', () => {
+    const [leger, complet] = ['golf-leger', 'golf-complet'].map((id) => objetDuCatalogue(id)!);
+    expect(complet!.dimensions.l).toBeGreaterThan(leger!.dimensions.l);
+    const f = formeObjet3D(complet!.symbole, complet!.dimensions, complet!.style);
+    expect(f.filter((x) => x.teinte === 'vegetal').length).toBeGreaterThanOrEqual(1);
+    expect(f.length).toBeGreaterThan(
+      formeObjet3D(leger!.symbole, leger!.dimensions, leger!.style).length,
+    );
+  });
+});
