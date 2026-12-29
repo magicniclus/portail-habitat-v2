@@ -6,6 +6,7 @@ import { formeCuisine } from './formes3dCuisine';
 import { formeExterieur } from './formes3dExterieur';
 import { formeMobilier } from './formes3dMobilier';
 import { formeSejour } from './formes3dSejour';
+import { formeSport } from './formes3dSport';
 import { formeTable } from './formes3dTables';
 import { boite, cylindre, facade, pieds, sphere, type Primitive } from './formes3dOutils';
 
@@ -29,6 +30,7 @@ export function formeObjet3D(
     formeTable(symbole, d, style) ??
     formeBureau(symbole, d, style) ??
     formeChambre(symbole, d, style) ??
+    formeSport(symbole, d, style) ??
     formeMobilier(symbole, d) ??
     formeExterieur(symbole, d, style);
   if (simple) return simple;

@@ -37,6 +37,7 @@ const VITRINE: Record<CategorieObjet, string> = {
   electricite: 'prise',
   chauffage: 'radiateur',
   exterieur: 'barbecue',
+  sport: 'golf-complet',
 };
 
 /** Menu Équiper (DES-21 à DES-24) : recherche, univers, objets à placer d'un clic. */

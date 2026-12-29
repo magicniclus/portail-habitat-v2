@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOGUE_OBJETS, objetDuCatalogue } from './catalogue';
 import { formeObjet3D } from './formes3d';
+import { formeChambre } from './formes3dChambre';
+import { formeSport } from './formes3dSport';
 import { estImporte, generesDabord } from './modeles3d';
 
 /** Meubles générés (29/12/2026, demande du propriétaire) : chevets, tables basses, divans. */
@@ -49,5 +51,52 @@ describe('meubles générés : chevets, tables basses, divans', () => {
     expect(tries.slice(0, premierImporte).map((o) => o.id)).toEqual(
       sejour.filter((o) => !estImporte(o.id)).map((o) => o.id),
     );
+  });
+});
+
+describe('sport et bien-être : golf, sport, sauna (29/12/2026)', () => {
+  const SPORT = [
+    'golf-leger',
+    'golf-complet',
+    'tapis-course',
+    'velo-appartement',
+    'rameur',
+    'banc-musculation',
+    'cage-musculation',
+    'rack-halteres',
+    'sauna',
+  ];
+  it('une catégorie à part, des objets générés et tous différents', () => {
+    const empreintes = SPORT.map((id) => {
+      const o = objetDuCatalogue(id);
+      expect(o, id).toBeDefined();
+      expect(o!.categorie, id).toBe('sport');
+      expect(estImporte(id), id).toBe(false);
+      const f = formeObjet3D(o!.symbole, o!.dimensions, o!.style);
+      expect(f.length, id).toBeGreaterThanOrEqual(4);
+      return JSON.stringify(f);
+    });
+    expect(new Set(empreintes).size).toBe(SPORT.length);
+  });
+  it('le simulateur complet est une vraie cabine, plus grande que le léger', () => {
+    const [leger, complet] = ['golf-leger', 'golf-complet'].map((id) => objetDuCatalogue(id)!);
+    expect(complet!.dimensions.l).toBeGreaterThan(leger!.dimensions.l);
+    const f = formeObjet3D(complet!.symbole, complet!.dimensions, complet!.style);
+    expect(f.filter((x) => x.teinte === 'vegetal').length).toBeGreaterThanOrEqual(1);
+    expect(f.length).toBeGreaterThan(
+      formeObjet3D(leger!.symbole, leger!.dimensions, leger!.style).length,
+    );
+  });
+});
+
+describe('formes générées : cas hors de leur domaine', () => {
+  const d = { l: 500, p: 400, h: 550 };
+  it('chevet ou sport inconnu, autre symbole : rien (la forme par défaut prend le relais)', () => {
+    expect(formeChambre('buffet', d, 'chevet-inconnu')).toBeNull();
+    expect(formeChambre('buffet', d)).toBeNull();
+    expect(formeChambre('table', d, 'chevet-tiroir')).toBeNull();
+    expect(formeSport('rectangle', d, 'sport-inconnu')).toBeNull();
+    expect(formeSport('rectangle', d)).toBeNull();
+    expect(formeSport('table', d, 'sport-sauna')).toBeNull();
   });
 });

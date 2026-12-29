@@ -2,6 +2,7 @@ import { LIGNES_BAIN } from './catalogueBain';
 import { LIGNES_CUISINE } from './catalogueCuisine';
 import { LIGNES_EXTERIEUR } from './catalogueExterieur';
 import { LIGNES_MAISON } from './catalogueMaison';
+import { LIGNES_SPORT } from './catalogueSport';
 import { LIGNES_TECHNIQUE } from './catalogueTechnique';
 
 /**
@@ -21,6 +22,7 @@ export const CATEGORIES_OBJETS = [
   'electricite',
   'chauffage',
   'exterieur',
+  'sport',
 ] as const;
 export type CategorieObjet = (typeof CATEGORIES_OBJETS)[number];
 
@@ -36,6 +38,7 @@ export const LIBELLES_CATEGORIE: Record<CategorieObjet, string> = {
   electricite: 'Électricité',
   chauffage: 'Plomberie et chauffage',
   exterieur: 'Extérieur',
+  sport: 'Sport et bien-être',
 };
 
 /** Forme dessinée en 2D (vue de dessus). */
@@ -122,6 +125,7 @@ const PAR_CATEGORIE = {
   ...LIGNES_MAISON,
   ...LIGNES_TECHNIQUE,
   ...LIGNES_EXTERIEUR,
+  ...LIGNES_SPORT,
 } as Record<CategorieObjet, Ligne[]>;
 
 export const CATALOGUE_OBJETS: readonly ObjetCatalogue[] = Object.entries(PAR_CATEGORIE).flatMap(
