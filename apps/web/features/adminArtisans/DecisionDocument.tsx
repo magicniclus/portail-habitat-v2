@@ -31,6 +31,7 @@ export function DecisionDocument({
         </Field>
       </ConfirmationAdmin>
       <ConfirmationAdmin
+        motifObligatoire
         libelle="Refuser"
         titre={`Refuser : ${libelle}`}
         description="Le motif est envoyé à l’artisan, qui peut déposer un nouveau document."

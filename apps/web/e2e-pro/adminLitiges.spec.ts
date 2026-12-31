@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { audits, connecter, entrepriseSansCompteFixe, litigeOuvert } from './outils';
+import {
+  audits,
+  connecter,
+  entrepriseSansCompteFixe,
+  litigeOuvert,
+  motifSiDemande,
+} from './outils';
 
 // docs/ADMIN.md §2.7 (lot 13e), sur émulateurs.
 test.describe.configure({ mode: 'serial' });
@@ -18,8 +24,7 @@ test('litige : message du médiateur puis clôture avec avertissement', async ({
   await fiche.getByRole('button', { name: 'Clore le litige' }).click();
   const dialogue = page.getByRole('dialog', { name: 'Clore le litige' });
   await dialogue.getByLabel('Conséquence pour l’artisan').selectOption('avertissement');
-  await dialogue.getByLabel('Motif (obligatoire)').fill('Reprise confirmée par les deux parties');
-  await dialogue.getByText('Je confirme cette action').click();
+  await motifSiDemande(dialogue, 'Reprise confirmée par les deux parties');
   await dialogue.getByRole('button', { name: 'Confirmer' }).click();
   await expect(dialogue).toBeHidden();
   await expect(fiche).toContainText('Résolu');

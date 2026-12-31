@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { audits, connecter } from './outils';
+import { audits, connecter, motifSiDemande } from './outils';
 
 // docs/ADMIN.md §2.9 (lot 13f), sur émulateurs.
 test.describe.configure({ mode: 'serial' });
@@ -8,8 +8,7 @@ test.skip(({ isMobile }) => isMobile, 'Back-office : vérifié sur ordinateur');
 async function publier(page: Page, motif: string) {
   await page.getByRole('button', { name: /^Publier 1 modification/ }).click();
   const dialogue = page.getByRole('dialog', { name: /^Nouveaux prix/ });
-  await dialogue.getByLabel('Motif (obligatoire)').fill(motif);
-  await dialogue.getByText('Je confirme cette action').click();
+  await motifSiDemande(dialogue, motif);
   await dialogue.getByRole('button', { name: 'Confirmer' }).click();
   await expect(dialogue).toBeHidden();
 }
@@ -35,8 +34,7 @@ test('référentiels : nouvelle version des prix d’une prestation ; bascule d�
   for (const action of ['Activer', 'Désactiver']) {
     await ligne.getByRole('button', { name: action }).click();
     const d = page.getByRole('dialog', { name: new RegExp(`^${action}`) });
-    await d.getByLabel('Motif (obligatoire)').fill('Essai de bascule');
-    await d.getByText('Je confirme cette action').click();
+    await motifSiDemande(d, 'Essai de bascule');
     await d.getByRole('button', { name: 'Confirmer' }).click();
     await expect(d).toBeHidden();
   }

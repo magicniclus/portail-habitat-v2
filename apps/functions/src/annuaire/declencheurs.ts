@@ -5,6 +5,7 @@ import { logger } from 'firebase-functions';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { REGION } from '../callable';
 import { clientTypesense } from '../recherche/typesense';
+import { cheminsPublics, demanderRevalidation } from './revalidation';
 
 /**
  * Toute écriture de `artisans/{id}` recalcule sa fiche publique (DATABASE §3), puis l'index de
@@ -22,5 +23,17 @@ export const projeterArtisan = onDocumentWritten(
       });
     const typesense = clientTypesense();
     if (typesense) await typesense.artisan(id, r.statut === 'publiee' ? r.fiche : null);
+    // Visibilité changée (en ligne, masquée, suspendue, retirée) : la page publique en cache est
+    // rafraîchie tout de suite (31/12/2026). Pas à chaque écriture : coût du cache.
+    const avant = evenement.data?.before;
+    const apres = evenement.data?.after;
+    const visibilite = (d: typeof avant) =>
+      d?.exists ? `${d.get('enLigne') === true}|${String(d.get('statut'))}` : 'absente';
+    const doc = apres?.exists ? apres : avant;
+    const slug = doc?.get('slug') as string | undefined;
+    if (slug && visibilite(avant) !== visibilite(apres))
+      await demanderRevalidation(cheminsPublics(slug, doc!.data() ?? {})).catch((e: unknown) =>
+        logger.warn('Page publique non rafraîchie', { id, erreur: String(e) }),
+      );
   },
 );

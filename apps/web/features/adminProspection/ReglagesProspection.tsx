@@ -56,6 +56,7 @@ export function ReglagesProspection({
               />
             ) : (
               <ConfirmationAdmin
+                motifObligatoire
                 libelle="Lancer les envois"
                 titre="Lancer les envois"
                 description="Les emails partent vers de vraies entreprises, dans la limite du plafond du jour."

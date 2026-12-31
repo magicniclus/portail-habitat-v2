@@ -6,6 +6,7 @@ import {
   connecter,
   entrepriseDe,
   soldeCredits,
+  motifSiDemande,
 } from './outils';
 
 // docs/ADMIN.md §2.5 et DATABASE §5 (lot 13d), sur émulateurs.
@@ -32,8 +33,7 @@ test('contestation : l’artisan conteste, l’équipe rend les crédits', async
   await expect(ligne).toContainText('Numéro invalide');
   await ligne.getByRole('button', { name: 'Rembourser en crédits' }).click();
   const dialogue = page.getByRole('dialog', { name: /^Rembourser en crédits/ });
-  await dialogue.getByLabel('Motif (obligatoire)').fill('Numéro vérifié, non attribué');
-  await dialogue.getByText('Je confirme cette action').click();
+  await motifSiDemande(dialogue, 'Numéro vérifié, non attribué');
   await dialogue.getByRole('button', { name: 'Confirmer' }).click();
   await expect(dialogue).toBeHidden();
   await expect(page.getByRole('listitem').filter({ hasText: 'Numéro non attribué' })).toHaveCount(

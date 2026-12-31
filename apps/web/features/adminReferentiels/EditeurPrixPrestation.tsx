@@ -46,6 +46,7 @@ export function EditeurPrixPrestation({
       </div>
       <div className="flex flex-wrap gap-2">
         <ConfirmationAdmin
+          motifObligatoire
           libelle={nb ? `Publier ${nb} modification${nb > 1 ? 's' : ''}` : 'Publier'}
           titre={`Nouveaux prix : ${nom}`}
           description="Une nouvelle version est créée ; seules les prochaines estimations sont concernées."

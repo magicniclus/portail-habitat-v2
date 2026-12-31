@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { chemins, collections } from '@ph/firebase/chemins';
-import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import Stripe from 'stripe';
 
 /** Mot de passe des comptes du seed (`SEED_MOT_DE_PASSE`, émulateur seulement). */
@@ -524,4 +524,16 @@ export async function abonnementActif(
 export async function supprimerAbonnement(id: string): Promise<void> {
   const { db } = await admin();
   await db.doc(`${collections.abonnements}/${id}`).delete();
+}
+
+/**
+ * Fenêtre de confirmation de l'admin : le motif n'est demandé que pour les actions importantes
+ * (31/12/2026). S'il est demandé, on le saisit et on coche la confirmation ; sinon rien.
+ */
+export async function motifSiDemande(zone: Locator, texte: string): Promise<void> {
+  const champ = zone.getByLabel('Motif (obligatoire)');
+  if (!(await champ.count())) return;
+  await champ.fill(texte);
+  const caseConfirmation = zone.getByText('Je confirme cette action');
+  if (await caseConfirmation.count()) await caseConfirmation.click();
 }

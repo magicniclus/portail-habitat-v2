@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { COMPTES, connecter } from './outils';
+import { COMPTES, connecter, motifSiDemande } from './outils';
 
 // docs/ADMIN.md §2.11 (lot 13f), sur émulateurs.
 test.describe.configure({ mode: 'serial' });
@@ -26,8 +26,7 @@ test('annonce : publiée pour les artisans, visible dans leur espace, puis arrê
   await expect(ligne).toContainText('En ligne');
   await ligne.getByRole('button', { name: 'Arrêter' }).click();
   const d = page.getByRole('dialog', { name: `Arrêter l’annonce : ${titre}` });
-  await d.getByLabel('Motif (obligatoire)').fill('Fin de la campagne');
-  await d.getByText('Je confirme cette action').click();
+  await motifSiDemande(d, 'Fin de la campagne');
   await d.getByRole('button', { name: 'Confirmer' }).click();
   await expect(d).toBeHidden();
   await expect(ligne).toContainText('Arrêtée');

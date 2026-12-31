@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { appelOffresInvite, connecter, entrepriseSansCompteFixe } from './outils';
+import { appelOffresInvite, connecter, entrepriseSansCompteFixe, motifSiDemande } from './outils';
 
 // ADM-05 (docs/ACCEPTANCE.md) : l'effet d'un barème s'affiche avant publication.
 test.describe.configure({ mode: 'serial' });
@@ -28,8 +28,7 @@ test('ADM-05 : simuler sur les derniers leads avant de publier une nouvelle vers
   await expect(simulation).toContainText('0 en hausse');
   await publier.click();
   const dialogue = page.getByRole('dialog', { name: 'Publier le nouveau barème' });
-  await dialogue.getByLabel('Motif (obligatoire)').fill('Version de référence');
-  await dialogue.getByText('Je confirme cette action').click();
+  await motifSiDemande(dialogue, 'Version de référence');
   await dialogue.getByRole('button', { name: 'Confirmer' }).click();
   await expect(page.getByRole('region', { name: 'Versions' })).toContainText('active');
   await expect(plafond).toHaveValue(initial);

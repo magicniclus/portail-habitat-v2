@@ -1,6 +1,6 @@
 import { chemins } from '@ph/firebase/chemins';
 import { expect, test } from '@playwright/test';
-import { admin, audits, connecter } from './outils';
+import { admin, audits, connecter, motifSiDemande } from './outils';
 
 // ADMIN §2.9 : textes des pages communes, versionnés, publiés sur la page publique.
 test.skip(({ isMobile }) => isMobile, 'Back-office : vérifié sur ordinateur');
@@ -23,7 +23,7 @@ test('pages communes : une nouvelle version des textes apparaît sur la page pub
   await expect(formulaire.getByText('Textes d’origine (docs/data/communes.json).')).toBeVisible();
   const intro = `Cenon, sur les coteaux de la rive droite : texte de test ${Date.now()}.`;
   await formulaire.getByLabel('Introduction').fill(intro);
-  await formulaire.getByLabel('Motif (obligatoire)').fill('Mise à jour SEO');
+  await motifSiDemande(formulaire, 'Mise à jour SEO');
   await formulaire.getByRole('button', { name: 'Publier la nouvelle version' }).click();
   await expect(formulaire.getByText('Version 1 en ligne.')).toBeVisible();
   expect(await audits('adminTexteCommune', chemins.communeTexte('cenon'))).toBe(1);

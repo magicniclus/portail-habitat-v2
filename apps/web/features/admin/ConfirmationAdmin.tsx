@@ -5,8 +5,10 @@ import { Banner, BoutonAction, Button, Checkbox, Feuille, Field, Textarea } from
 import { useState, type ReactNode } from 'react';
 
 /**
- * Action sensible ou destructrice (ADM-03) : motif obligatoire, puis confirmation explicite
- * (case à cocher) avant le bouton final. Le serveur exige aussi le motif.
+ * Action de l'admin (ADM-03) : par défaut, un simple bouton « Confirmer » (décision du
+ * propriétaire du 31/12/2026) ; le journal d'audit reçoit un motif automatique. Actions très
+ * importantes (argent, sanctions, suppression d'entreprise, RGPD, rôles, motif envoyé à
+ * l'utilisateur) : `motifObligatoire`, motif saisi puis case de confirmation.
  */
 export function ConfirmationAdmin({
   libelle,
@@ -14,7 +16,7 @@ export function ConfirmationAdmin({
   description,
   danger = false,
   desactive,
-  sansMotif = false,
+  motifObligatoire = false,
   children,
   onConfirmer,
 }: {
@@ -24,8 +26,8 @@ export function ConfirmationAdmin({
   danger?: boolean;
   /** Infobulle « Permission requise : x.y » quand la permission manque (ADMIN §1). */
   desactive?: string | undefined;
-  /** Action courante et réversible (publier un avis conforme) : un clic, sans motif ni case. */
-  sansMotif?: boolean;
+  /** Action très importante : motif saisi (au moins quelques mots) et case de confirmation. */
+  motifObligatoire?: boolean;
   /** Champs propres à l'action (nombre de crédits…), avant le motif. */
   children?: ReactNode;
   onConfirmer: (motif: string) => Promise<string | null>;
@@ -35,12 +37,15 @@ export function ConfirmationAdmin({
   const [certain, setCertain] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
-  const pret = sansMotif || (motif.trim().length >= MOTIF_MIN && certain);
+  const pret = !motifObligatoire || (motif.trim().length >= MOTIF_MIN && certain);
 
   const confirmer = async () => {
     setEnCours(true);
     setErreur(null);
-    const e = await onConfirmer(motif.trim());
+    // Sans motif saisi : motif automatique pour le journal d'audit (le serveur en exige un).
+    const e = await onConfirmer(
+      motifObligatoire ? motif.trim() : `Confirmé depuis l’admin : ${titre}`,
+    );
     setEnCours(false);
     if (e) setErreur(e);
     else {
@@ -77,7 +82,7 @@ export function ConfirmationAdmin({
     >
       <div className="grid gap-4">
         {children}
-        {sansMotif ? null : (
+        {!motifObligatoire ? null : (
           <>
             <Field label="Motif (obligatoire)">
               <Textarea value={motif} onChange={(e) => setMotif(e.target.value)} rows={3} />

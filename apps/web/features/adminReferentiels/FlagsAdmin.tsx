@@ -58,6 +58,7 @@ export function FlagsAdmin({
               titre={`${f.valeur ? 'Désactiver' : 'Activer'} : ${f.description}`}
               description={description(f.nom, f.valeur)}
               danger={f.nom === 'maintenance' && !f.valeur}
+              motifObligatoire={f.nom === 'maintenance' && !f.valeur}
               desactive={peut ? undefined : 'Permission requise : referentiels.modifier'}
               onConfirmer={(motif) => changerFlag({ nom: f.nom, valeur: !f.valeur, motif })}
             >

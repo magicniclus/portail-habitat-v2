@@ -53,6 +53,7 @@ export function EditeurBareme({
           Simuler sur les 50 derniers leads
         </Button>
         <ConfirmationAdmin
+          motifObligatoire
           libelle="Publier le barème"
           titre="Publier le nouveau barème"
           description="Il s’applique aux prochains appels d’offres ; les prix déjà publiés ne changent pas."

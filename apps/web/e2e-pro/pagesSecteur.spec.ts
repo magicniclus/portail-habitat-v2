@@ -1,6 +1,6 @@
 import { collections } from '@ph/firebase/chemins';
 import { expect, test, type Page } from '@playwright/test';
-import { admin, audits, connecter } from './outils';
+import { admin, audits, connecter, motifSiDemande } from './outils';
 
 /**
  * Pages de secteur « métier à une commune » (SEO local, décision du 24/11/2026) : indexée
@@ -155,8 +155,7 @@ test.describe('Pages de secteur métier × commune', () => {
     await expect(ligne.getByText('Indexée', { exact: true })).toBeVisible();
     await ligne.getByRole('button', { name: 'Bloquer' }).click();
     const feuille = p.getByRole('dialog');
-    await feuille.getByLabel('Motif (obligatoire)').fill('Contrôle qualité');
-    await feuille.getByText('Je confirme cette action').click();
+    await motifSiDemande(feuille, 'Contrôle qualité');
     await feuille.getByRole('button', { name: 'Confirmer' }).click();
     await expect(ligne.getByText('Bloquée', { exact: true })).toBeVisible();
     expect(await audits('adminPageSecteur', `${collections.pagesSecteur}/plombier__lormont`)).toBe(

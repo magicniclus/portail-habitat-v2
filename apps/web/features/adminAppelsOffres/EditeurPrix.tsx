@@ -44,6 +44,7 @@ export function EditeurPrix({
   return (
     <div className="flex flex-wrap gap-2">
       <ConfirmationAdmin
+        motifObligatoire
         libelle="Modifier le prix"
         titre={`Prix : ${titre}`}
         description={
@@ -99,6 +100,7 @@ export function EditeurPrix({
         ) : null}
       </ConfirmationAdmin>
       <ConfirmationAdmin
+        motifObligatoire
         libelle="Promo"
         titre={`Promo : ${titre}`}
         description="Sans pourcentage, la promo en cours est retirée."
@@ -123,6 +125,7 @@ export function EditeurPrix({
         </Field>
       </ConfirmationAdmin>
       <ConfirmationAdmin
+        motifObligatoire
         libelle="Déblocages et accès"
         titre={`Déblocages et accès : ${titre}`}
         description="Le maximum ne descend jamais sous les déblocages déjà faits."

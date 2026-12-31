@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { audits, connecter, entrepriseSansCompteFixe, proposerDemande } from './outils';
+import {
+  audits,
+  connecter,
+  entrepriseSansCompteFixe,
+  proposerDemande,
+  motifSiDemande,
+} from './outils';
 
 // docs/ADMIN.md §2.4 (lot 13d), sur émulateurs.
 test.describe.configure({ mode: 'serial' });
@@ -21,8 +27,7 @@ test('demandes : contact masqué, artisan sollicité, spam réservé et audité'
   await page.getByRole('link', { name: new RegExp(reference) }).click();
   await fiche.getByRole('button', { name: 'Marquer comme spam' }).click();
   const dialogue = page.getByRole('dialog', { name: `Marquer ${reference} comme spam` });
-  await dialogue.getByLabel('Motif (obligatoire)').fill('Numéro et texte de test');
-  await dialogue.getByText('Je confirme cette action').click();
+  await motifSiDemande(dialogue, 'Numéro et texte de test');
   await dialogue.getByRole('button', { name: 'Confirmer' }).click();
   await expect(fiche).toContainText('Spam');
   expect(await audits('adminRejeterDemande', `demandes/${demandeId}`)).toBe(1);

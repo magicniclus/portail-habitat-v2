@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connecter } from './outils';
+import { connecter, motifSiDemande } from './outils';
 
 // docs/ADMIN.md §2.12 (lot 13g), sur émulateurs.
 test.describe.configure({ mode: 'serial' });
@@ -16,8 +16,7 @@ test('équipe : inviter un membre, le désactiver ; journal filtré et exporté'
   const ligne = page.getByRole('listitem').filter({ hasText: email });
   await ligne.getByRole('button', { name: 'Désactiver' }).click();
   const d = page.getByRole('dialog', { name: 'Désactiver : Léa Martin' });
-  await d.getByLabel('Motif (obligatoire)').fill('Fin de mission');
-  await d.getByText('Je confirme cette action').click();
+  await motifSiDemande(d, 'Fin de mission');
   await d.getByRole('button', { name: 'Confirmer' }).click();
   await expect(d).toBeHidden();
   await expect(ligne).toContainText('Désactivé');

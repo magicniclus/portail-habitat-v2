@@ -66,6 +66,7 @@ export function ActionsEntreprise({
           </ConfirmationAdmin>
         ) : null}
         <ConfirmationAdmin
+          motifObligatoire
           libelle="Transférer la propriété"
           titre={`Transférer la propriété de ${nom}`}
           description="Propriétaire injoignable : Kbis à jour au nom du nouveau dirigeant vérifié. L’ancien propriétaire devient gérant."
@@ -86,6 +87,7 @@ export function ActionsEntreprise({
           </Field>
         </ConfirmationAdmin>
         <ConfirmationAdmin
+          motifObligatoire
           libelle="Supprimer définitivement"
           titre={`Supprimer définitivement ${nom}`}
           description="Fiche retirée, membres retirés et déconnectés, coordonnées effacées, SIREN libéré. Factures et avis conservés. Irréversible."

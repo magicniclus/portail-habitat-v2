@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { audits, connecter } from './outils';
+import { audits, connecter, motifSiDemande } from './outils';
 
 // docs/ADMIN.md §2.13 (lot 13g), sur émulateurs.
 test.describe.configure({ mode: 'serial' });
@@ -23,8 +23,7 @@ test('RGPD : demande enregistrée avec son échéance, traitée, preuve téléch
   await expect(ligne).toContainText(/Reste (30|31|28|29) jours/);
   await ligne.getByRole('button', { name: 'Marquer rectifié' }).click();
   const d = page.getByRole('dialog', { name: 'Marquer rectifié' });
-  await d.getByLabel('Motif (obligatoire)').fill('Adresse corrigée à la demande');
-  await d.getByText('Je confirme cette action').click();
+  await motifSiDemande(d, 'Adresse corrigée à la demande');
   await d.getByRole('button', { name: 'Confirmer' }).click();
   await expect(d).toBeHidden();
   const traitee = page.getByRole('listitem').filter({ hasText: 'Traitée' }).first();

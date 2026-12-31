@@ -14,6 +14,7 @@ const LIBELLES = {
 export function TraiterRgpd({ id, type }: { id: string; type: keyof typeof LIBELLES }) {
   return (
     <ConfirmationAdmin
+      motifObligatoire
       libelle={LIBELLES[type]}
       titre={LIBELLES[type]}
       description={

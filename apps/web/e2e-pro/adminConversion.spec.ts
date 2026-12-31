@@ -1,6 +1,6 @@
 import { collections } from '@ph/firebase/chemins';
 import { expect, test, type Page } from '@playwright/test';
-import { admin, audits, COMPTES, connecter, entrepriseDe } from './outils';
+import { admin, audits, COMPTES, connecter, entrepriseDe, motifSiDemande } from './outils';
 
 // docs/ADMIN.md §2.8b et CONVERSION.md §9 (lot 13b), sur émulateurs.
 test.describe.configure({ mode: 'serial' });
@@ -8,8 +8,7 @@ test.skip(({ isMobile }) => isMobile, 'Back-office : vérifié sur ordinateur');
 
 async function confirmer(page: Page, titre: string, motif: string) {
   const dialogue = page.getByRole('dialog', { name: titre });
-  await dialogue.getByLabel('Motif (obligatoire)').fill(motif);
-  await dialogue.getByText('Je confirme cette action').click();
+  await motifSiDemande(dialogue, motif);
   await dialogue.getByRole('button', { name: 'Confirmer' }).click();
   await expect(dialogue).toBeHidden();
 }
@@ -25,7 +24,7 @@ test('CONV-05 : créer, modifier, dupliquer, mettre en pause et supprimer une s�
   await editeur.getByLabel('Nom').fill('Relance de test');
   await editeur.getByLabel('Objectif (sortie automatique)').fill('1er paiement');
   await editeur.getByRole('button', { name: '+ Ajouter une étape' }).click();
-  await editeur.getByLabel('Motif (obligatoire)').fill('Création pour le test');
+  await motifSiDemande(editeur, 'Création pour le test');
   await editeur.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(editeur).toBeHidden();
   const carte = page.getByRole('heading', { name: /· Relance de test$/ });
@@ -36,7 +35,7 @@ test('CONV-05 : créer, modifier, dupliquer, mettre en pause et supprimer une s�
   await bloc.getByRole('button', { name: 'Modifier' }).click();
   const modif = page.getByRole('dialog', { name: `Modifier ${id}` });
   await modif.getByLabel('Nom').fill('Relance de test v2');
-  await modif.getByLabel('Motif (obligatoire)').fill('Changement de nom');
+  await motifSiDemande(modif, 'Changement de nom');
   await modif.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(modif).toBeHidden();
   await expect(page.getByRole('heading', { name: `${id} · Relance de test v2` })).toBeVisible();

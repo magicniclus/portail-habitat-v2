@@ -21,6 +21,7 @@ export function VoirEnTantQue({
 }) {
   return (
     <ConfirmationAdmin
+      motifObligatoire
       libelle="Voir en tant que"
       titre={`Voir l’espace de ${nom}`}
       description="Lecture seule : aucune modification n’est possible et la consultation est journalisée."
