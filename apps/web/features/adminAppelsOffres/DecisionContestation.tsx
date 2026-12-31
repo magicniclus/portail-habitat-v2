@@ -20,6 +20,7 @@ export function DecisionContestation({
   return (
     <div className="flex flex-wrap gap-2">
       <ConfirmationAdmin
+        motifObligatoire
         libelle="Rembourser en crédits"
         titre={`Rembourser en crédits : ${titre}`}
         description="Les crédits sont rendus au portefeuille de l’artisan, qui est prévenu."
@@ -28,6 +29,7 @@ export function DecisionContestation({
       />
       {carte ? (
         <ConfirmationAdmin
+          motifObligatoire
           libelle="Sur la carte"
           titre={`Rembourser sur la carte : ${titre}`}
           description="Le paiement est remboursé par Stripe ; l’artisan est prévenu."

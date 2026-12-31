@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connecter, entrepriseSansCompteFixe, publierAvis } from './outils';
+import { connecter, entrepriseSansCompteFixe, publierAvis, motifSiDemande } from './outils';
 
 // docs/ADMIN.md §2.6 (lot 13e), sur émulateurs.
 test.describe.configure({ mode: 'serial' });
@@ -18,8 +18,7 @@ test('avis : score de risque affiché, refus avec motif prédéfini, publication
   await a1.getByRole('button', { name: 'Refuser' }).click();
   const d1 = page.getByRole('dialog', { name: `Refuser : avis de ${refuse} sur ${nom}` });
   await d1.getByLabel('Motif envoyé à l’auteur').selectOption('Doublon');
-  await d1.getByLabel('Motif (obligatoire)').fill('Même texte déjà publié');
-  await d1.getByText('Je confirme cette action').click();
+  await motifSiDemande(d1, 'Même texte déjà publié');
   await d1.getByRole('button', { name: 'Confirmer' }).click();
   await expect(d1).toBeHidden();
   await expect(a1).toHaveCount(0);

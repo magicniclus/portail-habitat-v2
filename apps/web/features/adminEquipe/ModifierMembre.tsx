@@ -26,6 +26,7 @@ export function ModifierMembre({
   return (
     <span className="flex flex-wrap gap-2">
       <ConfirmationAdmin
+        motifObligatoire
         libelle="Changer le rôle"
         titre={`Rôle de ${nom}`}
         description="Les nouvelles permissions s’appliquent à la prochaine page."
@@ -42,6 +43,7 @@ export function ModifierMembre({
         </Field>
       </ConfirmationAdmin>
       <ConfirmationAdmin
+        motifObligatoire
         libelle={actif ? 'Désactiver' : 'Réactiver'}
         titre={`${actif ? 'Désactiver' : 'Réactiver'} : ${nom}`}
         description={

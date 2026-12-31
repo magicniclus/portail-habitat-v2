@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connecter, creerTache, entrepriseSansCompteFixe } from './outils';
+import { connecter, creerTache, entrepriseSansCompteFixe, motifSiDemande } from './outils';
 
 // docs/ADMIN.md §2.1 et §2.2 (lot 13b), sur émulateurs.
 test.describe.configure({ mode: 'serial' });
@@ -28,8 +28,7 @@ test('file : une tâche apparaît, se prend et se clore avec sa résolution', as
   await expect(tache).toContainText('à vous');
   await tache.getByRole('button', { name: 'Marquer comme traitée' }).click();
   const dialogue = page.getByRole('dialog', { name: `Clore : ${nom}` });
-  await dialogue.getByLabel('Motif (obligatoire)').fill('Avis publié après vérification');
-  await dialogue.getByText('Je confirme cette action').click();
+  await motifSiDemande(dialogue, 'Avis publié après vérification');
   await dialogue.getByRole('button', { name: 'Confirmer' }).click();
   await expect(tache).toHaveCount(0);
 });

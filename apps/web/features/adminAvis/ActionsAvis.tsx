@@ -31,7 +31,6 @@ export function ActionsAvis({
           titre={`Publier : ${titre}`}
           description="L’avis apparaît sur la fiche ; l’auteur et l’artisan sont prévenus."
           desactive={moderer}
-          sansMotif
           onConfirmer={() => decisionAvis({ avisId: id, action: 'publier' })}
         />
       ) : null}

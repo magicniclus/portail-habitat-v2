@@ -8,6 +8,7 @@ import {
   deposerDocument,
   entrepriseDe,
   entrepriseSansCompteFixe,
+  motifSiDemande,
 } from './outils';
 
 // docs/ACCEPTANCE.md ADM-02 à ADM-04 (back-office, section Artisans), sur émulateurs.
@@ -53,8 +54,7 @@ test('ADM-03 : suspendre exige un motif et une confirmation, puis lever la suspe
 
   await fiche.getByRole('button', { name: 'Lever la suspension' }).click();
   const lever = page.getByRole('dialog', { name: `Lever la suspension de ${nom}` });
-  await lever.getByLabel('Motif (obligatoire)').fill('Kbis à jour');
-  await lever.getByText('Je confirme cette action').click();
+  await motifSiDemande(lever, 'Kbis à jour');
   await lever.getByRole('button', { name: 'Confirmer' }).click();
   await expect(fiche.getByRole('button', { name: 'Suspendre' })).toBeVisible();
 });
@@ -64,8 +64,7 @@ test('ADM-04 : « voir en tant que » : bandeau rouge et toute écriture échoue
   await connecter(page, 'admin@test.local', `/admin/artisans?id=${artisanId}`, 'admin');
   await page.getByRole('button', { name: 'Voir en tant que' }).click();
   const dialogue = page.getByRole('dialog', { name: /Voir l’espace de/ });
-  await dialogue.getByLabel('Motif (obligatoire)').fill('Ticket support 42');
-  await dialogue.getByText('Je confirme cette action').click();
+  await motifSiDemande(dialogue, 'Ticket support 42');
   await dialogue.getByRole('button', { name: 'Confirmer' }).click();
   await expect(page).toHaveURL(/\/pro\/tableau-de-bord/);
   await expect(page.getByRole('alert').filter({ hasText: 'voir en tant que' })).toBeVisible();
@@ -96,8 +95,7 @@ test('documents : le modérateur valide une décennale ; la tâche quitte la fil
   await fiche.getByRole('button', { name: 'Valider' }).click();
   const dialogue = page.getByRole('dialog', { name: /Valider :/ });
   await dialogue.getByLabel('Valable jusqu’au (si indiqué sur le document)').fill('2027-06-30');
-  await dialogue.getByLabel('Motif (obligatoire)').fill('Attestation lisible et à jour');
-  await dialogue.getByText('Je confirme cette action').click();
+  await motifSiDemande(dialogue, 'Attestation lisible et à jour');
   await dialogue.getByRole('button', { name: 'Confirmer' }).click();
   await expect(fiche.getByText('validé')).toBeVisible();
   await page.goto('/admin/file');
@@ -139,8 +137,7 @@ test('entreprise créée par l’admin : non revendiquée, fiche recalculée, pu
   await page.getByRole('button', { name: 'Créer une entreprise' }).click();
   const creer = page.getByRole('dialog', { name: 'Créer une entreprise non revendiquée' });
   await creer.getByLabel('SIREN').fill(siren);
-  await creer.getByLabel('Motif (obligatoire)').fill('Partenariat chambre des métiers');
-  await creer.getByText('Je confirme cette action').click();
+  await motifSiDemande(creer, 'Partenariat chambre des métiers');
   await creer.getByRole('button', { name: 'Confirmer' }).click();
   await expect(creer).toBeHidden();
   const artisanId = (await db.doc(`${collections.sirenIndex}/${siren}`).get()).get(
@@ -157,8 +154,7 @@ test('entreprise créée par l’admin : non revendiquée, fiche recalculée, pu
   await fiche.getByRole('button', { name: 'Supprimer définitivement' }).click();
   const supprimer = page.getByRole('dialog', { name: 'Supprimer définitivement Zinguerie E2E' });
   await supprimer.getByLabel('Saisissez « Zinguerie E2E » pour confirmer').fill('Zinguerie E2E');
-  await supprimer.getByLabel('Motif (obligatoire)').fill('Créée par erreur');
-  await supprimer.getByText('Je confirme cette action').click();
+  await motifSiDemande(supprimer, 'Créée par erreur');
   await supprimer.getByRole('button', { name: 'Confirmer' }).click();
   await expect(supprimer).toBeHidden();
   expect((await db.doc(`${collections.artisans}/${artisanId}`).get()).get('statut')).toBe(

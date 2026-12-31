@@ -47,6 +47,7 @@ export function ActionsArtisan({
         />
       ) : null}
       <ConfirmationAdmin
+        motifObligatoire
         libelle={suspendu ? 'Lever la suspension' : 'Suspendre'}
         titre={suspendu ? `Lever la suspension de ${nom}` : `Suspendre ${nom}`}
         description={
@@ -59,6 +60,7 @@ export function ActionsArtisan({
         onConfirmer={(motif) => agirSurArtisan(artisanId, suspendu ? 'lever' : 'suspendre', motif)}
       />
       <ConfirmationAdmin
+        motifObligatoire
         libelle="Créditer"
         titre={`Créditer ${nom}`}
         description="Geste commercial en crédits d’appels d’offres."

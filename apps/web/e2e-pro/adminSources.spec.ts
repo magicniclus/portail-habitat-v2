@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { audits, connecter, sourceAvecImports } from './outils';
+import { audits, connecter, sourceAvecImports, motifSiDemande } from './outils';
 
 // IMP-02 : le motif de rejet est visible dans l'admin, sans donnée personnelle.
 test.describe.configure({ mode: 'serial' });
@@ -17,8 +17,7 @@ test('IMP-02 : journal des imports avec motif de rejet ; couper une source', asy
   );
   await source.getByRole('button', { name: 'Couper la source' }).click();
   const dialogue = page.getByRole('dialog', { name: `Couper : ${nom}` });
-  await dialogue.getByLabel('Motif (obligatoire)').fill('Trop de doublons');
-  await dialogue.getByText('Je confirme cette action').click();
+  await motifSiDemande(dialogue, 'Trop de doublons');
   await dialogue.getByRole('button', { name: 'Confirmer' }).click();
   await expect(dialogue).toBeHidden();
   await expect(source).toContainText('Coupée');

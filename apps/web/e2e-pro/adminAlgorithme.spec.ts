@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { audits, connecter } from './outils';
+import { audits, connecter, motifSiDemande } from './outils';
 
 // docs/ADMIN.md §2.10 (lot 13f), sur émulateurs.
 test.describe.configure({ mode: 'serial' });
@@ -25,12 +25,12 @@ test('algorithme : total des poids à 100, bac à sable, publication versionnée
   const dialogue = page.getByRole('dialog', {
     name: 'Publier une nouvelle version de l’algorithme',
   });
-  await dialogue.getByLabel('Motif (obligatoire)').fill('Version de référence');
-  await dialogue.getByText('Je confirme cette action').click();
+  await motifSiDemande(dialogue, 'Version de référence');
   await dialogue.getByRole('button', { name: 'Confirmer' }).click();
   await expect(dialogue).toBeHidden();
+  // Motif facultatif depuis le 31/12/2026 : motif automatique dans l'historique.
   await expect(page.getByRole('region', { name: 'Versions' })).toContainText(
-    'Version de référence',
+    'Confirmé depuis l’admin',
   );
   expect(await audits('adminMajMatchingConfig', 'matchingConfig/actif')).toBeGreaterThan(0);
 });
