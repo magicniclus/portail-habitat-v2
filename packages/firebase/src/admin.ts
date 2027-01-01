@@ -1,4 +1,4 @@
-import { cert, getApp, getApps, initializeApp, type App } from 'firebase-admin/app';
+import { cert, getApps, initializeApp, type App } from 'firebase-admin/app';
 import { getAppCheck } from 'firebase-admin/app-check';
 import { getStorage } from 'firebase-admin/storage';
 import { randomUUID } from 'node:crypto';
@@ -14,7 +14,10 @@ export function estEmulateur(env: NodeJS.ProcessEnv = process.env): boolean {
 
 /** Application Admin unique, côté serveur uniquement (site et Functions). */
 export function appAdmin(env: NodeJS.ProcessEnv = process.env): App {
-  if (getApps().length) return getApp();
+  // Application par défaut seulement : firebase-functions crée sa propre application nommée
+  // (« __admin__ ») pour lire les évènements Firestore ; elle ne doit pas être prise pour la nôtre.
+  const parDefaut = getApps().find((a) => a.name === '[DEFAULT]');
+  if (parDefaut) return parDefaut;
   if (estEmulateur(env)) {
     return initializeApp({ projectId: env.GCLOUD_PROJECT ?? PROJET_EMULATEUR });
   }

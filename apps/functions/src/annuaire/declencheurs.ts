@@ -22,7 +22,12 @@ export const projeterArtisan = onDocumentWritten(
         erreur: r.erreur,
       });
     const typesense = clientTypesense();
-    if (typesense) await typesense.artisan(id, r.statut === 'publiee' ? r.fiche : null);
+    if (typesense)
+      await typesense
+        .artisan(id, r.statut === 'publiee' ? r.fiche : null)
+        .catch((e: unknown) =>
+          logger.warn('Index de recherche non mis à jour', { id, erreur: String(e) }),
+        );
     // Visibilité changée (en ligne, masquée, suspendue, retirée) : la page publique en cache est
     // rafraîchie tout de suite (31/12/2026). Pas à chaque écriture : coût du cache.
     const avant = evenement.data?.before;
