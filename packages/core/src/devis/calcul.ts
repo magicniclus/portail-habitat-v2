@@ -37,7 +37,7 @@ export interface Totaux {
 export const estLigneChiffree = (l: Pick<LigneDevis, 'type'>) => l.type !== 'texte';
 export const natureLigne = (l: Pick<LigneDevis, 'nature'>): NatureLigne => l.nature ?? 'prestation';
 
-const totalLigne = (l: Pick<LigneDevis, 'quantite' | 'puHtCentimes'>) =>
+export const totalLigne = (l: Pick<LigneDevis, 'quantite' | 'puHtCentimes'>) =>
   Math.round(l.quantite * l.puHtCentimes);
 
 /**
