@@ -6,7 +6,7 @@ import {
   type ResultatMentions,
   type Totaux,
 } from '@ph/core/devis';
-import { Badge, Checkbox } from '@ph/ui';
+import { Checkbox } from '@ph/ui';
 import { FileTextIcon, InfoIcon, ListBulletsIcon, UserCircleIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { versRapide, type EtatDevis } from '../etat';
@@ -85,15 +85,11 @@ export function PanneauOptions({
             {LIBELLES_MODE_SAISIE[m].titre}
           </label>
         ))}
-        <label
-          className={`${radio} cursor-not-allowed text-neutre-600`}
-          title="Factur-X, obligatoire entre professionnels en 2027 : bientôt disponible."
-        >
-          <input type="radio" name="modeSaisie" disabled className="size-5" />
-          Format électronique
-          <InfoIcon size={16} aria-hidden="true" />
-          <Badge tone="neutre">Bientôt</Badge>
-        </label>
+        <p className="m-0 flex items-start gap-2 text-[13px] text-neutre-700">
+          <InfoIcon size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+          Format électronique (Factur-X, norme européenne) : chaque facture émise se télécharge
+          aussi dans ce format.
+        </p>
       </Section>
       <Section icone={<UserCircleIcon size={18} />} titre="Client">
         {caseBloc('livraison', 'Adresse de livraison / du chantier')}

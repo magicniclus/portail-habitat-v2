@@ -85,6 +85,15 @@ export function ActionsFacture({
             Télécharger le PDF
           </a>
         ) : null}
+        {aPdf ? (
+          <a
+            href={`/api/pro/factures/${factureId}/facturx`}
+            className={bouton({ variant: 'secondaire' })}
+            title="PDF avec la facture électronique embarquée (Factur-X, norme EN16931)"
+          >
+            Télécharger en Factur-X
+          </a>
+        ) : null}
         {relancable ? (
           <BoutonAction variant="secondaire" disabled={enCours} onClick={() => relancer()}>
             Relancer
