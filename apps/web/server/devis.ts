@@ -35,10 +35,14 @@ export function servicesDevis(): ServicesDevis & { cleIban?: Buffer } {
  * seulement, une clé de développement fixe ; en production sans secret, l'IBAN est refusé.
  */
 export function cleChiffrementIban(): Buffer | undefined {
-  const b64 = process.env.IBAN_CLE_CHIFFREMENT;
-  if (b64) {
-    const cle = Buffer.from(b64, 'base64');
-    return cle.length === 32 ? cle : undefined;
+  const brut = process.env.IBAN_CLE_CHIFFREMENT?.trim().replace(/^["']|["']$/g, '');
+  if (brut) {
+    // 32 octets en base64 (format attendu), ou en hexadécimal ; sinon une phrase secrète d'au
+    // moins 32 caractères, dérivée en SHA-256. Une valeur jusque-là refusée n'avait rien chiffré.
+    const cle = Buffer.from(brut, 'base64');
+    if (cle.length === 32) return cle;
+    if (/^[0-9a-f]{64}$/i.test(brut)) return Buffer.from(brut, 'hex');
+    return brut.length >= 32 ? createHash('sha256').update(brut).digest() : undefined;
   }
   if (process.env.VERCEL_ENV === 'production') return undefined;
   return createHash('sha256').update('cle-iban-developpement-local-uniquement').digest();
