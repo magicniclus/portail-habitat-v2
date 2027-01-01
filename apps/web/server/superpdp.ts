@@ -165,6 +165,20 @@ export async function terminerConnexion(
   });
 }
 
+/**
+ * Rappel à afficher (bandeau, tableau de bord) : plateforme configurée, membre qui facture,
+ * compte pas encore relié ou à reconnecter. `null` : rien à afficher.
+ */
+export async function rappelPlateforme(
+  artisanId: string,
+  facturer: boolean,
+): Promise<{ aReconnecter: boolean } | null> {
+  if (!facturer || !plateformeDisponible()) return null;
+  const c = await etatConnexion(artisanId);
+  if (c && !c.aReconnecter) return null;
+  return { aReconnecter: Boolean(c?.aReconnecter) };
+}
+
 export interface EtatConnexion {
   nom: string;
   numero: string;

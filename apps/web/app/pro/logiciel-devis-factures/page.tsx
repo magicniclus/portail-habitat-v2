@@ -11,7 +11,7 @@ export const revalidate = 2_592_000;
 export const metadata: Metadata = {
   title: { absolute: 'Logiciel de devis et factures gratuit pour artisans · Portail Travaux Pro' },
   description:
-    'Devis et factures du bâtiment avec mentions obligatoires vérifiées, PDF à votre logo et signature en ligne. Gratuit, sans limite.',
+    'Devis et factures du bâtiment avec mentions obligatoires vérifiées, conformes à la facture électronique 2027 (Factur-X, plateforme agréée), signature en ligne. Gratuit, sans limite.',
   alternates: { canonical: '/pro/logiciel-devis-factures' },
 };
 

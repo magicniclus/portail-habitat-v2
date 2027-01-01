@@ -415,8 +415,9 @@ const CONTENU: Record<OutilLanding, Brut> = {
     h1a: 'Logiciel de devis et factures',
     h1b: 'gratuit pour artisans',
     sousTitre:
-      'Des devis et des factures avec vos **mentions obligatoires vérifiées**, un PDF à votre logo, la signature en ligne et les relances. Depuis l’ordinateur ou le téléphone.',
-    phraseMobile: 'Mentions obligatoires vérifiées, PDF à votre logo, signature en ligne. Gratuit.',
+      'Des devis et des factures avec vos **mentions obligatoires vérifiées**, **conformes à la facture électronique 2027** (Factur-X, plateforme agréée), la signature en ligne et les relances. Depuis l’ordinateur ou le téléphone.',
+    phraseMobile:
+      'Mentions vérifiées, conforme facture électronique 2027, signature en ligne. Gratuit.',
     points: [],
     badges: BADGES,
     titreFormulaire: 'Créer mon espace gratuit',
@@ -465,7 +466,7 @@ const CONTENU: Record<OutilLanding, Brut> = {
         points: [
           'Signature en ligne du client',
           'Numérotation des factures sans trou',
-          'Facture électronique : en cours de mise en conformité',
+          'Facture électronique 2027 : Factur-X et plateforme agréée',
         ],
         capture: capture(
           'devis-factures',
@@ -516,8 +517,12 @@ const CONTENU: Record<OutilLanding, Brut> = {
         r: 'Autant que vous voulez. Le module Devis & factures reste gratuit, sans limite.',
       },
       {
-        q: 'Est-ce conforme à la facture électronique ?',
-        r: 'Le module est en cours de mise en conformité avec la facture électronique obligatoire. Un export Factur-X est prévu, et vous serez prévenu avant chaque échéance.',
+        q: 'Est-ce conforme à la facture électronique obligatoire en 2027 ?',
+        r: 'Oui. Chaque facture est produite au format Factur-X (norme européenne et règles françaises) et se télécharge dans ce format. En reliant votre compte Super PDP, plateforme agréée, en deux minutes depuis vos paramètres, chaque facture émise y est transmise automatiquement, et vos ventes aux particuliers et vos encaissements sont déclarés pour vous.',
+      },
+      {
+        q: 'Faut-il payer la plateforme agréée ?',
+        r: 'Vous ouvrez votre propre compte chez Super PDP, plateforme agréée par l’administration ; ses tarifs sont affichés sur son site. Le module Devis & factures, lui, reste gratuit.',
       },
       {
         q: 'Puis-je récupérer mes documents si je pars ?',

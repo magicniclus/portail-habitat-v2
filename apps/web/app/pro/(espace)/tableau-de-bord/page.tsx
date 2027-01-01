@@ -20,6 +20,8 @@ import { routes } from '@/lib/routes';
 import { ApercuStatistiques } from '@/features/statistiques/ApercuStatistiques';
 import { sessionPro } from '@/server/sessionPro';
 import { statistiquesFiche } from '@/server/statistiques';
+import { rappelPlateforme } from '@/server/superpdp';
+import { AppelFactureElectronique } from '@/features/devis/AppelFactureElectronique';
 
 export const metadata: Metadata = { title: 'Tableau de bord', robots: { index: false } };
 
@@ -56,9 +58,10 @@ export default async function PageTableauDeBord({
 
   // Statistiques pour tous les artisans, abonnés ou non (décision du 06/11/2026).
   const voitStats = peut(active.membre, 'statistiques.voir');
-  const [t, stats] = await Promise.all([
+  const [t, stats, rappel] = await Promise.all([
     tableauDeBordPro(getFirestore(appAdmin()), active.artisanId),
     voitStats ? statistiquesFiche(active.artisanId, '30j') : null,
+    rappelPlateforme(active.artisanId, peut(active.membre, 'factures.emettre')),
   ]);
   const { bienvenue } = await searchParams;
   // Pas d'adresse email en guise de prénom (compte sans nom renseigné).
@@ -107,6 +110,7 @@ export default async function PageTableauDeBord({
         ) : null}
       </div>
       {t.enLigne && t.assurance === 'verifiee' ? null : etat}
+      {rappel ? <AppelFactureElectronique aReconnecter={rappel.aReconnecter} /> : null}
       <Indicateurs i={t.indicateurs} completude={t.completude.pourcent} />
       {/* Fiche complète : plus de barre de progression, les graphiques prennent sa place. */}
       {t.completude.pourcent < 100 ? <CarteCompletude c={t.completude} /> : null}

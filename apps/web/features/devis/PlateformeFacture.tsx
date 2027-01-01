@@ -2,7 +2,7 @@
 
 import { etatFinal, etatPlateforme, LIBELLES_ETAT_PLATEFORME } from '@ph/core/devis';
 import { formatDate } from '@ph/core/format';
-import { Badge, Banner, BoutonAction } from '@ph/ui';
+import { Badge, Banner, bouton, BoutonAction } from '@ph/ui';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { posterJson } from '@/lib/posterJson';
@@ -11,11 +11,14 @@ import { posterJson } from '@/lib/posterJson';
 export function PlateformeFacture({
   factureId,
   connecte,
+  disponible,
   modifiable,
   plateforme,
 }: {
   factureId: string;
   connecte: boolean;
+  /** Plateforme configurée : sans compte relié, un encadré invite à le relier. */
+  disponible: boolean;
   modifiable: boolean;
   plateforme?: {
     id?: number;
@@ -29,7 +32,27 @@ export function PlateformeFacture({
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
   const transmise = Boolean(plateforme?.id);
-  if (!connecte && !transmise) return null;
+  if (!connecte && !transmise)
+    return disponible && modifiable ? (
+      <section
+        aria-labelledby="plateforme"
+        className="grid max-w-[720px] gap-2 rounded-[12px] border border-trait p-4"
+      >
+        <h2 id="plateforme" className="m-0 text-lg">
+          Facture électronique
+        </h2>
+        <p className="m-0 text-[15px] text-neutre-800">
+          Cette facture n’a pas été transmise à une plateforme agréée, obligatoire à partir du 1er
+          septembre 2027. Reliez votre compte Super PDP : les prochaines factures partiront
+          automatiquement, et celle-ci pourra être transmise d’un clic.
+        </p>
+        <div>
+          <a href="/api/pro/superpdp/connexion" className={bouton({ variant: 'secondaire' })}>
+            Relier mon compte Super PDP
+          </a>
+        </div>
+      </section>
+    ) : null;
   const etat = etatPlateforme(plateforme?.codes ?? []);
   const agir = async (action: 'envoyer' | 'actualiser') => {
     setEnCours(true);

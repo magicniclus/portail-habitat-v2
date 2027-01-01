@@ -56,7 +56,7 @@ D72 est ⏳ : ne rien trancher ici. En attendant, tout ce qui suit ne s'affiche 
 - Chiffres du réseau (« Plus de 6 000 demandes… », « Plus de 7 000 artisans… ») et films de vente (« jusqu'à 10 demandes par mois », « en moyenne 10 par mois ») : à sourcer et dater avant la production.
 - **À signaler au propriétaire** : le bandeau « Jusqu'à 10 demandes gratuites et exclusives par mois » (landings chantiers et devis) et la page `/pro` (« Jusqu'à 10 demandes gratuites et exclusives par mois », jauge sur 10, 15/11/2026) s'affichent **sans** le flag `preuvesMarketing`. C'est une promesse chiffrée ; le code ne contient aucun plafond ni objectif de 10 demandes par mois pour les demandes de la fiche. Le « 1 / 10 demandes gratuites ce mois » est confirmé par le propriétaire (14/11/2026), mais sa source n'est pas documentée.
 - Fait (14/10/2026, LANDINGS §7 appliqué) : « En ligne en 5 minutes » → « Textes rédigés par l'IA » ; « plusieurs centaines d'euros » → « Ce qu'une agence vous facturerait » ; « 0 € pour commencer » → « Gratuit pour commencer ».
-- Facture électronique : toujours « en cours de mise en conformité » (D62 ⏳).
+- Facture électronique : « conforme à la facture électronique 2027 » (Factur-X + Super PDP, D62 ✅) ; rappel dans l’espace tant que le compte n’est pas relié.
 
 ## 8. Critères d'acceptation
 - **LAND-01** chaque landing transmet sa `source` et elle est visible sur le compte créé

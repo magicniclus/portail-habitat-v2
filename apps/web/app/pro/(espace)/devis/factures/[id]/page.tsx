@@ -15,7 +15,7 @@ import { ActionsFacture } from '@/features/devis/ActionsFacture';
 import { routes } from '@/lib/routes';
 import { accesDevis, dbDevis } from '@/server/pageDevis';
 import { maintenant } from '@/server/temps';
-import { etatConnexion } from '@/server/superpdp';
+import { etatConnexion, plateformeDisponible } from '@/server/superpdp';
 import { PlateformeFacture } from '@/features/devis/PlateformeFacture';
 
 export const metadata: Metadata = { title: 'Facture', robots: { index: false } };
@@ -153,6 +153,7 @@ export default async function PageFacture({ params }: { params: Promise<{ id: st
       <PlateformeFacture
         factureId={f.id}
         connecte={Boolean(connexion && !connexion.aReconnecter)}
+        disponible={plateformeDisponible()}
         modifiable={acces.facturer}
         {...(f.plateforme ? { plateforme: f.plateforme } : {})}
       />

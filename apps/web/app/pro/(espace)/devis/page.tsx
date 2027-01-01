@@ -16,6 +16,8 @@ import { ModelesDevis } from '@/features/devis/ModelesDevis';
 import { routes } from '@/lib/routes';
 import { accesDevis, dbDevis, parametresEditeur } from '@/server/pageDevis';
 import { maintenant } from '@/server/temps';
+import { rappelPlateforme } from '@/server/superpdp';
+import { AppelFactureElectronique } from '@/features/devis/AppelFactureElectronique';
 
 export const metadata: Metadata = { title: 'Devis & factures', robots: { index: false } };
 
@@ -29,12 +31,13 @@ export default async function PageDevis({
   const demande = (await searchParams).onglet;
   const onglet =
     demande === 'factures' || demande === 'modeles' || demande === 'clients' ? demande : 'devis';
-  const [devis, factures, biblio, clients, { saisis, p }] = await Promise.all([
+  const [devis, factures, biblio, clients, { saisis, p }, rappel] = await Promise.all([
     onglet === 'devis' ? lireDevisListe(dbDevis(), acces.artisanId) : [],
     onglet === 'factures' ? lireFacturesListe(dbDevis(), acces.artisanId) : [],
     onglet === 'modeles' ? lireBibliotheque(dbDevis(), acces.artisanId) : null,
     onglet === 'clients' ? lireClients(dbDevis(), acces.artisanId) : [],
     parametresEditeur(acces.artisanId),
+    rappelPlateforme(acces.artisanId, acces.facturer),
   ]);
   const instant = maintenant();
   const horsValidite = devis
@@ -83,6 +86,8 @@ export default async function PageDevis({
           Identité, assurance décennale et médiateur figurent sur chaque devis : sans eux, l’envoi
           est bloqué.
         </Banner>
+      ) : rappel ? (
+        <AppelFactureElectronique aReconnecter={rappel.aReconnecter} />
       ) : null}
       <nav aria-label="Devis, factures, modèles et clients" className="flex flex-wrap gap-2">
         <Link
