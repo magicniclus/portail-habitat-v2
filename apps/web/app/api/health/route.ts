@@ -1,7 +1,9 @@
 import { appAdmin } from '@ph/firebase/admin';
 import { chemins } from '@ph/firebase/chemins';
 import { getFirestore } from 'firebase-admin/firestore';
+import { cleChiffrementIban } from '@/server/devis';
 import { firestoreConfigure } from '@/server/lecture';
+import { plateformeDisponible } from '@/server/superpdp';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +18,21 @@ export async function GET(req: Request) {
     version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'local',
     horodatage: new Date().toISOString(),
   };
+  // `?facturation=1` : réglages de la plateforme agréée présents (booléens seulement).
+  if (new URL(req.url).searchParams.get('facturation') === '1')
+    return Response.json(
+      {
+        ...base,
+        facturation: {
+          clientId: Boolean(process.env.SUPERPDP_CLIENT_ID),
+          secret: Boolean(process.env.SUPERPDP_CLIENT_SECRET),
+          cleDefinie: Boolean(process.env.IBAN_CLE_CHIFFREMENT),
+          cleValide: Boolean(cleChiffrementIban()),
+          disponible: plateformeDisponible(),
+        },
+      },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
   if (new URL(req.url).searchParams.get('flags') !== '1')
     return Response.json(base, { headers: { 'Cache-Control': 'no-store' } });
   const debut = Date.now();
