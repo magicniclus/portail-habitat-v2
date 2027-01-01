@@ -191,4 +191,27 @@ describe('facture électronique CII (EN16931, France)', () => {
       'SIREN du client',
     ]);
   });
+  it('cas limites : texte vide, tabulation conservée, remise bornée, pays dans l’adresse, IBAN illisible', () => {
+    const x = xml({
+      remisePct: 150,
+      iban: 'IBAN',
+      typeClient: 'particulier',
+      client: { nom: ' ', adresse: '1 rue\tA\nB' },
+      lignes: [{ designation: '  ', quantite: 1, unite: 'h', puHtCentimes: 1000, tva: 20 }],
+      vendeur: { ...base.vendeur, adresseSiege: '2 rue X, 75001 Paris, France' },
+    });
+    expect(x).toContain('<ram:Name>Prestation</ram:Name>');
+    expect(x).toContain('<ram:Name>Client</ram:Name>');
+    expect(x).toContain('1 rue\tA\nB');
+    expect(x).not.toContain('PaymentMeans');
+    expect(x).not.toContain('schemeID="EM"');
+    expect(balise(x, 'TaxBasisTotalAmount')).toEqual(['0.00']);
+    expect(x).toContain('<ram:CityName>Paris</ram:CityName>');
+    expect(xml({ remisePct: -5 })).not.toContain('SpecifiedTradeAllowanceCharge');
+    expect(xml({ type: 'avoir' })).not.toContain('InvoiceReferencedDocument');
+    expect(xml({ type: 'avoir', factureOrigineNumero: 'F-1' })).not.toContain(
+      'FormattedIssueDateTime',
+    );
+    expect(xml({ tvaIntraClient: undefined })).not.toContain('schemeID="VA">FR32');
+  });
 });
