@@ -6,7 +6,7 @@ Légende : ✅ décidé · ⏳ à confirmer (la proposition s'applique en attend
 
 Une décision remplacée par une plus récente reste dans le tableau, barrée, avec le numéro qui la remplace. Les lignes de chaque tableau sont rangées par numéro (mise en ordre du 19/11/2026, après la fusion des branches ; aucun contenu changé sauf les mentions « remplacé » et « écart »).
 
-**Encore ouvertes au 19/11/2026** : ⏳ D32d, D62, D72, D96, D98, D101, D102 · 🔒 D13, D18, D20, D22.
+**Encore ouvertes au 19/11/2026** : ⏳ D32d, D72, D96, D98, D101, D102 · 🔒 D13, D18, D20, D22.
 
 ## 1. Outils et fournisseurs
 | # | Question | Proposition | Statut |
@@ -94,7 +94,7 @@ Une décision remplacée par une plus récente reste dans le tableau, barrée, a
 | D59 | Packs de crédits | 50 € → 50 · 100 € → 110 · 250 € → 290 crédits, validité 24 mois (validé en bloc le 17/10/2026) | ✅ |
 | D60 | Migration abonnés existants | Visibilité → Fiche Pro, Premium → Tout inclus, préavis 30 j (validé en bloc le 17/10/2026) | ✅ |
 | D61 | Paiement en ligne des factures clients | **Pas en v1** : virement seulement (IBAN sur la facture) ; Stripe Connect plus tard (validé le 17/10/2026) | ✅ |
-| D62 | Facturation électronique | export Factur-X dès le lancement **et raccordement à une plateforme agréée dès maintenant** (17/10/2026) ; plateforme à choisir (proposition : B2Brouter ou Iopole, API en marque blanche) ; e-reporting B2C | ⏳ |
+| D62 | Facturation électronique | export Factur-X dès le lancement **et raccordement à une plateforme agréée dès maintenant** (17/10/2026) ; **01/01/2027 (propriétaire : « la solution la moins chère »)** : plateforme agréée **Super PDP** (compte gratuit jusqu'à 1 000 factures/mois, API 0,01 € HT par facture, accès OAuth par entreprise). Export Factur-X EN16931 livré (XML généré par `core`, PDF Factur-X par le convertisseur public de Super PDP, validé par le validateur officiel) ; envoi par la plateforme et e-reporting B2C : raccordement OAuth de chaque entreprise, à faire avant le 01/09/2027 | ✅ |
 | D63 | Navigation de l'espace artisan | barre latérale = outils ; **Mon compte** épinglé en bas, avec onglets Profil et sécurité · Équipe · Abonnement · Aide & contact ; sélecteur d'entreprise retiré de la barre latérale | ✅ |
 | D64 | Blog : périmètre | un blog **par artisan**, dans « Mon site internet », visible uniquement sur son site ; mentions légales des articles = Paramètres de Devis & factures (lues en direct) | ✅ |
 | D65 | Blog : accès | inclus dans Site Pro, Fiche + Site et Tout inclus ; pas d'achat séparé. **Complété par D71** (option Blog de +20 articles, 17/10/2026) | ✅ |
@@ -139,7 +139,7 @@ Ces décisions figuraient sous les numéros D40 à D50 avant la mise à jour du 
 
 **25/10/2026 (propriétaire)** : Ma fiche — plus de liste « ce qu'il reste à compléter », seulement une barre de progression fixée en haut tant que la fiche n'est pas à 100 % ; bloc « Derniers avis · 0 avis » quand il n'y a aucun avis ; logo et bannière en glisser-déposer. **Bannières : jusqu'à 5 avec la visibilité payante** (Fiche Pro, Fiche + Site, Tout inclus), 1 sinon (remplacée à chaque envoi, « Plus de bannières » ouvre la fenêtre d'offre). Modèle de données : `artisans.banniereUrl` devient `bannieres: string[]` (≤ 5), projeté dans `artisansPublic` limité au nombre permis (après une résiliation, seules les premières restent visibles) ; carrousel sans défilement automatique sur la fiche publique.
 
-**25/10/2026 (propriétaire)** : Devis et factures en « feuille A4 » (captures du propriétaire, à nos couleurs) : la feuille se saisit directement, panneau Options à droite (feuille du bas sur mobile). Langue : français seulement. Type de document : Rapide (désignation, TVA, montant) ou Complet ; « Format électronique » (Factur-X) affiché grisé « Bientôt » tant que la plateforme agréée n'est pas branchée (D62). Mention de TVA lue dans Paramètres (jamais choisie devis par devis). Lignes de texte (hors totaux), nature prestation/fourniture, « Enregistrer comme ligne type » depuis l'éditeur. « Nouvelle facture » sans devis : même écran, émise d'un coup après confirmation (numéro sans trou, figée). *(27/10/2026 : brouillons de facture sans numéro ajoutés à la demande du propriétaire, AVANCEMENT §26.)*
+**25/10/2026 (propriétaire)** : Devis et factures en « feuille A4 » (captures du propriétaire, à nos couleurs) : la feuille se saisit directement, panneau Options à droite (feuille du bas sur mobile). Langue : français seulement. Type de document : Rapide (désignation, TVA, montant) ou Complet ; « Format électronique » (Factur-X) : téléchargement sur chaque facture émise depuis le 01/01/2027 (D62). Mention de TVA lue dans Paramètres (jamais choisie devis par devis). Lignes de texte (hors totaux), nature prestation/fourniture, « Enregistrer comme ligne type » depuis l'éditeur. « Nouvelle facture » sans devis : même écran, émise d'un coup après confirmation (numéro sans trou, figée). *(27/10/2026 : brouillons de facture sans numéro ajoutés à la demande du propriétaire, AVANCEMENT §26.)*
 
 **05/11/2026 (propriétaire)** : **Studio vidéo** dans l'admin (STUDIO.md).
 - Format paramétrable, vertical par défaut.

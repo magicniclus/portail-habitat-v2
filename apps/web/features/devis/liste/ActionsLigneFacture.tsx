@@ -75,6 +75,11 @@ export function ActionsLigneFacture({ f }: { f: FactureLigne }) {
                 href: `/api/pro/factures/${f.id}/pdf`,
               },
               {
+                libelle: 'Télécharger en Factur-X',
+                icone: <DownloadSimpleIcon size={20} />,
+                href: `/api/pro/factures/${f.id}/facturx`,
+              },
+              {
                 libelle: 'Envoyer par email',
                 icone: <EnvelopeSimpleIcon size={20} />,
                 onClick: () => action('envoyer', 'Envoyée au client par email.'),

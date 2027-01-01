@@ -166,6 +166,13 @@ test.describe('Devis & factures', () => {
     await page.getByRole('button', { name: 'Enregistrer le paiement' }).click();
     await expect(page.getByText('Payée')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Télécharger le PDF' })).toBeVisible();
+    // Factur-X (D62) : sans numéro de TVA dans les Paramètres, le manque est expliqué (aucun
+    // appel à la plateforme).
+    const facturx = page.getByRole('link', { name: 'Télécharger en Factur-X' });
+    await expect(facturx).toBeVisible();
+    const r = await page.request.get((await facturx.getAttribute('href'))!);
+    expect(r.status()).toBe(422);
+    expect(await r.text()).toContain('Numéro de TVA intracommunautaire');
   });
 
   test('Liste : un devis envoyé s’ouvre en facture pré-remplie depuis le menu, puis s’émet', async ({

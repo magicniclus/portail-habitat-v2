@@ -77,7 +77,7 @@ async function tamponPdf(artisanId: string, chemin: string | undefined) {
   }
 }
 
-async function entreprise(artisanId: string) {
+export async function entreprise(artisanId: string) {
   const [p, a] = await Promise.all([
     db().doc(chemins.parametresFacturation(artisanId)).get(),
     db().doc(chemins.artisan(artisanId)).get(),
