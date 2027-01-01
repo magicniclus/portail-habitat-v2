@@ -33,6 +33,21 @@ export async function GET(req: Request) {
       },
       { headers: { 'Cache-Control': 'no-store' } },
     );
+  // `?domaines=1` : clés du registrar et de l'hébergeur présentes (booléens seulement).
+  if (new URL(req.url).searchParams.get('domaines') === '1') {
+    const e = process.env;
+    return Response.json(
+      {
+        ...base,
+        domaines: {
+          ovh: Boolean(e.OVH_APP_KEY && e.OVH_APP_SECRET && e.OVH_CONSUMER_KEY),
+          vercel: Boolean(e.VERCEL_API_TOKEN && e.VERCEL_PROJET_SITES),
+          equipeVercel: Boolean(e.VERCEL_EQUIPE),
+        },
+      },
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
+  }
   if (new URL(req.url).searchParams.get('flags') !== '1')
     return Response.json(base, { headers: { 'Cache-Control': 'no-store' } });
   const debut = Date.now();
