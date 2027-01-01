@@ -10,29 +10,33 @@ import {
 } from '@ph/firebase/sites';
 import { getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
-import { defineSecret } from 'firebase-functions/params';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { REGION } from '../callable';
 import { notifier } from '../notifications/configuration';
+import { appelerSite, enProduction } from '../annuaire/revalidation';
+
+const ROUTE_DOMAINES = 'https://www.portailtravaux.fr/api/interne/domaines';
+
+/**
+ * En production, le site fait le travail (il détient les clés OVH et Vercel, 01/01/2027) ;
+ * ailleurs (émulateur), traitement local. `true` : délégué au site.
+ */
+async function deleguerAuSite(tache: 'verifier' | 'controler'): Promise<boolean> {
+  if (!enProduction()) return false;
+  const r = await appelerSite(ROUTE_DOMAINES, { tache });
+  if (!r.ok) logger.error('Tâche des domaines refusée par le site', { tache, statut: r.status });
+  else {
+    const { bilan } = (await r.json()) as { bilan: Record<string, number> };
+    if (Object.keys(bilan).length) logger.info('Domaines', { tache, ...bilan });
+  }
+  return true;
+}
 
 /**
  * `verifierDomaines` (toutes les 2 min, DOMAINES §4) : domaines dont la vérification est due ;
  * domaines achetés : commande, zone DNS, puis vérification ; chaque site est traité seul (une
  * erreur n'arrête pas les autres). Clés Vercel et du registrar (OVH ou Gandi) en secrets.
  */
-/**
- * Clés du registrar (OVH) et de l'hébergeur (Vercel), lues dans Secret Manager : sans elles, en
- * production, l'achat et la vérification des domaines restent « indisponibles ».
- */
-const SECRETS_DOMAINES = [
-  'OVH_APP_KEY',
-  'OVH_APP_SECRET',
-  'OVH_CONSUMER_KEY',
-  'VERCEL_API_TOKEN',
-  'VERCEL_PROJET_SITES',
-  'VERCEL_EQUIPE',
-].map((nom) => defineSecret(nom));
-
 const services = () => ({
   db: getFirestore(appAdmin()),
   horloge: Date.now,
@@ -44,8 +48,9 @@ const services = () => ({
 });
 
 export const verifierDomaines = onSchedule(
-  { schedule: 'every 2 minutes', region: REGION, timeoutSeconds: 120, secrets: SECRETS_DOMAINES },
+  { schedule: 'every 2 minutes', region: REGION, timeoutSeconds: 120 },
   async () => {
+    if (await deleguerAuSite('verifier')) return;
     const s = services();
     const ids = await domainesAVerifier(s);
     const bilan: Record<string, number> = {};
@@ -65,14 +70,9 @@ export const verifierDomaines = onSchedule(
  * le sous-domaine reprend le relais (DOM-06) ; corrigé → réactivé.
  */
 export const controlerDomaines = onSchedule(
-  {
-    schedule: '0 6 * * *',
-    region: REGION,
-    timeZone: 'Europe/Paris',
-    timeoutSeconds: 540,
-    secrets: SECRETS_DOMAINES,
-  },
+  { schedule: '0 6 * * *', region: REGION, timeZone: 'Europe/Paris', timeoutSeconds: 540 },
   async () => {
+    if (await deleguerAuSite('controler')) return;
     const s = services();
     const bilan: Record<string, number> = {};
     for (const id of await domainesAControler(s)) {
