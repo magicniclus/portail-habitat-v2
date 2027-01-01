@@ -137,6 +137,15 @@ export const entreeActionFacture = z.strictObject({
   factureId: id,
 });
 
+/** Plateforme agréée (D62) : transmettre une facture émise ou relire ses statuts. */
+export const entreePlateformeFacture = z.strictObject({
+  action: z.enum(['envoyer', 'actualiser']),
+  factureId: id,
+});
+
+/** Déconnecter le compte Super PDP de l'entreprise. */
+export const entreeDeconnexionPlateforme = z.strictObject({ confirmer: z.literal(true) });
+
 export const entreeFacturerDevis = z.strictObject({
   devisId: id,
   type: z.enum(['facture', 'acompte']),

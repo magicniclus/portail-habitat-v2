@@ -108,6 +108,7 @@ auditLog/{id}                        ← actions admin (immuable)
 stats/public                         ← compteurs affichés (home, annuaire)
 config/app                           ← flags, prix affichés, versions CGU
 stripeEvents/{eventId}               ← idempotence webhooks
+plateformeFacturation/{artisanId}    ← jetons Super PDP chiffrés (D62), Admin SDK seulement
 rateLimits/{clé}                     ← anti-abus formulaires publics
 
 -- ajoutés pendant les lots (liste complète : packages/firebase/src/chemins.ts) --
@@ -491,6 +492,9 @@ Invariants **appliqués par le serveur** : un seul avis publié par (`auteurEmai
 
 ### `artisans/{id}.droits` (webhook uniquement, PAIEMENTS §5)
 `formule`, `ficheMiseEnAvant`, `badgeRecommande`, `photosIllimitees`, `coordonneesVisibles`, `statsDetaillees`, `sitePro`, `iaSite`, `iaMultiplicateur`, `remiseAppelsOffres`, `avanceAppelsOffresH`, `supportPrioritaire`, `statut`, `finPeriode`, `majLe`. Remplace `plan` et `optionVisibilite` (migration : Visibilité → `fiche_pro`, Premium → `tout_inclus`).
+
+### `plateformeFacturation/{artisanId}` (D62, 01/01/2027)
+Connexion de l'entreprise à la plateforme agréée Super PDP (OAuth 2.1, code d'autorisation + PKCE) : `fournisseur: 'superpdp'`, `refreshChiffre` et `accessChiffre` (AES-256-GCM, clé `IBAN_CLE_CHIFFREMENT`, rotation du jeton de rafraîchissement à chaque usage), `accessExpireLe`, `verrouJusqua` (un seul renouvellement à la fois), `entreprise {id, nom, numero, env}`, `aReconnecter`, `connecteLe`, `connectePar`. **Aucune règle** : refus total côté client (test « lire plateformeFacturation (Admin SDK uniquement) »). Sur la facture (`facturesClients`, écrite par le serveur) : `plateforme {id, codes[], erreur?, envoyeeLe, majLe, enCoursJusqua?}` — transmission à l'émission (après la réponse), statut « Encaissée » (fr:212) quand elle est soldée (prestations, hors TVA sur les débits).
 
 ### `stripeEvents/{eventId}`
 `type`, `traiteLe`, `ok: bool`, `erreur?`. **Idempotence** : tout événement déjà présent est ignoré.

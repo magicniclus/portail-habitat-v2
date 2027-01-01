@@ -4,6 +4,8 @@ import { action } from '@/server/action';
 import { entrepriseAutorisee } from '@/server/demandesPro';
 import { produirePdfFacture, servicesDevis } from '@/server/devis';
 import { routeJson } from '@/server/json';
+import { suiteFacturePlateforme } from '@/server/superpdp';
+import { after } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +19,7 @@ const facturer = action(
     const artisanId = await entrepriseAutorisee(ctx.uid!, 'factures.emettre');
     const r = await facturerDevis(servicesDevis(), { artisanId, uid: ctx.uid! }, e);
     await produirePdfFacture(artisanId, r.factureId);
+    after(() => suiteFacturePlateforme(artisanId, r.factureId, 'emission'));
     return r;
   },
 );

@@ -218,6 +218,15 @@ export interface FactureComplete extends FactureResume {
   relances: { le: number; type: string }[];
   /** L'email du client est connu (relances possibles). */
   aEmailClient: boolean;
+  /** Plateforme agréée (D62) : transmission et statuts reçus. */
+  plateforme?: {
+    id?: number;
+    codes: string[];
+    erreur?: string;
+    envoiIncertain?: boolean;
+    envoyeeLe?: number;
+    majLe?: number;
+  };
 }
 
 export async function lireFactureComplete(
@@ -264,6 +273,18 @@ export async function lireFactureComplete(
       type: r.type as string,
     })),
     aEmailClient: Boolean(x.client?.email),
+    ...(x.plateforme
+      ? {
+          plateforme: {
+            id: x.plateforme.id as number | undefined,
+            codes: (x.plateforme.codes ?? []) as string[],
+            erreur: x.plateforme.erreur as string | undefined,
+            envoiIncertain: Boolean(x.plateforme.envoiIncertain),
+            envoyeeLe: ms(x.plateforme.envoyeeLe),
+            majLe: ms(x.plateforme.majLe),
+          },
+        }
+      : {}),
   };
 }
 

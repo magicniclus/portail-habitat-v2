@@ -107,6 +107,12 @@ test.describe('Devis & factures', () => {
     await page.getByLabel('Adresse', { exact: true }).fill('14 rue Saint-Jean, 75017 Paris');
     await page.getByRole('button', { name: 'Enregistrer les paramètres' }).click();
     await expect(page.getByText('Paramètres enregistrés.')).toBeVisible();
+    // Plateforme agréée (D62) pas encore configurée : annoncée, aucun bouton de connexion.
+    await expect(page.getByRole('heading', { name: 'Facturation électronique' })).toBeVisible();
+    await expect(page.getByText(/Bientôt disponible/)).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Relier mon compte Super PDP' })).toHaveCount(0);
+    const r = await page.request.get('/api/pro/superpdp/connexion', { maxRedirects: 0 });
+    expect(r.headers().location).toContain('superpdp=indisponible');
   });
 
   test('DEV-02 : client professionnel sans SIREN valide → conseillé, le devis se valide quand même', async ({
