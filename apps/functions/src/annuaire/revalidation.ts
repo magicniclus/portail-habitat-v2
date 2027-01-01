@@ -25,10 +25,10 @@ const ROUTE = 'https://www.portailtravaux.fr/api/interne/revalider';
  * Production seulement ; ailleurs (émulateur, autre projet), rien.
  */
 export async function demanderRevalidation(chemins: string[]): Promise<void> {
-  if (process.env.GCLOUD_PROJECT !== 'portailtravaux-production' || process.env.FUNCTIONS_EMULATOR)
-    return;
+  if (projet() !== 'portailtravaux-production' || process.env.FUNCTIONS_EMULATOR === 'true') return;
+  // format=full : le jeton porte l'email du compte de service, vérifié par le site.
   const meta = await fetch(
-    `http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=${encodeURIComponent(ROUTE)}`,
+    `http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=${encodeURIComponent(ROUTE)}&format=full`,
     { headers: { 'Metadata-Flavor': 'Google' } },
   );
   if (!meta.ok) throw new Error(`Jeton d'identité indisponible (${meta.status})`);
@@ -38,4 +38,15 @@ export async function demanderRevalidation(chemins: string[]): Promise<void> {
     body: JSON.stringify({ chemins }),
   });
   if (!r.ok) logger.warn('Rafraîchissement des pages refusé', { statut: r.status, chemins });
+  else logger.info('Pages publiques rafraîchies', { chemins });
+}
+
+/** Projet courant : GCLOUD_PROJECT, sinon FIREBASE_CONFIG (posé par Firebase au déploiement). */
+function projet(): string | undefined {
+  if (process.env.GCLOUD_PROJECT) return process.env.GCLOUD_PROJECT;
+  try {
+    return (JSON.parse(process.env.FIREBASE_CONFIG ?? '{}') as { projectId?: string }).projectId;
+  } catch {
+    return undefined;
+  }
 }
