@@ -25,20 +25,33 @@ const ROUTE = 'https://www.portailtravaux.fr/api/interne/revalider';
  * Production seulement ; ailleurs (émulateur, autre projet), rien.
  */
 export async function demanderRevalidation(chemins: string[]): Promise<void> {
-  if (projet() !== 'portailtravaux-production' || process.env.FUNCTIONS_EMULATOR === 'true') return;
+  if (!enProduction()) return;
+  const r = await appelerSite(ROUTE, { chemins });
+  if (!r.ok) logger.warn('Rafraîchissement des pages refusé', { statut: r.status, chemins });
+  else logger.info('Pages publiques rafraîchies', { chemins });
+}
+
+/** Functions de production (hors émulateur) : seules autorisées à appeler le site. */
+export function enProduction(): boolean {
+  return projet() === 'portailtravaux-production' && process.env.FUNCTIONS_EMULATOR !== 'true';
+}
+
+/**
+ * POST vers une route interne du site avec un jeton d'identité Google du compte de service
+ * (serveur de métadonnées, aucun secret), destiné à cette seule adresse.
+ */
+export async function appelerSite(route: string, corps: unknown): Promise<Response> {
   // format=full : le jeton porte l'email du compte de service, vérifié par le site.
   const meta = await fetch(
-    `http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=${encodeURIComponent(ROUTE)}&format=full`,
+    `http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/identity?audience=${encodeURIComponent(route)}&format=full`,
     { headers: { 'Metadata-Flavor': 'Google' } },
   );
   if (!meta.ok) throw new Error(`Jeton d'identité indisponible (${meta.status})`);
-  const r = await fetch(ROUTE, {
+  return fetch(route, {
     method: 'POST',
     headers: { authorization: `Bearer ${await meta.text()}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ chemins }),
+    body: JSON.stringify(corps),
   });
-  if (!r.ok) logger.warn('Rafraîchissement des pages refusé', { statut: r.status, chemins });
-  else logger.info('Pages publiques rafraîchies', { chemins });
 }
 
 /** Projet courant : GCLOUD_PROJECT, sinon FIREBASE_CONFIG (posé par Firebase au déploiement). */
