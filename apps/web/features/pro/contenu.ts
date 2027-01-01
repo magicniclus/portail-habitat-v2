@@ -76,7 +76,7 @@ export const ATOUTS_ESPACE = [
   {
     titre: 'Vos devis et factures',
     texte:
-      'Modèles par métier et mentions obligatoires vérifiées : le devis part en quelques minutes.',
+      'Mentions obligatoires vérifiées et factures conformes à la facture électronique 2027 (Factur-X, plateforme agréée).',
     icone: 'M6 4h9l3 3v13H6zM9 11h6M9 15h6',
   },
   {
@@ -106,6 +106,10 @@ export const FAQ_PRO: QuestionFaq[] = [
   {
     q: 'Pourquoi vérifiez-vous mon SIREN et mon assurance ?',
     r: 'Pour que les particuliers ne croisent que des entreprises immatriculées et assurées. Vous n’êtes pas en concurrence avec des travailleurs non déclarés, et les clients vous font confiance plus vite.',
+  },
+  {
+    q: 'Mes factures seront-elles conformes à la facture électronique obligatoire ?',
+    r: 'Oui. Le module Devis & factures, gratuit, produit vos factures au format Factur-X et les transmet à votre plateforme agréée (Super PDP) une fois votre compte relié depuis vos paramètres : vous êtes prêt pour l’échéance du 1er septembre 2027.',
   },
   {
     q: 'Combien de temps pour être visible ?',
