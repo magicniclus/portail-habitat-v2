@@ -15,6 +15,8 @@ import { ActionsFacture } from '@/features/devis/ActionsFacture';
 import { routes } from '@/lib/routes';
 import { accesDevis, dbDevis } from '@/server/pageDevis';
 import { maintenant } from '@/server/temps';
+import { etatConnexion } from '@/server/superpdp';
+import { PlateformeFacture } from '@/features/devis/PlateformeFacture';
 
 export const metadata: Metadata = { title: 'Facture', robots: { index: false } };
 
@@ -24,7 +26,10 @@ const eur = (c: number) => formatEuros(c, { decimales: 'toujours' });
 export default async function PageFacture({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const acces = await accesDevis(routes.proFactureClient(id));
-  const f = await lireFactureComplete(dbDevis(), acces.artisanId, id);
+  const [f, connexion] = await Promise.all([
+    lireFactureComplete(dbDevis(), acces.artisanId, id),
+    etatConnexion(acces.artisanId),
+  ]);
   if (!f) notFound();
   if (f.statut === 'brouillon') redirect(routes.proModifierFacture(id));
   const relancable =
@@ -145,6 +150,12 @@ export default async function PageFacture({ params }: { params: Promise<{ id: st
           ) : null}
         </section>
       ) : null}
+      <PlateformeFacture
+        factureId={f.id}
+        connecte={Boolean(connexion && !connexion.aReconnecter)}
+        modifiable={acces.facturer}
+        {...(f.plateforme ? { plateforme: f.plateforme } : {})}
+      />
       <ActionsFacture
         factureId={f.id}
         resteCentimes={f.resteCentimes}

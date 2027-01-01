@@ -103,6 +103,8 @@ export const chemins = {
   artisan: (id: string) => `artisans/${id}`,
   artisanPublic: (id: string) => `artisansPublic/${id}`,
   facturationPrivee: (id: string) => `artisans/${id}/prive/facturation`,
+  /** Jetons de la plateforme agréée (D62), chiffrés ; Admin SDK uniquement. */
+  plateformeFacturation: (id: string) => `plateformeFacturation/${id}`,
   membres: (aid: string) => `artisans/${aid}/membres`,
   membre: (aid: string, uid: string) => `artisans/${aid}/membres/${uid}`,
   etablissements: (aid: string) => `artisans/${aid}/etablissements`,

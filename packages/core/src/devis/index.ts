@@ -9,3 +9,4 @@ export * from './iban';
 export * from './statuts';
 export * from './adresse';
 export * from './factureElectronique';
+export * from './plateforme';

@@ -122,7 +122,11 @@ const categorieXml = (c: Categorie) =>
  * Ventilation par catégorie de TVA, identique à `calculerTotaux` : base par taux = lignes du taux
  * moins la remise globale arrondie, TVA arrondie sur la base (BR-CO-17 : base × taux).
  */
-function ventilation(d: DonneesFactureElectronique) {
+export function ventilation(
+  d: Pick<DonneesFactureElectronique, 'lignes' | 'remisePct'> & {
+    vendeur: Pick<DonneesFactureElectronique['vendeur'], 'franchiseTva'>;
+  },
+) {
   const coef = 1 - Math.min(100, Math.max(0, d.remisePct)) / 100;
   const parCle = new Map<string, { c: Categorie; lignes: number }>();
   for (const l of d.lignes) {

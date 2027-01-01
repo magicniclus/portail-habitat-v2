@@ -881,11 +881,17 @@ const CAS: Cas[] = [
     'comportementSessions/cs1',
     'iaContexte/global',
     'recherchesSecteur/2026-10-01_plombier_bordeaux',
+    'plateformeFacturation/a1',
   ].map((chemin): Cas => ({
     nom: `lire ${chemin.split('/')[0]} (Admin SDK uniquement)`,
     op: { get: chemin },
     autorises: [],
   })),
+  {
+    nom: 'écrire plateformeFacturation (Admin SDK uniquement)',
+    op: { creer: 'plateformeFacturation/a1', donnees: { refreshChiffre: 'x' } },
+    autorises: [],
+  },
   {
     nom: 'écrire un brouillon (Server Action uniquement)',
     op: { creer: 'brouillons/b-{p}', donnees: { parcours: 'simulateur' } },

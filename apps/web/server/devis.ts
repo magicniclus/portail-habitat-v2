@@ -34,7 +34,7 @@ export function servicesDevis(): ServicesDevis & { cleIban?: Buffer } {
  * Clé AES-256 des IBAN (secret `IBAN_CLE_CHIFFREMENT`, 32 octets en base64). Hors production
  * seulement, une clé de développement fixe ; en production sans secret, l'IBAN est refusé.
  */
-function cleChiffrementIban(): Buffer | undefined {
+export function cleChiffrementIban(): Buffer | undefined {
   const b64 = process.env.IBAN_CLE_CHIFFREMENT;
   if (b64) {
     const cle = Buffer.from(b64, 'base64');
