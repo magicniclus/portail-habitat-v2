@@ -26,6 +26,16 @@ describe('emails de prospection', () => {
     ).toBeLessThan(60);
   });
 
+  it('avec les demandes de la semaine : objet et texte donnent le vrai chiffre du département', () => {
+    const d = { ...base, demandesSemaine: 47, departement: '33' };
+    const m = modelesProspection['prospection-fiche'];
+    expect(m.sujet(d)).toBe('47 demandes de travaux ces 7 derniers jours dans le 33');
+    expect(texte(m.blocs(d))).toContain('47 demandes de travaux ces 7 derniers jours dans le 33');
+    expect(texte(modelesProspection['prospection-relance-1'].blocs(d))).toContain('47 demandes');
+    // Sans chiffre : rien d'inventé.
+    expect(texte(m.blocs(base))).not.toContain('demandes de travaux ces 7');
+  });
+
   it('avec un vrai projet : le projet passe en premier, gratuit et sans commission', () => {
     const m = modelesProspection['prospection-fiche'];
     const t = texte(m.blocs(avecProjet));

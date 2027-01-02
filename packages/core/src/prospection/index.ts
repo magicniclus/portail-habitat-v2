@@ -155,3 +155,8 @@ export {
   verifierDns,
   type EnregistrementDns,
 } from './dnsDomaine';
+export {
+  compterDemandesParDepartement,
+  demandesAMontrer,
+  SEUIL_DEMANDES_SEMAINE,
+} from './demandesSemaine';

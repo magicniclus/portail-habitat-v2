@@ -163,6 +163,28 @@ describe('envois de prospection', () => {
     expect(await envois()).toHaveLength(3);
   });
 
+  it('demandes des 7 derniers jours du département : le vrai nombre est dans l’email, rien sous le seuil', async () => {
+    const demande = (codePostal: string, il: number, statut = 'nouvelle') =>
+      db.collection(collections.demandes).add({
+        adresseChantier: { codePostal },
+        statut,
+        createdAt: new Date(T - il),
+      });
+    for (let i = 0; i < 6; i++) await demande('33000', i * J);
+    await demande('33000', 8 * J); // plus vieille que 7 jours
+    await demande('33000', J, 'spam');
+    for (let i = 0; i < 9; i++) await demande('75011', J); // autre département
+    await lancerProspectionAdmin(
+      { db, horloge: () => T - 1000 },
+      { acteurUid: 'proprio', motif: 'Lancement' },
+    );
+    await planifierProspection(services(T));
+    const d = (await envois())[0]!.donnees;
+    expect(d).toMatchObject({ demandesSemaine: 6, departement: '33' });
+    // Aucune donnée du client n'entre dans l'email.
+    expect(JSON.stringify(d)).not.toContain('75011');
+  });
+
   it('vrai projet ouvert dans le département et le métier : il est dans l’email, jamais deux fois', async () => {
     const projet = (numero: number, s: Record<string, unknown> = {}) =>
       db
