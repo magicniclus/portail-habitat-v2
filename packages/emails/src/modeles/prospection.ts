@@ -31,6 +31,10 @@ interface Fiche {
   lienProjet?: string;
   /** Alerte : distance à vol d'oiseau entre l'entreprise et le chantier, en km. */
   distanceKm?: number;
+  /** Vraies demandes de travaux des 7 derniers jours dans le département (seuil atteint). */
+  demandesSemaine?: number;
+  /** Département de l'entreprise (« 33 »), avec `demandesSemaine`. */
+  departement?: string;
 }
 
 const EX: Fiche = {
@@ -56,6 +60,23 @@ const origine = (d: Fiche): Bloc =>
   note(
     `Pourquoi ce message : ${d.nom} figure dans ${d.sourceAdeme ? 'les listes publiques des entreprises RGE (ADEME) et ' : ''}le répertoire public des entreprises (Insee). ${d.sourceSite ? 'Portail Travaux a relevé cette adresse professionnelle sur le site internet de l’entreprise.' : d.sourceDiagnostiqueurs ? 'Cette adresse professionnelle figure dans l’annuaire public des diagnostiqueurs immobiliers certifiés.' : 'Portail Travaux y a trouvé cette adresse professionnelle.'} Pour ne plus rien recevoir, utilisez le lien de désabonnement ci-dessous ; pour faire supprimer la fiche, le lien « Faire supprimer cette fiche » se trouve sur la page.`,
   );
+
+/** « 47 demandes de travaux ces 7 derniers jours dans le 33 » : seulement avec un vrai chiffre. */
+const phraseDemandes = (d: Fiche) =>
+  d.demandesSemaine && d.departement
+    ? `${d.demandesSemaine} demandes de travaux ces 7 derniers jours dans le ${d.departement}`
+    : undefined;
+
+const blocDemandes = (d: Fiche): Bloc[] => {
+  const p = phraseDemandes(d);
+  return p
+    ? [
+        para(
+          `${p} sur Portail Travaux. Avec votre fiche, les particuliers de votre secteur vous trouvent et vous envoient leur demande directement.`,
+        ),
+      ]
+    : [];
+};
 
 const GRATUIT_PROJET =
   'Vous proposer pour ce chantier est gratuit, 0 % de commission : le client reçoit votre fiche et vous appelle. Inscription gratuite, sans engagement.';
@@ -85,7 +106,7 @@ export const modelesProspection = {
     sujet: (d) =>
       (d.projet
         ? `Projet à chiffrer à ${d.projet.lieu}`
-        : `La fiche de ${d.nom} sur Portail Travaux`
+        : (phraseDemandes(d) ?? `La fiche de ${d.nom} sur Portail Travaux`)
       ).slice(0, 59),
     preheader: (d) =>
       d.projet
@@ -109,6 +130,7 @@ export const modelesProspection = {
             para(
               `Bonjour, Portail Travaux met en relation des particuliers qui ont un projet de travaux avec des artisans de leur secteur. Nous avons créé une fiche pour votre entreprise à partir des répertoires publics.`,
             ),
+            ...blocDemandes(d),
             recap([
               ['Entreprise', d.nom],
               ['Activité', d.metier],
@@ -178,6 +200,7 @@ export const modelesProspection = {
             para(
               `Bonjour, la fiche de ${d.nom} (${d.metier} à ${d.ville}) est en ligne sur Portail Travaux, mais personne de votre entreprise ne l’a encore reprise.`,
             ),
+            ...blocDemandes(d),
             para(
               'La reprendre prend trois minutes : votre numéro SIREN, votre zone d’intervention, vos métiers. Vous recevez ensuite les demandes de devis envoyées depuis votre fiche. Inscription gratuite, sans engagement.',
             ),

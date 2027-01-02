@@ -18,6 +18,8 @@ import {
   type DecisionEnvoiProspection,
   type ProjetDansEmail,
   type ProjetProposable,
+  compterDemandesParDepartement,
+  demandesAMontrer,
 } from '@ph/core/prospection';
 import { FLAGS } from '@ph/core/flags';
 import { vuePubliqueProjet } from '@ph/core/projets';
@@ -360,6 +362,7 @@ export async function planifierProspection(s: ServicesPlanification): Promise<Bi
   ];
   const premiers: { departement?: unknown; metierPrincipal?: unknown }[] = [];
   const projets = await projetsOuverts(s, maintenant);
+  const demandes = await demandesDeLaSemaine(s, maintenant);
   for (const [rang, requete] of requetes.entries()) {
     if (reste <= 0 || bilan.raison) break;
     // Le filtre ne vise que les premiers contacts : une entreprise déjà contactée finit sa séquence.
@@ -370,7 +373,7 @@ export async function planifierProspection(s: ServicesPlanification): Promise<Bi
       filtre ? config.cible : undefined,
     );
     for (const d of lot) {
-      const issue = await contacter(s, d, maintenant, projets, config.sequence);
+      const issue = await contacter(s, d, maintenant, projets, demandes, config.sequence);
       if (issue === 'interrompu') {
         // Arrêt posé pendant le passage : on s'arrête là, la file reste intacte.
         bilan.raison = 'arret';
@@ -411,6 +414,27 @@ export async function planifierProspection(s: ServicesPlanification): Promise<Bi
 }
 
 /**
+ * Vraies demandes des 7 derniers jours par département, lues une fois par passage (seul le code
+ * postal et le statut sont lus ; aucune donnée du client ne sort d'ici).
+ */
+async function demandesDeLaSemaine(
+  s: ServicesPlanification,
+  maintenant: number,
+): Promise<Record<string, number>> {
+  const snap = await s.db
+    .collection(collections.demandes)
+    .where('createdAt', '>=', Timestamp.fromMillis(maintenant - 7 * 86_400_000))
+    .select('adresseChantier.codePostal', 'statut')
+    .get();
+  return compterDemandesParDepartement(
+    snap.docs.map((x) => ({
+      codePostal: x.get('adresseChantier.codePostal') as string | undefined,
+      statut: x.get('statut') as string | undefined,
+    })),
+  );
+}
+
+/**
  * Données d'un email de prospection (séquence ou alerte) : l'entreprise, sa fiche, l'origine de
  * son adresse et, s'il y en a un, le vrai projet à montrer (liste blanche, aucune donnée du client).
  */
@@ -419,6 +443,7 @@ export function donneesEmailProspect(
   nomMetier: (id: string) => string | undefined,
   maintenant: number,
   projet: ProjetDansEmail | null,
+  demandesSemaine?: number,
 ): Record<string, unknown> {
   const metier = d.get('metierPrincipal') as string;
   const sources = (d.get('sources') as string[] | undefined) ?? [];
@@ -434,6 +459,7 @@ export function donneesEmailProspect(
     ...(sources.includes('rge') ? { sourceAdeme: true } : {}),
     ...(sources.includes('site') ? { sourceSite: true } : {}),
     ...(sources.includes('diagnostiqueurs') ? { sourceDiagnostiqueurs: true } : {}),
+    ...(demandesSemaine ? { demandesSemaine, departement: d.get('departement') as string } : {}),
     ...(projet
       ? {
           projet: {
@@ -453,6 +479,7 @@ async function contacter(
   d: QueryDocumentSnapshot,
   maintenant: number,
   projets: readonly ProjetProposable[],
+  demandes: Readonly<Record<string, number>>,
   etapes?: readonly EtapeSequence[],
 ): Promise<'planifie' | 'arrete' | 'interrompu' | 'saute'> {
   const date = Timestamp.fromMillis(maintenant);
@@ -517,7 +544,13 @@ async function contacter(
     modele: suite.modele as NomModele,
     destinataire: { email },
     refObjet: d.ref.path,
-    donnees: donneesEmailProspect(d, s.nomMetier, maintenant, projet),
+    donnees: donneesEmailProspect(
+      d,
+      s.nomMetier,
+      maintenant,
+      projet,
+      demandesAMontrer(demandes, d.get('departement') as string | undefined),
+    ),
   })) as { email?: string; ignores?: Record<string, string> } | undefined;
   if (res?.ignores?.email === 'prospection_arretee') return 'interrompu';
   if (!res?.email) {
